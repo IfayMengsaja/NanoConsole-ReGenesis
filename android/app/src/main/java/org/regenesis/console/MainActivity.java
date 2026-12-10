@@ -29,12 +29,13 @@ public final class MainActivity extends Activity {
         bg=Color.parseColor(dark?"#10151E":"#F0F4FA");fg=Color.parseColor(dark?"#F0F4FA":"#182B42");
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(12,12,12,12);root.setBackgroundColor(bg);
         TextView title=new TextView(this);title.setText("NanoConsole ReGenesis • v0.8 Alpha");title.setTextColor(fg);title.setTextSize(20);root.addView(title);
-        status=new TextView(this);status.setTextColor(fg);status.setText("Offline • GBA opsional • Port God of War / NFS eksternal • God Hand belum terintegrasi");root.addView(status);
+        status=new TextView(this);status.setTextColor(fg);status.setText("Offline • GBA • NFS / God of War • Doom / PS1 / MGS / TLOU / Bloodborne (port terpisah)");root.addView(status);
         LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button("Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
         demo=button("Tes kontrol",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
         menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
         gow=button("God of War I & II",this::showGow);root.addView(gow);
         root.addView(button("Need for Speed • port eksternal",this::showNfs));
+        root.addView(button("Game tambahan • Doom / PS1 / MGS / TLOU / Bloodborne",this::showMoreGames));
         screen=new SurfaceView(this);root.addView(screen,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→","B","A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
         LinearLayout row2=new LinearLayout(this);root.addView(row2);addControl(row2,"L",10);addControl(row2,"Select",2);addControl(row2,"Start",3);addControl(row2,"R",11);
@@ -56,6 +57,61 @@ public final class MainActivity extends Activity {
             if(launch==null){new AlertDialog.Builder(this).setMessage("Port belum terpasang atau tidak dapat dibuka. Lihat docs/EXTERNAL_PORTS.md. Memerlukan APK upstream dan aset asli Anda.").setPositiveButton("OK",null).show();return;}
             try{startActivity(launch);}catch(ActivityNotFoundException|SecurityException e){status.setText("Port tidak dapat dibuka: "+e.getMessage());}
         }).setNegativeButton("Batal",null).show();
+    }
+    private void showMoreGames(){
+        if(worker!=null&&worker.isAlive()){
+            new AlertDialog.Builder(this).setMessage("Stop sesi aktif terlebih dahulu.")
+                .setPositiveButton("OK",null).show();
+            return;
+        }
+        // Each entry is an independently installed Android port or emulator.
+        // ReGenesis never bundles their code, APKs, game executables, BIOS or assets.
+        final String[][] games={
+            {"Bloodborne • Android (eksperimental, Adreno)", "com.ducvd89.bloodborne",
+                "https://github.com/ducvd89/Bloodborne-Android",
+                "Port Android ARM64 dengan FEX/AOT dan Vulkan. Memerlukan dump PS4 1.09 milik sendiri. Adreno saja yang didukung untuk gameplay; Mali belum didukung. Pembuatan kode di HP memerlukan sekitar 4 GB RAM bebas. Belum terbukti cocok untuk HP total RAM 4 GB."},
+            {"DOOM / Doom II / Final Doom • CookieDoom", "com.cookie.doom",
+                "https://github.com/CanavarIT/CookieDoom",
+                "Port Android Chocolate Doom. Mendukung WAD milik sendiri atau Freedoom. ReGenesis tidak menyertakan WAD komersial."},
+            {"The Last of Us Remastered • Daedalus Android", "com.daedalus.tlou.remastered",
+                "https://github.com/erickmendes22/tlou-remastered-android/releases",
+                "Port Android ARM64/FEX/Vulkan. Memerlukan Android 11+, perangkat Vulkan dan dump PS4 yang didukung. Pengujian publik berfokus pada Snapdragon kelas atas; performa RAM 4 GB belum dijamin."},
+            {"Metal Gear Solid 2 HD • Android ARM64", "jp.konami.mgs2hd.shield",
+                "https://github.com/luisxl15/METAL-GEAR-SOLID-2-Sons-of-Liberty-for-Android/releases",
+                "Static recompilation ARM32 ke ARM64. Memerlukan base.apk dan OBB dari salinan NVIDIA SHIELD milik sendiri. Membutuhkan sekitar 12 GB ruang bebas menurut README; masih beta."},
+            {"Metal Gear Solid 1 • PS1 / DuckStation", "com.github.stenzek.duckstation",
+                "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation",
+                "MGS1 dimainkan melalui emulator PlayStation 1 terpisah. Tambahkan disc image milik sendiri dan dump BIOS PS1 milik sendiri di DuckStation."},
+            {"Metal Gear Solid 3 HD Undub • alat PS3 saja", "",
+                "https://github.com/kingjinxy/Metal-Gear-Solid-3-HD-Undub-PS3",
+                "Repository yang diberikan adalah alat Python untuk membuat undub dari data PS3 US/Jepang, bukan APK atau port Android. Belum dapat diluncurkan dari ReGenesis."}
+        };
+        String[] labels=new String[games.length];
+        for(int i=0;i<games.length;i++){
+            Intent launch=games[i][1].isEmpty()?null:getPackageManager().getLaunchIntentForPackage(games[i][1]);
+            labels[i]=games[i][0]+(launch!=null?" • terpasang":(games[i][1].isEmpty()?" • referensi saja":" • belum terpasang"));
+        }
+        new AlertDialog.Builder(this).setTitle("Game tambahan • aplikasi terpisah")
+            .setItems(labels,(dialog,index)->{
+                String[] game=games[index];
+                Intent launch=game[1].isEmpty()?null:getPackageManager().getLaunchIntentForPackage(game[1]);
+                if(launch!=null){
+                    try{startActivity(launch);}
+                    catch(ActivityNotFoundException|SecurityException e){
+                        status.setText("Port tidak dapat dibuka: "+e.getMessage());
+                    }
+                    return;
+                }
+                new AlertDialog.Builder(this).setTitle(game[0])
+                    .setMessage(game[3]+"\n\nSumber resmi: "+game[2])
+                    .setNegativeButton("Tutup",null)
+                    .setPositiveButton("Buka sumber",(d,w)->{
+                        try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(game[2])));}
+                        catch(ActivityNotFoundException|SecurityException e){
+                            status.setText("Tidak dapat membuka sumber: "+e.getMessage());
+                        }
+                    }).show();
+            }).setNegativeButton("Tutup",null).show();
     }
     private void showGow(){
         if(gowBusy)return;
