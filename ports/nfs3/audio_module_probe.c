@@ -114,8 +114,10 @@ int main(void) {
     eacsnd_register();
     const uint32_t callbacks[8] = { ACQUIRE_FN, 0x300u, 0x400u, 0u, TICK_FN, 0u, 0u, 0u };
     require(invoke("_iSNDdirectsetfunctions@32", callbacks, 8) == 0, "register game mixer callbacks");
-    const uint32_t start_args[1] = { 0x2008u }; /* CAP_44100 | CAP_16BIT_STEREO */
-    require(invoke("_iSNDdirectstart@8", start_args, 1) == 0, "start 44.1 kHz stereo game mixer");
+    /* The upstream export is stdcall @8: it consumes two stack words even though
+     * directstart currently reads only ARG(0). Keep the full decorated ABI in the probe. */
+    const uint32_t start_args[2] = { 0x2008u, 0u }; /* CAP_44100 | CAP_16BIT_STEREO, reserved */
+    require(invoke("_iSNDdirectstart@8", start_args, 2) == 0, "start 44.1 kHz stereo game mixer");
     require(rg_audio_ok(), "Android/host audio stream opened");
     require(invoke("_iSNDdirectserve@0", NULL, 0) == 0, "serve original game audio");
     require(acquired_frames == 3520 && captured_frames == acquired_frames, "80 ms upstream mixer quantum");
