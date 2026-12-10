@@ -24,6 +24,9 @@ cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" "${RUST_HOST_LINK[@]}" -lEG
 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/pcm_probe.c" "${RUST_HOST_LINK[@]}" -o "$OUT/pcm-host"
 timeout 30 "$OUT/pcm-host" | tee "$OUT/pcm-host.log"
+AUDIO_MODULE_HOST=("$SRC/src/sound/eacsnd.c" "$ROOT/ports/nfs3/audio_module_probe.c" "$ROOT/ports/nfs3/audio_host_mock.c" "-I$SRC/src/runtime" "-I$SRC/src/x86")
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror -DAUDIO_MODULE_HOST_MOCK "${AUDIO_MODULE_HOST[@]}" "${RUST_HOST_LINK[@]}" -o "$OUT/audio-module-host"
+timeout 30 "$OUT/audio-module-host" | tee "$OUT/audio-module-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
 timeout 30 "$OUT/platform-host" "$OUT" | tee "$OUT/platform-host.log"
 timeout 30 "$OUT/input-adapter-host" | tee "$OUT/input-adapter-host.log"
@@ -42,10 +45,11 @@ ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${INPUT[@]}" "$RUST_ANDROID" -ldl -llog -lm -pthread -o "$OUT/input-adapter-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" "$RUST_ANDROID" -ldl -llog -laaudio -pthread -lm -o "$OUT/audio-android"
-for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android" "$OUT/input-adapter-android"; do
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$SRC/src/sound/eacsnd.c" "$ROOT/ports/nfs3/audio_module_probe.c" "$ROOT/ports/nfs3/audio_android.c" "-I$SRC/src/runtime" "-I$SRC/src/x86" "$RUST_ANDROID" -ldl -llog -laaudio -landroid -pthread -lm -o "$OUT/audio-module-android"
+for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android" "$OUT/audio-module-android" "$OUT/input-adapter-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android input-adapter-android > SHA256SUMS)
-echo 'Android probes compiled, not executed. No playable NFS3 binary produced.'
+(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android audio-module-android input-adapter-android > SHA256SUMS)
+echo 'Android probes compiled, not executed. The upstream eacsnd module is linked to AAudio; no lifted game code or playable NFS3 binary is produced.'
