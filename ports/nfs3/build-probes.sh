@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the public NFS3 x87 test and our Android service adapter; no game input.
+# Build public NFS3 service/graphics/audio probes and validate the upstream input.h adapter; no game assets.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SRC="${1:?Pass pinned NFS3 checkout}"
@@ -17,6 +17,8 @@ X87=("$SRC/tools/tests/x87_round_test.c" "$SRC/src/x86/x86.c" "-I$SRC/src/x86" -
 PLAT=("$ROOT/ports/nfs3/plat_android.c" "$ROOT/ports/nfs3/platform_probe.c" "-I$SRC/src/runtime" -pthread)
 cc "${CFLAGS[@]}" "${X87[@]}" -o "$OUT/x87-host"
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-host"
+INPUT=("$ROOT/ports/nfs3/input_android.c" "$ROOT/ports/nfs3/input_adapter_probe.c" "-I$SRC/src/runtime")
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${INPUT[@]}" "${RUST_HOST_LINK[@]}" -o "$OUT/input-adapter-host"
 GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "$ROOT/ports/nfs3/gles_target.c" "$ROOT/ports/nfs3/queue_probe.c" "$ROOT/ports/nfs3/gfx_backend.c" "$ROOT/ports/nfs3/backend_probe.c" -pthread "-I$SRC/src/thrash")
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" "${RUST_HOST_LINK[@]}" -lEGL -lGLESv2 -lm -o "$OUT/gles-host"
 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
@@ -24,6 +26,7 @@ cc "${CFLAGS[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/pcm_probe.c" "${RUST_H
 timeout 30 "$OUT/pcm-host" | tee "$OUT/pcm-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
 timeout 30 "$OUT/platform-host" "$OUT" | tee "$OUT/platform-host.log"
+timeout 30 "$OUT/input-adapter-host" | tee "$OUT/input-adapter-host.log"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 [[ -n "$SDK" ]]
 BIN="$SDK/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64/bin"
@@ -37,11 +40,12 @@ ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${INPUT[@]}" "$RUST_ANDROID" -ldl -llog -lm -pthread -o "$OUT/input-adapter-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" "$RUST_ANDROID" -ldl -llog -laaudio -pthread -lm -o "$OUT/audio-android"
-for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android"; do
+for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android" "$OUT/input-adapter-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android > SHA256SUMS)
+(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android input-adapter-android > SHA256SUMS)
 echo 'Android probes compiled, not executed. No playable NFS3 binary produced.'
