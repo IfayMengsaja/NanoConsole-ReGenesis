@@ -40,12 +40,12 @@ pub unsafe extern "C" fn rg_audio_ring_write(pcm: *const i16, frames: u32) -> u3
     let tail = RING.tail.load(Ordering::Acquire);
     let used = head.wrapping_sub(tail).min(CAP_FRAMES);
     let count = frames.min(CAP_FRAMES - used);
-    let dst = &mut *RING.samples.get();
+    let dst = (*RING.samples.get()).as_mut_ptr();
     for i in 0..count {
         let slot = ((head.wrapping_add(i) & MASK) as usize) * 2;
         let src = pcm.add((i as usize) * 2);
-        dst[slot] = src.read();
-        dst[slot + 1] = src.add(1).read();
+        dst.add(slot).write(src.read());
+        dst.add(slot + 1).write(src.add(1).read());
     }
     RING.dropped.fetch_add((frames - count) as u64, Ordering::Relaxed);
     RING.head.store(head.wrapping_add(count), Ordering::Release);
@@ -61,12 +61,12 @@ pub unsafe extern "C" fn rg_audio_ring_read(out: *mut i16, frames: u32) -> u32 {
     let head = RING.head.load(Ordering::Acquire);
     let available = head.wrapping_sub(tail).min(CAP_FRAMES);
     let count = frames.min(available);
-    let src = &*RING.samples.get();
+    let src = (*RING.samples.get()).as_ptr();
     for i in 0..count {
         let slot = ((tail.wrapping_add(i) & MASK) as usize) * 2;
         let dst = out.add((i as usize) * 2);
-        dst.write(src[slot]);
-        dst.add(1).write(src[slot + 1]);
+        dst.write(src.add(slot).read());
+        dst.add(1).write(src.add(slot + 1).read());
     }
     for i in count..frames {
         let dst = out.add((i as usize) * 2);
