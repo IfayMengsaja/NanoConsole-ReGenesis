@@ -1,39 +1,63 @@
-//! Validate a user-owned NFS III game folder before the private static-recompilation step.
-//! Only the Modern Patch v1.6.1 executable is hashed; game assets are never copied or cached here.
+//! Validate an owner-supplied NFS III Modern Patch v1.6.1 game folder.
+//! The expected executable SHA-256 is pinned to the upstream NFS3 importer.
+//! Game data and translated code are never copied into tracked source.
 use std::{
     ffi::{c_char, CStr},
     fs::{self, File},
     io::{self, Read},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
-pub const NFS3_EXE_BYTES: u64 = 1_698_304;
-const NFS3_EXE_SHA1: [u8; 20] = [
-    0x7c, 0xff, 0xde, 0xfe, 0xa7, 0x60, 0x42, 0xc5, 0xbd, 0xc2,
-    0x9b, 0x3f, 0x44, 0xc9, 0x16, 0xce, 0x5f, 0xbf, 0xc8, 0x7c,
+pub const NFS3_EXE_SHA256: [u8; 32] = [
+    0x24, 0x0a, 0x08, 0x3a, 0x78, 0xac, 0x3b, 0x83,
+    0x6f, 0x0b, 0xdf, 0x3f, 0xe6, 0x43, 0xa1, 0xc6,
+    0x56, 0x8c, 0x12, 0xee, 0xfa, 0x5a, 0x18, 0x6a,
+    0x2f, 0x6e, 0xdd, 0x80, 0x85, 0x96, 0xdc, 0xa6,
 ];
 
 pub const NFS3_GAME_OK: i32 = 0;
 pub const NFS3_GAME_BAD_PATH: i32 = 1;
 pub const NFS3_GAME_BAD_ROOT: i32 = 2;
 pub const NFS3_GAME_EXE_MISSING: i32 = 3;
-pub const NFS3_GAME_EXE_SIZE: i32 = 4;
+pub const NFS3_GAME_EXE_SIZE_RESERVED: i32 = 4;
 pub const NFS3_GAME_EXE_HASH: i32 = 5;
 pub const NFS3_GAME_FEDATA_MISSING: i32 = 6;
 pub const NFS3_GAME_GAMEDATA_MISSING: i32 = 7;
 pub const NFS3_GAME_IO_ERROR: i32 = 8;
 
-struct Sha1 {
-    state: [u32; 5],
+struct Sha256 {
+    state: [u32; 8],
     bytes: u64,
     block: [u8; 64],
     used: usize,
 }
 
-impl Sha1 {
+const K: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+    0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+    0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+
+impl Sha256 {
     fn new() -> Self {
         Self {
-            state: [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0],
+            state: [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+            ],
             bytes: 0,
             block: [0; 64],
             used: 0,
@@ -41,41 +65,54 @@ impl Sha1 {
     }
 
     fn compress(&mut self, block: &[u8; 64]) {
-        let mut w = [0u32; 80];
+        let mut w = [0u32; 64];
         for (i, word) in w.iter_mut().take(16).enumerate() {
             let at = i * 4;
             *word = u32::from_be_bytes([
                 block[at], block[at + 1], block[at + 2], block[at + 3],
             ]);
         }
-        for i in 16..80 {
-            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        for i in 16..64 {
+            let x = w[i - 15];
+            let y = w[i - 2];
+            let s0 = x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3);
+            let s1 = y.rotate_right(17) ^ y.rotate_right(19) ^ (y >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
         }
 
-        let [mut a, mut b, mut c, mut d, mut e] = self.state;
-        for (i, word) in w.iter().enumerate() {
-            let (f, k) = match i {
-                0..=19 => ((b & c) | ((!b) & d), 0x5a827999),
-                20..=39 => (b ^ c ^ d, 0x6ed9eba1),
-                40..=59 => ((b & c) | (b & d) | (c & d), 0x8f1bbcdc),
-                _ => (b ^ c ^ d, 0xca62c1d6),
-            };
-            let t = a.rotate_left(5)
-                .wrapping_add(f)
-                .wrapping_add(e)
-                .wrapping_add(k)
-                .wrapping_add(*word);
-            e = d;
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = self.state;
+        for i in 0..64 {
+            let sum1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let choose = (e & f) ^ ((!e) & g);
+            let t1 = h
+                .wrapping_add(sum1)
+                .wrapping_add(choose)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
+            let sum0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let majority = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = sum0.wrapping_add(majority);
+            h = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(t1);
             d = c;
-            c = b.rotate_left(30);
+            c = b;
             b = a;
-            a = t;
+            a = t1.wrapping_add(t2);
         }
+
         self.state[0] = self.state[0].wrapping_add(a);
         self.state[1] = self.state[1].wrapping_add(b);
         self.state[2] = self.state[2].wrapping_add(c);
         self.state[3] = self.state[3].wrapping_add(d);
         self.state[4] = self.state[4].wrapping_add(e);
+        self.state[5] = self.state[5].wrapping_add(f);
+        self.state[6] = self.state[6].wrapping_add(g);
+        self.state[7] = self.state[7].wrapping_add(h);
     }
 
     fn update(&mut self, mut data: &[u8]) {
@@ -92,7 +129,7 @@ impl Sha1 {
             }
         }
         while data.len() >= 64 {
-            let block: &[u8; 64] = data[..64].try_into().expect("fixed block");
+            let block: &[u8; 64] = data[..64].try_into().expect("fixed SHA-256 block");
             self.compress(block);
             data = &data[64..];
         }
@@ -102,7 +139,7 @@ impl Sha1 {
         }
     }
 
-    fn finish(mut self) -> [u8; 20] {
+    fn finish(mut self) -> [u8; 32] {
         let bit_len = self.bytes.wrapping_mul(8);
         self.block[self.used] = 0x80;
         self.used += 1;
@@ -118,7 +155,7 @@ impl Sha1 {
         let block = self.block;
         self.compress(&block);
 
-        let mut out = [0u8; 20];
+        let mut out = [0u8; 32];
         for (i, word) in self.state.iter().enumerate() {
             out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
         }
@@ -126,8 +163,8 @@ impl Sha1 {
     }
 }
 
-fn sha1_reader(reader: &mut impl Read) -> io::Result<[u8; 20]> {
-    let mut hash = Sha1::new();
+fn sha256_reader(reader: &mut impl Read) -> io::Result<[u8; 32]> {
+    let mut hash = Sha256::new();
     let mut buffer = [0u8; 64 * 1024];
     loop {
         let n = reader.read(&mut buffer)?;
@@ -139,8 +176,8 @@ fn sha1_reader(reader: &mut impl Read) -> io::Result<[u8; 20]> {
     Ok(hash.finish())
 }
 
-fn sha1_file(path: &Path) -> io::Result<[u8; 20]> {
-    sha1_reader(&mut File::open(path)?)
+fn sha256_file(path: &Path) -> io::Result<[u8; 32]> {
+    sha256_reader(&mut File::open(path)?)
 }
 
 fn directory_is_real(path: &Path) -> bool {
@@ -149,36 +186,56 @@ fn directory_is_real(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
-fn validate_with(path: &Path, expected_size: u64, expected_sha1: [u8; 20]) -> i32 {
+fn child_case_insensitive(root: &Path, name: &str) -> io::Result<Option<PathBuf>> {
+    for entry in fs::read_dir(root)? {
+        let entry = entry?;
+        if entry.file_name().to_string_lossy().eq_ignore_ascii_case(name) {
+            return Ok(Some(entry.path()));
+        }
+    }
+    Ok(None)
+}
+
+fn validate_with(path: &Path, expected_sha256: [u8; 32]) -> i32 {
     if !directory_is_real(path) {
         return NFS3_GAME_BAD_ROOT;
     }
 
-    let exe = path.join("nfs3.exe");
-    let meta = match fs::symlink_metadata(&exe) {
-        Ok(m) if m.file_type().is_file() => m,
-        _ => return NFS3_GAME_EXE_MISSING,
+    let exe = match child_case_insensitive(path, "nfs3.exe") {
+        Ok(Some(p)) => p,
+        Ok(None) => return NFS3_GAME_EXE_MISSING,
+        Err(_) => return NFS3_GAME_IO_ERROR,
     };
-    if meta.len() != expected_size {
-        return NFS3_GAME_EXE_SIZE;
+    match fs::symlink_metadata(&exe) {
+        Ok(m) if m.file_type().is_file() => {}
+        _ => return NFS3_GAME_EXE_MISSING,
     }
-    match sha1_file(&exe) {
-        Ok(actual) if actual == expected_sha1 => {}
+    match sha256_file(&exe) {
+        Ok(actual) if actual == expected_sha256 => {}
         Ok(_) => return NFS3_GAME_EXE_HASH,
         Err(_) => return NFS3_GAME_IO_ERROR,
     }
 
-    if !directory_is_real(&path.join("fedata")) {
+    let fedata = match child_case_insensitive(path, "fedata") {
+        Ok(Some(p)) => p,
+        Ok(None) => return NFS3_GAME_FEDATA_MISSING,
+        Err(_) => return NFS3_GAME_IO_ERROR,
+    };
+    if !directory_is_real(&fedata) {
         return NFS3_GAME_FEDATA_MISSING;
     }
-    if !directory_is_real(&path.join("gamedata")) {
+    let gamedata = match child_case_insensitive(path, "gamedata") {
+        Ok(Some(p)) => p,
+        Ok(None) => return NFS3_GAME_GAMEDATA_MISSING,
+        Err(_) => return NFS3_GAME_IO_ERROR,
+    };
+    if !directory_is_real(&gamedata) {
         return NFS3_GAME_GAMEDATA_MISSING;
     }
     NFS3_GAME_OK
 }
 
-/// Validate a full game folder copied into app-private storage.
-/// The executable must match the pinned Modern Patch v1.6.1 build exactly.
+/// Validate an owner-provided game folder against the pinned Modern Patch 1.6.1.
 #[no_mangle]
 pub unsafe extern "C" fn rg_nfs3_validate_game_dir(path: *const c_char) -> i32 {
     if path.is_null() {
@@ -189,7 +246,7 @@ pub unsafe extern "C" fn rg_nfs3_validate_game_dir(path: *const c_char) -> i32 {
         Ok(s) if !s.is_empty() => Path::new(s),
         _ => return NFS3_GAME_BAD_PATH,
     };
-    validate_with(path, NFS3_EXE_BYTES, NFS3_EXE_SHA1)
+    validate_with(path, NFS3_EXE_SHA256)
 }
 
 #[cfg(test)]
@@ -223,77 +280,78 @@ mod tests {
 
     fn fixture() -> (Temp, Vec<u8>) {
         let temp = Temp::new();
-        fs::create_dir(temp.0.join("fedata")).unwrap();
-        fs::create_dir(temp.0.join("gamedata")).unwrap();
+        fs::create_dir(temp.0.join("FEDATA")).unwrap();
+        fs::create_dir(temp.0.join("GAMEDATA")).unwrap();
         let bytes = b"synthetic test executable, not a game".to_vec();
-        fs::write(temp.0.join("nfs3.exe"), &bytes).unwrap();
+        fs::write(temp.0.join("NFS3.EXE"), &bytes).unwrap();
         (temp, bytes)
     }
 
-    fn digest(bytes: &[u8]) -> [u8; 20] {
-        let mut hash = Sha1::new();
+    fn digest(bytes: &[u8]) -> [u8; 32] {
+        let mut hash = Sha256::new();
         hash.update(bytes);
         hash.finish()
     }
 
+    fn decode_hex(s: &str) -> Vec<u8> {
+        s.as_bytes().chunks_exact(2).map(|p| {
+            let h = (p[0] as char).to_digit(16).unwrap();
+            let l = (p[1] as char).to_digit(16).unwrap();
+            ((h << 4) | l) as u8
+        }).collect()
+    }
+
     #[test]
-    fn sha1_known_vectors_and_stream_boundaries() {
+    fn sha256_known_vectors_and_stream_boundaries() {
         assert_eq!(
-            digest(b""),
-            [0xda,0x39,0xa3,0xee,0x5e,0x6b,0x4b,0x0d,0x32,0x55,
-             0xbf,0xef,0x95,0x60,0x18,0x90,0xaf,0xd8,0x07,0x09]
+            digest(b"").to_vec(),
+            decode_hex("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
         );
         assert_eq!(
-            digest(b"abc"),
-            [0xa9,0x99,0x3e,0x36,0x47,0x06,0x81,0x6a,0xba,0x3e,
-             0x25,0x71,0x78,0x50,0xc2,0x6c,0x9c,0xd0,0xd8,0x9d]
+            digest(b"abc").to_vec(),
+            decode_hex("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
         );
         let data = vec![0x5au8; 131_117];
         let mut reader = &data[..];
-        let streamed = sha1_reader(&mut reader).unwrap();
-        assert_eq!(streamed, digest(&data));
+        assert_eq!(sha256_reader(&mut reader).unwrap(), digest(&data));
     }
 
     #[test]
-    fn accepts_only_the_exact_expected_executable_and_layout() {
+    fn accepts_exact_expected_executable_and_case_insensitive_layout() {
         let (temp, bytes) = fixture();
-        assert_eq!(
-            validate_with(&temp.0, bytes.len() as u64, digest(&bytes)),
-            NFS3_GAME_OK
-        );
+        assert_eq!(validate_with(&temp.0, digest(&bytes)), NFS3_GAME_OK);
     }
 
     #[test]
-    fn rejects_wrong_executable_hash_and_size() {
-        let (temp, bytes) = fixture();
-        assert_eq!(
-            validate_with(&temp.0, bytes.len() as u64, [0; 20]),
-            NFS3_GAME_EXE_HASH
-        );
-        assert_eq!(
-            validate_with(&temp.0, bytes.len() as u64 + 1, digest(&bytes)),
-            NFS3_GAME_EXE_SIZE
-        );
+    fn rejects_executable_hash_mismatch() {
+        let (temp, _) = fixture();
+        assert_eq!(validate_with(&temp.0, [0; 32]), NFS3_GAME_EXE_HASH);
     }
 
     #[test]
     fn rejects_missing_game_data_directories() {
         let (temp, bytes) = fixture();
-        fs::remove_dir_all(temp.0.join("fedata")).unwrap();
-        assert_eq!(
-            validate_with(&temp.0, bytes.len() as u64, digest(&bytes)),
-            NFS3_GAME_FEDATA_MISSING
-        );
+        fs::remove_dir_all(temp.0.join("FEDATA")).unwrap();
+        assert_eq!(validate_with(&temp.0, digest(&bytes)), NFS3_GAME_FEDATA_MISSING);
     }
 
     #[test]
-    fn rejects_missing_or_symlink_executable() {
+    fn rejects_missing_executable() {
         let (temp, _) = fixture();
-        fs::remove_file(temp.0.join("nfs3.exe")).unwrap();
-        assert_eq!(
-            validate_with(&temp.0, 0, [0; 20]),
-            NFS3_GAME_EXE_MISSING
-        );
+        fs::remove_file(temp.0.join("NFS3.EXE")).unwrap();
+        assert_eq!(validate_with(&temp.0, [0; 32]), NFS3_GAME_EXE_MISSING);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn rejects_symlink_executable() {
+        use std::os::unix::fs::symlink;
+        let (temp, bytes) = fixture();
+        fs::remove_file(temp.0.join("NFS3.EXE")).unwrap();
+        let other = temp.0.join("outside.exe");
+        fs::write(&other, bytes).unwrap();
+        symlink(other, temp.0.join("NFS3.EXE")).unwrap();
+        assert_eq!(validate_with(&temp.0, [0; 32]), NFS3_GAME_EXE_MISSING);
     }
 
     #[test]
