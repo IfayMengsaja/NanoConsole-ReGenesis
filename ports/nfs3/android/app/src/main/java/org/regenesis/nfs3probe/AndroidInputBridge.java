@@ -78,7 +78,8 @@ final class AndroidInputBridge implements InputManager.InputDeviceListener {
         if(k>=KeyEvent.KEYCODE_1&&k<=KeyEvent.KEYCODE_9)return 0x02+k-KeyEvent.KEYCODE_1;
         if(k==KeyEvent.KEYCODE_0)return 0x0b;
         switch(k){
-            case KeyEvent.KEYCODE_ESCAPE:return 0x01;case KeyEvent.KEYCODE_MINUS:return 0x0c;
+            case KeyEvent.KEYCODE_ESCAPE:case KeyEvent.KEYCODE_BACK:return 0x01;
+            case KeyEvent.KEYCODE_MINUS:return 0x0c;
             case KeyEvent.KEYCODE_EQUALS:return 0x0d;case KeyEvent.KEYCODE_DEL:return 0x0e;
             case KeyEvent.KEYCODE_TAB:return 0x0f;case KeyEvent.KEYCODE_ENTER:return 0x1c;
             case KeyEvent.KEYCODE_CTRL_LEFT:return 0x1d;case KeyEvent.KEYCODE_A: return 0x1e;
