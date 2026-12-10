@@ -41,7 +41,8 @@ def child(root: Path, name: str) -> Path | None:
     return found[0] if len(found) == 1 else None
 
 def validate_game_dir(game_dir: str | Path, repo_root: Path,
-                      expected_sha256: str = EXPECTED_EXE_SHA256) -> dict:
+                      expected_sha256: str = EXPECTED_EXE_SHA256,
+                      allow_private_staging: bool = False) -> dict:
     candidate = Path(game_dir).expanduser()
     if candidate.is_symlink():
         raise PrepareError("Game directory must not be a symlink.")
@@ -50,8 +51,12 @@ def validate_game_dir(game_dir: str | Path, repo_root: Path,
     except OSError as exc:
         raise PrepareError(f"Cannot open game directory: {exc}") from exc
     repo_root = repo_root.resolve()
-    if game == repo_root or inside(game, repo_root):
-        raise PrepareError("Keep commercial game data outside the Git repository.")
+    private_root = repo_root / "_work"
+    is_private_staging = inside(game, private_root.resolve())
+    if (game == repo_root or inside(game, repo_root)) and not (
+        allow_private_staging and is_private_staging
+    ):
+        raise PrepareError("Keep original commercial game data outside the Git repository.")
     if not game.is_dir():
         raise PrepareError("Selected path is not a directory.")
     for name in ("fedata", "gamedata"):
@@ -139,7 +144,7 @@ def stage_game(game_dir: str | Path, patch_dir: str | Path, work_dir: Path,
         elif src.is_file():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
-    return validate_game_dir(staged, repo_root, expected_sha256)
+    return validate_game_dir(staged, repo_root, expected_sha256, allow_private_staging=True)
 
 def check_upstream(root: Path) -> None:
     if not (root / ".git").is_dir():
