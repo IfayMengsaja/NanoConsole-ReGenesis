@@ -93,3 +93,4 @@ mod render_queue;
 mod pcm_write;
 
 mod input;
+mod audio_ring;
