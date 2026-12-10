@@ -57,6 +57,24 @@ impl InputState{
             lx:pick(p.lx,t.lx),ly:pick(p.ly,t.ly),rx:pick(p.rx,t.rx),ry:pick(p.ry,t.ry),
             l2:p.l2.max(t.l2),r2:p.r2.max(t.r2),buttons:p.buttons|t.buttons}
     }
+    // Upstream input.h semantics: when split-screen is inactive, both pads can
+    // drive player one. Once player two's DirectInput device is acquired, pad two
+    // is routed exclusively to player two.
+    fn primary(&self)->RgInputPad{
+        let first=self.merged(0);
+        if self.split { first } else { Self::combine(first,self.merged(1)) }
+    }
+    fn second(&self)->RgInputPad{
+        if self.split { self.merged(1) } else { RgInputPad::default() }
+    }
+    fn combine(a:RgInputPad,b:RgInputPad)->RgInputPad{
+        if a.connected==0{return b;}
+        if b.connected==0{return a;}
+        let pick=|x:i16,y:i16|if x!=0{x}else{y};
+        RgInputPad{connected:1,lx:pick(a.lx,b.lx),ly:pick(a.ly,b.ly),
+            rx:pick(a.rx,b.rx),ry:pick(a.ry,b.ry),l2:a.l2.max(b.l2),
+            r2:a.r2.max(b.r2),buttons:a.buttons|b.buttons}
+    }
     fn clear(&mut self){
         for k in 1..256{if self.keys[k]!=0{self.set_key(k as u8,false);}}
         self.physical=[RgInputPad::default();2];self.touch=[RgInputPad::default();2];self.split=false;
@@ -82,11 +100,11 @@ pub extern "C" fn rg_input_set_touch_pad(slot:u32,connected:i32,lx:i32,ly:i32,rx
 #[no_mangle]
 pub unsafe extern "C" fn rg_input_poll(keys:*mut u8,pad:*mut RgInputPad)->i32{
     if keys.is_null()||pad.is_null(){return 0;}
-    with_input(|s|{ptr::copy_nonoverlapping(s.keys.as_ptr(),keys,256);pad.write(s.merged(0));});1
+    with_input(|s|{ptr::copy_nonoverlapping(s.keys.as_ptr(),keys,256);pad.write(s.primary());});1
 }
 #[no_mangle]
 pub unsafe extern "C" fn rg_input_poll_pad2(pad:*mut RgInputPad)->i32{
-    if pad.is_null(){return 0;}with_input(|s|pad.write(s.merged(1)));1
+    if pad.is_null(){return 0;}with_input(|s|pad.write(s.second()));1
 }
 unsafe fn pop_event(messages:bool,dik:*mut u8,down:*mut i32)->i32{
     if dik.is_null()||down.is_null(){return 0;}
@@ -151,5 +169,22 @@ mod tests{
     #[test]fn player_count_and_split_state(){
         let mut s=InputState::default();assert_eq!(rg_input_pads(),2);
         s.split=true;assert!(s.split);s.split=false;assert!(!s.split);
+    }
+    #[test]fn both_pads_drive_player_one_until_split_screen_is_acquired(){
+        let mut s=InputState::default();
+        InputState::set_pad(&mut s.physical[0],true,1200,0,0,0,0,0,1);
+        InputState::set_pad(&mut s.physical[1],true,2400,0,0,0,0,0,2);
+        let together=s.primary();
+        assert_eq!(together.connected,1);assert_eq!(together.lx,1200);assert_eq!(together.buttons,3);
+        assert_eq!(s.second(),RgInputPad::default());
+        s.split=true;
+        let p1=s.primary();let p2=s.second();
+        assert_eq!((p1.lx,p1.buttons),(1200,1));
+        assert_eq!((p2.lx,p2.buttons),(2400,2));
+    }
+    #[test]fn second_pad_can_drive_player_one_if_it_is_the_only_connected_pad(){
+        let mut s=InputState::default();
+        InputState::set_pad(&mut s.physical[1],true,-5000,0,0,0,0,0,8);
+        let p=s.primary();assert_eq!(p.connected,1);assert_eq!(p.lx,-5000);assert_eq!(p.buttons,8);
     }
 }
