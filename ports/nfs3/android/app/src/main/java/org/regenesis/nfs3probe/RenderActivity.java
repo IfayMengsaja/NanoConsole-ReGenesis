@@ -100,11 +100,17 @@ public final class RenderActivity extends Activity implements SurfaceHolder.Call
             }finally{nativeStop();}
         });
     }
-    @Override protected void onResume(){super.onResume();resumed=true;input.onResume();restart();}
+    @Override protected void onResume(){
+        super.onResume();resumed=true;input.onResume();
+        if(controls!=null)controls.clear(); // keep the virtual first pad enumerated while idle
+        restart();
+    }
     @Override protected void onPause(){
         resumed=false;stopSession();if(controls!=null)controls.clear();input.onPause();nativeClearInput();super.onPause();
     }
-    @Override public void surfaceCreated(SurfaceHolder holder){current=holder.getSurface();restart();}
+    @Override public void surfaceCreated(SurfaceHolder holder){
+        current=holder.getSurface();if(controls!=null)controls.clear();restart();
+    }
     @Override public void surfaceChanged(SurfaceHolder holder,int format,int w,int h){current=holder.getSurface();restart();}
     @Override public void surfaceDestroyed(SurfaceHolder holder){current=null;stopSession();nativeClearInput();}
     @Override protected void onDestroy(){stopSession();input.close();current=null;super.onDestroy();}
