@@ -24,9 +24,14 @@ jobs:
         run: |
           command -v clang && command -v ld.lld && command -v llvm-objcopy || { sudo apt-get update && sudo apt-get install -y clang lld llvm; }
           bash scripts/test-real-mgba.sh
-      - name: Android toolchain
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;28.1.13356709 cmake;3.22.1'
+      - name: Android toolchain preflight
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.1.13356709' 'cmake;3.22.1'
+          sdkmanager --version
+          bash scripts/check-toolchain.sh
       - name: Build and verify ARM64 APK with pinned mGBA
         run: bash scripts/build-playable.sh
       - uses: actions/upload-artifact@v4
