@@ -101,10 +101,12 @@ static uint32_t invoke(const char *name, const uint32_t *args, unsigned count) {
 static void require(int condition, const char *message) {
     if (!condition) { fprintf(stderr, "NFS3 sound module FAIL: %s\n", message); exit(1); }
 }
+#ifndef AUDIO_MODULE_HOST_MOCK
 static void sleep_ms(long ms) {
     struct timespec ts = { ms / 1000, (ms % 1000) * 1000000L };
     nanosleep(&ts, NULL);
 }
+#endif
 extern uint32_t rg_audio_ring_read(int16_t *out, uint32_t frames);
 extern uint32_t rg_audio_ring_queued(void);
 
