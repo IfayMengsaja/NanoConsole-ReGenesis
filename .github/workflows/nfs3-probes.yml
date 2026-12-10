@@ -1,0 +1,47 @@
+name: NFS III native Android port probes
+on:
+  push:
+    paths:
+      - 'ports/nfs3/**'
+      - '.github/workflows/nfs3-probes.yml'
+  pull_request:
+    paths:
+      - 'ports/nfs3/**'
+      - '.github/workflows/nfs3-probes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nfs3-probes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Buyukcaglar/NFS3
+          ref: 'd6216f7537b73c4f757730504f47842c2e1920f3'
+          path: upstream-nfs3
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools ndk;28.1.13356709'
+      - name: Host tests and Android ARM64 cross-compilation
+        run: bash ports/nfs3/build-probes.sh upstream-nfs3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NFS3-ARM64-port-probes
+          path: |
+            build/nfs3-probes/x87-android
+            build/nfs3-probes/platform-android
+            build/nfs3-probes/*.log
+            build/nfs3-probes/NFS3-LICENSE
+            build/nfs3-probes/NFS3-revision.txt
+            build/nfs3-probes/SHA256SUMS
+          if-no-files-found: error
