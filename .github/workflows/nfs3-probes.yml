@@ -42,6 +42,8 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;28.1.13356709 cmake;3.22.1'
       - name: Mesa EGL and GLES development libraries
         run: sudo apt-get update && sudo apt-get install -y libegl1-mesa-dev libgles2-mesa-dev libgl1-mesa-dri
+      - name: Private game-preparation guard tests
+        run: python3 -m unittest discover -s ports/nfs3/tests -p 'test_*.py' -v
       - name: Host tests and Android ARM64 cross-compilation
         run: bash ports/nfs3/build-probes.sh upstream-nfs3
       - uses: actions/upload-artifact@v4
