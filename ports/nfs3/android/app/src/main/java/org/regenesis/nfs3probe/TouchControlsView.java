@@ -55,10 +55,12 @@ final class TouchControlsView extends View {
                 case CROSS:buttons|=1;break;case CIRCLE:buttons|=1<<1;break;
                 case SQUARE:buttons|=1<<2;break;case TRIANGLE:buttons|=1<<3;break;}
         }
-        sink.onTouchPad(active>0,lx,ly,l2,r2,buttons);
+        sink.onTouchPad(true,lx,ly,l2,r2,buttons);
     }
     void clear(){Arrays.fill(ids,-1);Arrays.fill(zones,NONE);lx=ly=0;publish();invalidate();}
-    @Override protected void onDetachedFromWindow(){clear();super.onDetachedFromWindow();}
+    @Override protected void onDetachedFromWindow(){
+        clear();sink.onTouchPad(false,0,0,0,0,0);super.onDetachedFromWindow();
+    }
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);if(!visible||getWidth()==0||getHeight()==0)return;
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3);paint.setColor(0x77ffffff);
