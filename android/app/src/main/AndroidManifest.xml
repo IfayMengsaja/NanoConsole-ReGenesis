@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
         <package android:name="com.luisxl.gowcollection" />
+        <package android:name="com.ducvd89.bloodborne" />
+        <package android:name="com.cookie.doom" />
+        <package android:name="com.daedalus.tlou.remastered" />
+        <package android:name="jp.konami.mgs2hd.shield" />
+        <package android:name="com.github.stenzek.duckstation" />
         <package android:name="com.nfsu1.androidevolved" />
         <package android:name="com.nfsu2.androidevolved" />
         <package android:name="com.nfsmw.androidevolved" />
