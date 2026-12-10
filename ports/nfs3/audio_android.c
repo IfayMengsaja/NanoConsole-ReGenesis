@@ -5,12 +5,16 @@
 #include "audio.h"
 #include <aaudio/AAudio.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdio.h>
+#include <string.h>
 
 static pthread_mutex_t lifecycle_lock = PTHREAD_MUTEX_INITIALIZER;
 static AAudioStream *stream;
 static _Atomic int healthy;
+static _Atomic unsigned active_callbacks;
+static _Atomic unsigned active_writers;
 
 extern void rg_audio_ring_reset(void);
 extern uint32_t rg_audio_ring_write(const int16_t *pcm, uint32_t frames);
@@ -21,7 +25,14 @@ extern void rg_audio_ring_stats(uint64_t *dropped, uint64_t *underruns);
 static aaudio_data_callback_result_t audio_data_callback(
     AAudioStream *s, void *user, void *data, int32_t frames) {
     (void)s; (void)user;
-    if (frames > 0) rg_audio_ring_read((int16_t *)data, (uint32_t)frames);
+    atomic_fetch_add_explicit(&active_callbacks, 1, memory_order_acq_rel);
+    if (frames > 0 && data) {
+        if (atomic_load_explicit(&healthy, memory_order_acquire))
+            rg_audio_ring_read((int16_t *)data, (uint32_t)frames);
+        else
+            memset(data, 0, (size_t)frames * 2u * sizeof(int16_t));
+    }
+    atomic_fetch_sub_explicit(&active_callbacks, 1, memory_order_release);
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 
@@ -33,11 +44,15 @@ static void audio_error_callback(AAudioStream *s, void *user, aaudio_result_t er
 
 static void close_locked(void) {
     atomic_store_explicit(&healthy, 0, memory_order_release);
+    /* Prevent a reset racing a producer which passed the healthy check just before close. */
+    while (atomic_load_explicit(&active_writers, memory_order_acquire) != 0) sched_yield();
     if (stream) {
         AAudioStream_requestStop(stream);
         AAudioStream_close(stream);
         stream = NULL;
     }
+    /* AAudio close stops future callbacks; wait for any callback already in flight. */
+    while (atomic_load_explicit(&active_callbacks, memory_order_acquire) != 0) sched_yield();
     rg_audio_ring_reset();
 }
 
@@ -95,9 +110,11 @@ uint32_t audio_queued(void) {
 }
 
 void audio_push(const int16_t *lr, uint32_t frames) {
-    if (!lr || !frames || !rg_audio_ok()) return;
-    /* Nonblocking producer: overflow drops newest frames and is exposed in diagnostics. */
-    (void)rg_audio_ring_write(lr, frames);
+    if (!lr || !frames) return;
+    atomic_fetch_add_explicit(&active_writers, 1, memory_order_acq_rel);
+    if (atomic_load_explicit(&healthy, memory_order_acquire))
+        (void)rg_audio_ring_write(lr, frames);
+    atomic_fetch_sub_explicit(&active_writers, 1, memory_order_release);
 }
 
 void audio_stats(uint64_t *dropped, uint64_t *underruns) {
