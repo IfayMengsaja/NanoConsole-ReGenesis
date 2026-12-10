@@ -6,9 +6,14 @@ SRC="$(cd "${1:?Pinned NFS3 checkout}" && pwd)"
 [[ "$(git -C "$SRC" rev-parse HEAD)" == d6216f7537b73c4f757730504f47842c2e1920f3 && -z "$(git -C "$SRC" status --porcelain)" ]]
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 [[ -n "$SDK" ]]
+export CARGO_TARGET_DIR="$ROOT/runtime/target"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$SDK/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+rustup target add aarch64-linux-android
+cargo build --locked --release --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
+RUST_LIB="$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a"
 mkdir -p "$PORT/android/app/build/generated/probe-notices"
 cp "$SRC/LICENSE" "$PORT/android/app/build/generated/probe-notices/NFS3-LICENSE"
-gradle -p "$PORT/android" --no-daemon -Pnfs3Source="$SRC" assembleDebug
+gradle -p "$PORT/android" --no-daemon -Pnfs3Source="$SRC" -PrustLib="$RUST_LIB" assembleDebug
 APK="$PORT/android/app/build/outputs/apk/debug/app-debug.apk"
 [[ -s "$APK" ]]
 "$SDK/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK"

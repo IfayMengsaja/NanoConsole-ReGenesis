@@ -38,3 +38,6 @@ Probe #8 passed all synthetic gfx.h adapter tests. The backend can now acquire a
 
 ## Milestone 8: AAudio adapter
 The standalone Android GLES probe now links libandroid. The new audio.h backend requests exact stereo PCM I16 at 11025, 22050 or 44100 Hz using shared AAudio API 26. Open failure permits the upstream mixer's existing silent fallback. Partial writes are bounded by a 250 ms requested deadline and 64 attempts; sticky failures must be checked by the future runtime owner. Queued frames are endpoint estimates, not acoustic latency. Host tests use mock sinks; the ARM64 audio probe submits 17640 frames of a quiet synthetic tone. No game audio assets, physical execution, runtime integration or audio benchmark are claimed. The separate window APK remains graphics-only.
+
+## Milestone 9: Rust-first migration
+See [Rust-first migration](../../docs/RUST_MIGRATION.md). Existing C ABI retained, but the render queue and PCM write core now execute Rust code.

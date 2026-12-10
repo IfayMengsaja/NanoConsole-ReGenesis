@@ -7,15 +7,20 @@ OUT="${2:-$ROOT/build/nfs3-probes}"
 REV=d6216f7537b73c4f757730504f47842c2e1920f3
 [[ "$(git -C "$SRC" rev-parse HEAD)" == "$REV" && -z "$(git -C "$SRC" status --porcelain)" ]]
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
+export CARGO_TARGET_DIR="$ROOT/runtime/target"
+cargo test --locked --manifest-path "$ROOT/runtime/Cargo.toml"
+cargo build --locked --release --manifest-path "$ROOT/runtime/Cargo.toml"
+RUST_HOST="$CARGO_TARGET_DIR/release/libregenesis_runtime.a"
+RUST_HOST_LINK=("$RUST_HOST" -ldl -pthread -lm -lrt -lutil)
 CFLAGS=(-O2 -std=gnu11 -ffp-contract=off -fno-fast-math -frounding-math)
 X87=("$SRC/tools/tests/x87_round_test.c" "$SRC/src/x86/x86.c" "-I$SRC/src/x86" -lm)
 PLAT=("$ROOT/ports/nfs3/plat_android.c" "$ROOT/ports/nfs3/platform_probe.c" "-I$SRC/src/runtime" -pthread)
 cc "${CFLAGS[@]}" "${X87[@]}" -o "$OUT/x87-host"
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-host"
-GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "$ROOT/ports/nfs3/gles_target.c" "$ROOT/ports/nfs3/render_queue.c" "$ROOT/ports/nfs3/queue_probe.c" "$ROOT/ports/nfs3/gfx_backend.c" "$ROOT/ports/nfs3/backend_probe.c" -pthread "-I$SRC/src/thrash")
-cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv2 -lm -o "$OUT/gles-host"
+GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "$ROOT/ports/nfs3/gles_target.c" "$ROOT/ports/nfs3/queue_probe.c" "$ROOT/ports/nfs3/gfx_backend.c" "$ROOT/ports/nfs3/backend_probe.c" -pthread "-I$SRC/src/thrash")
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" "${RUST_HOST_LINK[@]}" -lEGL -lGLESv2 -lm -o "$OUT/gles-host"
 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
-cc "${CFLAGS[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/pcm_write.c" "$ROOT/ports/nfs3/pcm_probe.c" -o "$OUT/pcm-host"
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/pcm_probe.c" "${RUST_HOST_LINK[@]}" -o "$OUT/pcm-host"
 timeout 30 "$OUT/pcm-host" | tee "$OUT/pcm-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
 timeout 30 "$OUT/platform-host" "$OUT" | tee "$OUT/platform-host.log"
@@ -24,11 +29,15 @@ SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 BIN="$SDK/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$BIN/aarch64-linux-android26-clang"
 [[ -x "$CC" ]]
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC"
+rustup target add aarch64-linux-android
+cargo build --locked --release --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
+RUST_ANDROID="$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a"
 ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/pcm_write.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" -laaudio -pthread -lm -o "$OUT/audio-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" "$RUST_ANDROID" -ldl -llog -laaudio -pthread -lm -o "$OUT/audio-android"
 for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done

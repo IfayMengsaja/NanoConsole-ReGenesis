@@ -88,3 +88,6 @@ mod budget_tests {
         assert_eq!(rg_cache_budget_mib(4096,1),8);
     }
 }
+
+mod render_queue;
+mod pcm_write;
