@@ -62,3 +62,15 @@ The audio producer no longer calls blocking `AAudioStream_write` while holding a
 The pinned upstream `src/sound/eacsnd.c` is now compiled into a dedicated integration probe on both host and Android ARM64. The probe registers the actual upstream `_iSNDdirect*` exports, supplies mock guest mixer callbacks using the upstream callback ABI, invokes the real `directstart` and `directserve` service path, and verifies the 100 Hz sound tick, 80 ms mixer quantum, stereo PCM and queue delivery. The host variant uses a deterministic sink backed by the same Rust ring; the Android ARM64 variant links the real AAudio callback backend and can be run with ADB on a physical device. No generated game code or copyrighted game assets are included. CI host success proves the original sound module calls into the Rust ring correctly; Android cross-compilation proves link compatibility only. Actual audio playback on a device, all music/effects, long-session latency, Bluetooth routing and game-level lifecycle still require physical testing.
 
 The AAudio lifecycle was also hardened: in-flight producers and callbacks are counted, the backend marks itself unhealthy before shutdown, waits for writers, closes the stream, waits for callbacks to leave, and only then resets the Rust ring. This prevents ring reset from racing a producer or callback during normal stream close. The callback continues to avoid allocation, mutexes, logging and JNI.
+
+
+## Milestone 15: private game validation and static-lifter preparation
+The Rust runtime now includes a streaming SHA-1 validator for the exact Modern Patch v1.6.1 executable (1,698,304 bytes; SHA-1 `7cffdefea76042c5bdc29b3f44c916ce5fbfc87c`) and checks the required `fedata/` and `gamedata/` directories. A separate owner-local Python preparation tool performs the same checks, refuses game folders inside the Git repository, requires output under ignored `_work/`, checks the upstream `capstone` and `pefile` dependencies, and invokes the pinned upstream lifter into private generated C. It writes a manifest containing executable and generated-file hashes but does not copy game assets. The generated C is derived from the commercial executable and must never be committed or uploaded. CI tests synthetic fixtures and rejection paths only; it does not include or fabricate a commercial executable, and it does not claim the Android runtime can launch the lifted game yet.
+
+Owner-local usage (Linux/WSL with the upstream NFS3 source already checked out at the pinned revision and Python dependencies installed):
+```sh
+python3 -m pip install capstone pefile
+python3 ports/nfs3/prepare_private_game.py --game-dir "/path/to/your/NFS3/game" --check-only
+python3 ports/nfs3/prepare_private_game.py --game-dir "/path/to/your/NFS3/game"
+```
+The selected game folder must contain the exact patched `nfs3.exe`, `fedata/` and `gamedata/`. The tool does not download game data or patch archives. Generated files remain in `_work/nfs3-private/`.
