@@ -14,7 +14,7 @@ bash "$ROOT/scripts/check-toolchain.sh"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$BIN/aarch64-linux-android26-clang"
 export CARGO_TARGET_DIR="$ROOT/runtime/target"
 rustup target add aarch64-linux-android
-cargo build --manifest-path "$ROOT/runtime/Cargo.toml" --locked --release --target aarch64-linux-android
+cargo build --manifest-path "$ROOT/runtime/Cargo.toml" --locked --release --lib --target aarch64-linux-android
 # Local testing APK signed by Android debug key. No commercial assets included.
 gradle -p "$ROOT/android" --no-daemon assembleDebug
 APK="$ROOT/android/app/build/outputs/apk/debug/app-debug.apk"

@@ -1,3 +1,7 @@
+# Low-memory asset streaming experiment
+
+See [research and limitations](docs/LOW_RAM_PORTS.md). Rust RGPK lossless seekable asset packs, PS3 The Last of Us external launcher and additional memory-profiling package aliases. No commercial engine uses RGPK yet; no 4 GB gameplay certification.
+
 # v0.8 alpha — real-core integration gate
 
 Original ARM7TDMI GBA test cartridge, mandatory CI real-mGBA host smoke test, and device-test instructions. Local ROM compilation and prior regression tests passed; real-core execution and APK build are blocked. See [v0.8 validation](docs/TEST_REPORT_V08.md).

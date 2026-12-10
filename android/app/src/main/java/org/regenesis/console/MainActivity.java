@@ -58,6 +58,12 @@ public final class MainActivity extends Activity {
             try{startActivity(launch);}catch(ActivityNotFoundException|SecurityException e){status.setText("Port tidak dapat dibuka: "+e.getMessage());}
         }).setNegativeButton("Batal",null).show();
     }
+    private Intent externalLaunch(String pkg){
+        if(pkg.isEmpty())return null;
+        Intent result=getPackageManager().getLaunchIntentForPackage(pkg);
+        if(result==null&&pkg.equals("com.armsx3"))result=getPackageManager().getLaunchIntentForPackage("com.armsx3.play");
+        return result;
+    }
     private void showMoreGames(){
         if(worker!=null&&worker.isAlive()){
             new AlertDialog.Builder(this).setMessage("Stop sesi aktif terlebih dahulu.")
@@ -69,11 +75,14 @@ public final class MainActivity extends Activity {
         final String[][] games={
             {"Bloodborne • Android (eksperimental, Adreno)", "com.ducvd89.bloodborne",
                 "https://github.com/ducvd89/Bloodborne-Android",
-                "Port Android ARM64 dengan FEX/AOT dan Vulkan. Memerlukan dump PS4 1.09 milik sendiri. Adreno saja yang didukung untuk gameplay; Mali belum didukung. Pembuatan kode di HP memerlukan sekitar 4 GB RAM bebas. Belum terbukti cocok untuk HP total RAM 4 GB."},
+                "Port Android native ARM64 AOT dan Vulkan. Gunakan dump PS4 1.09 milik sendiri. Adreno saja yang didukung untuk gameplay; Mali belum didukung. Untuk HP 4 GB, persiapkan kode di PC, bukan di HP. Mulai 360p/30 FPS dan nonaktifkan frame generation; profil percobaan, bukan jaminan kompatibilitas."},
             {"DOOM / Doom II / Final Doom • CookieDoom", "com.cookie.doom",
                 "https://github.com/CanavarIT/CookieDoom",
                 "Port Android Chocolate Doom. Mendukung WAD milik sendiri atau Freedoom. ReGenesis tidak menyertakan WAD komersial."},
-            {"The Last of Us Remastered • Daedalus Android", "com.daedalus.tlou.remastered",
+            {"The Last of Us (2013) • PS3 / ARMSX3 (utama)", "com.armsx3",
+                "https://github.com/ARMSX2/ARMSX3/releases",
+                "Emulator PS3 ARM64 terpisah. Versi original PS3, bukan Remastered. Gunakan firmware resmi dan salinan game milik sendiri. Rilis 1.8.1 memiliki varian Android 11+, tetapi RAM 4 GB dan kompatibilitas GPU belum terbukti. Jangan memaksakan frame generation."},
+            {"The Last of Us Remastered • Daedalus Android (alternatif)", "com.daedalus.tlou.remastered",
                 "https://github.com/erickmendes22/tlou-remastered-android/releases",
                 "Port Android ARM64/FEX/Vulkan. Memerlukan Android 11+, perangkat Vulkan dan dump PS4 yang didukung. Pengujian publik berfokus pada Snapdragon kelas atas; performa RAM 4 GB belum dijamin."},
             {"Metal Gear Solid 2 HD • Android ARM64", "jp.konami.mgs2hd.shield",
@@ -88,13 +97,13 @@ public final class MainActivity extends Activity {
         };
         String[] labels=new String[games.length];
         for(int i=0;i<games.length;i++){
-            Intent launch=games[i][1].isEmpty()?null:getPackageManager().getLaunchIntentForPackage(games[i][1]);
+            Intent launch=externalLaunch(games[i][1]);
             labels[i]=games[i][0]+(launch!=null?" • terpasang":(games[i][1].isEmpty()?" • referensi saja":" • belum terpasang"));
         }
         new AlertDialog.Builder(this).setTitle("Game tambahan • aplikasi terpisah")
             .setItems(labels,(dialog,index)->{
                 String[] game=games[index];
-                Intent launch=game[1].isEmpty()?null:getPackageManager().getLaunchIntentForPackage(game[1]);
+                Intent launch=externalLaunch(game[1]);
                 if(launch!=null){
                     try{startActivity(launch);}
                     catch(ActivityNotFoundException|SecurityException e){

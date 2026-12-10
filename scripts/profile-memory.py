@@ -3,6 +3,8 @@
 import argparse, csv, pathlib, re, subprocess, sys, time
 
 PACKAGES = {
+    'bloodborne': 'com.ducvd89.bloodborne', 'tlou': 'com.daedalus.tlou.remastered',
+    'tloups3': 'com.armsx3', 'tloups3play': 'com.armsx3.play',
     'regenesis': 'org.regenesis.console', 'gow': 'com.luisxl.gowcollection',
     'nfsu': 'com.nfsu1.androidevolved', 'nfsu2': 'com.nfsu2.androidevolved',
     'nfsmw': 'com.nfsmw.androidevolved', 'nfscarbon': 'com.nfscarbon.androidevolved',
@@ -52,6 +54,6 @@ def main():
                 if i+1<a.samples:time.sleep(max(0,start+(i+1)*a.interval-time.monotonic()))
     except (OSError,subprocess.SubprocessError,ValueError) as e:
         print(f'Incomplete capture: {e}',file=sys.stderr);return 1
-    print(f'Complete memory capture: {a.output}. Not an FPS/compatibility result.');return 0
+    print(f'Complete memory capture: {a.output}. Package PSS only; separately named native child processes and GPU allocations may be missing. Not an FPS/compatibility result.');return 0
 
 if __name__=='__main__':sys.exit(main())

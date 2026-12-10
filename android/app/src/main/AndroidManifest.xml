@@ -4,6 +4,8 @@
         <package android:name="com.ducvd89.bloodborne" />
         <package android:name="com.cookie.doom" />
         <package android:name="com.daedalus.tlou.remastered" />
+        <package android:name="com.armsx3" />
+        <package android:name="com.armsx3.play" />
         <package android:name="jp.konami.mgs2hd.shield" />
         <package android:name="com.github.stenzek.duckstation" />
         <package android:name="com.nfsu1.androidevolved" />
