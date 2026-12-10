@@ -3,6 +3,7 @@
 #include <EGL/eglext.h>
 #include "gles_draw.h"
 #include "gles_texture.h"
+#include "gles_target.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +63,28 @@ int main(void){
     require(rg_tex_new(&tm,1,1,1)>0&&tm.used==4,"allocation after free");
     rg_tex_close(&tm);
     puts("NFS3 texture manager PASS: mip chain, ARGB, budget rejection/reuse, bounds and cleanup.");
+    RgTarget fb;rg_target_init(&fb,64u*64u*8u+64u*32u*8u);
+    require(rg_target_resize(&fb,64,32)&&fb.bytes==16384,"framebuffer allocate");
+    GLuint original=fb.fbo;
+    require(rg_target_resize(&fb,64,32)&&fb.fbo==original,"same-size framebuffer reuse");
+    require(!rg_target_resize(&fb,128,128)&&fb.fbo==original,"resize budget rejection preserves old target");
+    uint32_t frame[64*64];
+    for(unsigned i=0;i<64*32;i++)frame[i]=i<64*16?0xffff0000:0xff0000ff;
+    require(!rg_target_write_rows(&fb,frame,64*32-1,0,32),"short frame write rejection");
+    require(rg_target_write_rows(&fb,frame,64*32,0,32),"frame write");
+    memset(frame,0,sizeof frame);
+    require(rg_target_read(&fb,frame,64*32),"frame read");
+    for(unsigned i=0;i<64*32;i++)require(frame[i]==(i<64*16?0xffff0000u:0xff0000ffu),"top-first frame orientation");
+    require(rg_target_present(&fb,64,64,0),"letterbox present");
+    glBindFramebuffer(GL_FRAMEBUFFER,0);
+    pixel("letterbox bottom image",0,0,255);
+    unsigned char bar[4];glReadPixels(32,2,1,1,GL_RGBA,GL_UNSIGNED_BYTE,bar);
+    require(bar[0]==0&&bar[1]==0&&bar[2]==0,"letterbox black bar");
+    require(rg_target_resize(&fb,64,64)&&fb.bytes==32768&&fb.peak==49152,"transactional resize");
+    clear();memset(&s,0,sizeof s);draw(&p,&s,0,0xff00ff00,0,.5f);pixel("offscreen draw",0,255,0);
+    rg_target_close(&fb);require(fb.bytes==0&&fb.fbo==0,"framebuffer cleanup");
+    glBindFramebuffer(GL_FRAMEBUFFER,0);glViewport(0,0,64,64);
+    puts("NFS3 framebuffer PASS: budget, reuse, transactional resize, top-first frame locks, letterbox and draw.");
     glDeleteTextures(1,&tex);rg_gles_close(&p);
     require(glGetError()==GL_NO_ERROR,"cleanup");
     eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);

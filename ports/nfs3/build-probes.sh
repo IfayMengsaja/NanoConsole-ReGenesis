@@ -12,7 +12,7 @@ X87=("$SRC/tools/tests/x87_round_test.c" "$SRC/src/x86/x86.c" "-I$SRC/src/x86" -
 PLAT=("$ROOT/ports/nfs3/plat_android.c" "$ROOT/ports/nfs3/platform_probe.c" "-I$SRC/src/runtime" -pthread)
 cc "${CFLAGS[@]}" "${X87[@]}" -o "$OUT/x87-host"
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-host"
-GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "-I$SRC/src/thrash")
+GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "$ROOT/ports/nfs3/gles_target.c" "-I$SRC/src/thrash")
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv2 -o "$OUT/gles-host"
 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
