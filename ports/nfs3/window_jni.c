@@ -3,6 +3,9 @@
 #include <android/native_window_jni.h>
 #include "gfx_backend.h"
 #include "input_android.h"
+#include "audio_android.h"
+#include "audio.h"
+#include <time.h>
 #include <math.h>
 #include <stdint.h>
 static uint32_t width,height;
@@ -52,4 +55,36 @@ JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeSetTouc
 }
 JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeClearInput(JNIEnv *env,jclass cls){
     (void)env;(void)cls;rg_input_clear();
+}
+
+
+/* App-level AAudio smoke test only. This does not yet route the game's mixer. */
+JNIEXPORT jboolean JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeAudioTest(JNIEnv *env,jclass cls){
+    (void)env;(void)cls;
+    const uint32_t rate=44100,chunk=441;
+    int16_t pcm[882];
+    int ok=audio_open(rate);
+    if(!ok)return JNI_FALSE;
+    for(uint32_t block=0;block<40&&ok;block++){
+        for(uint32_t i=0;i<chunk;i++){
+            double t=(double)(block*chunk+i)/(double)rate;
+            int16_t sample=(int16_t)(1500.0*sin(6.283185307179586*440.0*t));
+            pcm[2*i]=sample;pcm[2*i+1]=sample;
+        }
+        audio_push(pcm,chunk);
+        ok=rg_audio_ok();
+        struct timespec delay={0,10000000L};
+        nanosleep(&delay,NULL);
+    }
+    for(uint32_t i=0;i<200&&ok&&audio_queued()!=0;i++){
+        struct timespec delay={0,10000000L};
+        nanosleep(&delay,NULL);
+        ok=rg_audio_ok();
+    }
+    if(audio_queued()!=0)ok=0;
+    audio_close();
+    return ok?JNI_TRUE:JNI_FALSE;
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeAudioStop(JNIEnv *env,jclass cls){
+    (void)env;(void)cls;audio_close();
 }
