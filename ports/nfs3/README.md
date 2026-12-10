@@ -74,3 +74,24 @@ python3 ports/nfs3/prepare_private_game.py --game-dir "/path/to/your/NFS3/game" 
 python3 ports/nfs3/prepare_private_game.py --game-dir "/path/to/your/NFS3/game"
 ```
 The selected game folder must contain the exact patched `nfs3.exe`, `fedata/` and `gamedata/`. The tool does not download game data or patch archives. Generated files remain in `_work/nfs3-private/`.
+
+
+## Milestone 16: pinned Modern Patch executable and private upstream checkout
+The provisional SHA-1/size check has been replaced with the SHA-256 fingerprint used by the pinned upstream NFS3 disc importer: `240a083a78ac3b836f0bdf3fe643a1c6568c12eefa5a186a2f6edd808596dca6`. The Rust validator implements streaming SHA-256 and accepts case-insensitive `nfs3.exe`, `fedata`, and `gamedata` names. Symlinked executable files are rejected. The old result-code slot for executable size remains reserved for ABI compatibility.
+
+The upstream lifter is not copied into this repository. Run `bash scripts/fetch-nfs3-upstream.sh` to check out the clean MIT-licensed `Buyukcaglar/NFS3` revision into ignored `_work/upstream/NFS3`. The preparation script uses that exact checkout, stages a private copy of the original FEDATA/GAMEDATA plus the extracted Modern Patch, and keeps generated C in ignored `_work/nfs3-private/gen/`.
+
+Extract the uploaded patch locally with 7-Zip, then run:
+
+```sh
+sudo apt install p7zip-full
+7z t ~/Downloads/nfs3_modern_patch_v1.6.1.7z
+mkdir -p ~/Downloads/nfs3_modern_patch_extracted
+7z x ~/Downloads/nfs3_modern_patch_v1.6.1.7z -o"$HOME/Downloads/nfs3_modern_patch_extracted"
+bash scripts/fetch-nfs3-upstream.sh
+python3 -m pip install capstone pefile
+python3 ports/nfs3/prepare_private_game.py --game-dir "$HOME/Games/NFS3-original" --patch-dir "$HOME/Downloads/nfs3_modern_patch_extracted" --check-only
+python3 ports/nfs3/prepare_private_game.py --game-dir "$HOME/Games/NFS3-original" --patch-dir "$HOME/Downloads/nfs3_modern_patch_extracted"
+```
+
+The check-only command confirms the executable fingerprint and directory layout. It does not prove the game has been fully integrated with Android. The lifting command generates private code; it does not yet produce a playable APK. Never commit or upload `_work/`.
