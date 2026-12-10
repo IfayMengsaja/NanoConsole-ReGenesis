@@ -25,7 +25,7 @@ CC="$BIN/aarch64-linux-android26-clang"
 ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv3 -lm -o "$OUT/gles-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
 for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
