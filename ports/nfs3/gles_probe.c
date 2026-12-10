@@ -2,6 +2,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include "gles_draw.h"
+#include "gles_texture.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +43,25 @@ int main(void){
     clear();memset(&s,0,sizeof s);s.depth_test=1;s.depth_write=1;s.depth_func=GFX_CMP_LESS;draw(&p,&s,0,0xff00ff00,0,.2f);draw(&p,&s,0,0xffff0000,0,.8f);pixel("depth occlusion",0,255,0);
     clear();draw(&p,&s,0,0xff000040,0,.5f);s.blend=1;s.blend_fn=GFX_BLEND_ADD;s.depth_func=GFX_CMP_LEQUAL;draw(&p,&s,0,0xff400000,0,.5f);pixel("headlight additive",64,0,64);
     GLint mask=1;glGetIntegerv(GL_DEPTH_WRITEMASK,&mask);require(mask==0,"light pass must not write depth");
+    RgTextures tm;require(rg_tex_init(&tm,84),"texture manager init");
+    int tid=rg_tex_new(&tm,4,4,3|GFX_TEX_AUTOMIP);
+    require(tid>0&&tm.used==84&&tm.peak==84,"mip-chain budget");
+    require(rg_tex_new(&tm,1,1,1)==0,"budget rejection");
+    require(rg_tex_new(&tm,0,4,1)==0&&rg_tex_new(&tm,4,4,4)==0,"dimension validation");
+    uint32_t argb[16];for(unsigned i=0;i<16;i++)argb[i]=0xff2060a0;
+    memset(&s,0,sizeof s);s.tex=tid;s.texop=GFX_TEX_DECAL;s.linear=1;
+    require(rg_tex_bind(&tm,tid,&s)==0,"uninitialized texture");
+    require(!rg_tex_upload(&tm,tid,0,4,4,argb,15),"short texture input");
+    require(rg_tex_upload(&tm,tid,0,4,4,argb,16),"base texture upload");
+    require(rg_tex_bind(&tm,tid,&s)==0,"incomplete mip chain");
+    require(rg_tex_upload(&tm,tid,1,2,2,argb,4)&&rg_tex_upload(&tm,tid,2,1,1,argb,1),"mip upload");
+    GLuint managed=rg_tex_bind(&tm,tid,&s);require(managed!=0,"complete mip chain");
+    clear();draw(&p,&s,managed,0xffffffff,0,.5f);pixel("managed ARGB texture",32,96,160);
+    require(rg_tex_free(&tm,tid)&&tm.used==0&&tm.peak==84,"budget reclamation");
+    require(!rg_tex_free(&tm,tid),"duplicate free");
+    require(rg_tex_new(&tm,1,1,1)>0&&tm.used==4,"allocation after free");
+    rg_tex_close(&tm);
+    puts("NFS3 texture manager PASS: mip chain, ARGB, budget rejection/reuse, bounds and cleanup.");
     glDeleteTextures(1,&tex);rg_gles_close(&p);
     require(glGetError()==GL_NO_ERROR,"cleanup");
     eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);
