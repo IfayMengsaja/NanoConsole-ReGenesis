@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include "gles_draw.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+static void require(int ok,const char *msg){if(!ok){fprintf(stderr,"FAIL: %s (EGL 0x%x GL 0x%x)\n",msg,eglGetError(),glGetError());exit(1);}}
+static void pixel(const char *name,int r,int g,int b){
+    unsigned char p[4]={0};glReadPixels(16,16,1,1,GL_RGBA,GL_UNSIGNED_BYTE,p);
+    if(abs((int)p[0]-r)>2||abs((int)p[1]-g)>2||abs((int)p[2]-b)>2){
+        fprintf(stderr,"%s expected %d,%d,%d got %u,%u,%u\n",name,r,g,b,p[0],p[1],p[2]);exit(1);}
+}
+static void clear(void){glDepthMask(GL_TRUE);glClearColor(0,0,0,1);glClearDepthf(1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);}
+static void draw(RgGles *p,GfxState *s,GLuint tex,uint32_t color,uint32_t spec,float z){
+    GfxVertex v[3]={{0,0,z,1,color,spec,0,0},{128,0,z,1,color,spec,0,0},{0,128,z,1,color,spec,0,0}};
+    require(rg_gles_draw(p,s,GFX_TRIS,v,3,tex,64,64),"draw");
+}
+int main(void){
+    EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);require(d!=EGL_NO_DISPLAY,"display");
+    require(eglInitialize(d,NULL,NULL),"initialize");require(eglBindAPI(EGL_OPENGL_ES_API),"bind API");
+    EGLint attrs[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT_KHR,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_DEPTH_SIZE,24,EGL_NONE};
+    EGLConfig cfg;EGLint count=0;
+    require(eglChooseConfig(d,attrs,&cfg,1,&count)&&count>0,"ES3 config");
+    EGLint pa[]={EGL_WIDTH,64,EGL_HEIGHT,64,EGL_NONE},ca[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
+    EGLSurface surf=eglCreatePbufferSurface(d,cfg,pa);require(surf!=EGL_NO_SURFACE,"pbuffer");
+    EGLContext ctx=eglCreateContext(d,cfg,EGL_NO_CONTEXT,ca);require(ctx!=EGL_NO_CONTEXT,"context");
+    require(eglMakeCurrent(d,surf,surf,ctx),"make current");
+    printf("GLES renderer: %s\n",(const char*)glGetString(GL_RENDERER));
+    glViewport(0,0,64,64);glDisable(GL_DITHER);
+    RgGles p;require(rg_gles_init(&p),"pipeline");
+    GfxState s={0};clear();draw(&p,&s,0,0xffff0000,0xff000000,.5f);pixel("ARGB",255,0,0);
+    clear();s.fog=1;s.fog_color=0x000000ff;draw(&p,&s,0,0xffff0000,0x00000000,.5f);pixel("fog",0,0,255);
+    clear();memset(&s,0,sizeof s);s.specular=1;draw(&p,&s,0,0xff400000,0xff002000,.5f);pixel("specular",64,32,0);
+    clear();memset(&s,0,sizeof s);s.alpha_test=1;s.alpha_func=GFX_CMP_GREATER;s.alpha_ref=128;draw(&p,&s,0,0x40ff0000,0,.5f);pixel("alpha discard",0,0,0);
+    draw(&p,&s,0,0xffff0000,0,.5f);pixel("alpha pass",255,0,0);
+    GLuint tex;glGenTextures(1,&tex);glBindTexture(GL_TEXTURE_2D,tex);unsigned char rgba[]={32,96,160,255};
+    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,1,1,0,GL_RGBA,GL_UNSIGNED_BYTE,rgba);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+    clear();memset(&s,0,sizeof s);s.tex=1;s.texop=GFX_TEX_DECAL;draw(&p,&s,tex,0xffffffff,0,.5f);pixel("texture decal",32,96,160);
+    clear();s.texop=GFX_TEX_MODULATE;draw(&p,&s,tex,0xff80ff00,0,.5f);pixel("texture modulate",16,96,0);
+    clear();memset(&s,0,sizeof s);draw(&p,&s,0,0xff000040,0,.5f);s.blend=1;s.blend_fn=GFX_BLEND_ADD;draw(&p,&s,0,0xff400000,0,.5f);pixel("additive",64,0,64);
+    clear();memset(&s,0,sizeof s);s.depth_test=1;s.depth_write=1;s.depth_func=GFX_CMP_LESS;draw(&p,&s,0,0xff00ff00,0,.2f);draw(&p,&s,0,0xffff0000,0,.8f);pixel("depth occlusion",0,255,0);
+    clear();draw(&p,&s,0,0xff000040,0,.5f);s.blend=1;s.blend_fn=GFX_BLEND_ADD;s.depth_func=GFX_CMP_LEQUAL;draw(&p,&s,0,0xff400000,0,.5f);pixel("headlight additive",64,0,64);
+    GLint mask=1;glGetIntegerv(GL_DEPTH_WRITEMASK,&mask);require(mask==0,"light pass must not write depth");
+    glDeleteTextures(1,&tex);rg_gles_close(&p);
+    require(glGetError()==GL_NO_ERROR,"cleanup");
+    eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);
+    puts("NFS3 GLES3 pixel probe PASS: ARGB, fog, specular, alpha, texture, blending, depth and light pass.");
+    return 0;
+}

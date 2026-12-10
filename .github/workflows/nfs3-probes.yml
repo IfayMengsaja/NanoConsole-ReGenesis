@@ -32,6 +32,8 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools ndk;28.1.13356709'
+      - name: Mesa EGL and GLES development libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1-mesa-dev libgles2-mesa-dev libgl1-mesa-dri
       - name: Host tests and Android ARM64 cross-compilation
         run: bash ports/nfs3/build-probes.sh upstream-nfs3
       - uses: actions/upload-artifact@v4
@@ -40,6 +42,7 @@ jobs:
           path: |
             build/nfs3-probes/x87-android
             build/nfs3-probes/platform-android
+            build/nfs3-probes/gles-android
             build/nfs3-probes/*.log
             build/nfs3-probes/NFS3-LICENSE
             build/nfs3-probes/NFS3-revision.txt

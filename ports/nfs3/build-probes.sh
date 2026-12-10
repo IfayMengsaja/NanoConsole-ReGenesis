@@ -12,6 +12,9 @@ X87=("$SRC/tools/tests/x87_round_test.c" "$SRC/src/x86/x86.c" "-I$SRC/src/x86" -
 PLAT=("$ROOT/ports/nfs3/plat_android.c" "$ROOT/ports/nfs3/platform_probe.c" "-I$SRC/src/runtime" -pthread)
 cc "${CFLAGS[@]}" "${X87[@]}" -o "$OUT/x87-host"
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-host"
+GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "-I$SRC/src/thrash" -lEGL -lGLESv2)
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" -o "$OUT/gles-host"
+EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
 timeout 30 "$OUT/platform-host" "$OUT" | tee "$OUT/platform-host.log"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
@@ -22,10 +25,11 @@ CC="$BIN/aarch64-linux-android26-clang"
 ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
-for f in "$OUT/x87-android" "$OUT/platform-android"; do
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" -o "$OUT/gles-android"
+for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android > SHA256SUMS)
+(cd "$OUT"; sha256sum x87-android platform-android gles-android > SHA256SUMS)
 echo 'Android probes compiled, not executed. No playable NFS3 binary produced.'
