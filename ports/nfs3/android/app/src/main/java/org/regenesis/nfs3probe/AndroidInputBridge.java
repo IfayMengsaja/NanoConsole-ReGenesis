@@ -150,7 +150,10 @@ final class AndroidInputBridge implements InputManager.InputDeviceListener {
         if(hy<-.5f)hat|=1<<12;if(hy>.5f)hat|=1<<13;if(hx<-.5f)hat|=1<<14;if(hx>.5f)hat|=1<<15;
         p.buttons=(p.buttons&~(0xf<<12))|hat;publish(slot);return true;
     }
-    @Override public void onInputDeviceAdded(int id){}
+    @Override public void onInputDeviceAdded(int id){
+        InputDevice d=InputDevice.getDevice(id);
+        if(controller(d))slotFor(id,d);
+    }
     @Override public void onInputDeviceChanged(int id){
         InputDevice d=InputDevice.getDevice(id);if(controller(d))slotFor(id,d);
     }
