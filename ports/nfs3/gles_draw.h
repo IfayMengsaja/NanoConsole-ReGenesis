@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include <stddef.h>
 #include <GLES3/gl3.h>
 #include "gfx.h"
 /* Called only by the thread owning a current GLES3 context. No context ownership here. */
