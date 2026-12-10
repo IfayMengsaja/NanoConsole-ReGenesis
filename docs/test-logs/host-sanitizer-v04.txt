@@ -1,0 +1,22 @@
+Internal ctest changing into directory: /mnt/data/regenesis-v04/NanoConsole-ReGenesis/build/sanitize
+Test project /mnt/data/regenesis-v04/NanoConsole-ReGenesis/build/sanitize
+    Start 1: quality_cli
+1/8 Test #1: quality_cli ......................   Passed    0.02 sec
+    Start 2: frame_copy
+2/8 Test #2: frame_copy .......................   Passed    0.01 sec
+    Start 3: quality_gate
+3/8 Test #3: quality_gate .....................   Passed    0.01 sec
+    Start 4: gow_profile
+4/8 Test #4: gow_profile ......................   Passed    0.01 sec
+    Start 5: gow_cli
+5/8 Test #5: gow_cli ..........................   Passed    0.03 sec
+    Start 6: policy
+6/8 Test #6: policy ...........................   Passed    0.01 sec
+    Start 7: session
+7/8 Test #7: session ..........................   Passed    0.01 sec
+    Start 8: diagnostic
+8/8 Test #8: diagnostic .......................   Passed    4.01 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   4.10 sec

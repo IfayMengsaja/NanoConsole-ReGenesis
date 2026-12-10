@@ -1,0 +1,2 @@
+Set ANDROID_SDK_ROOT to your Android SDK
+exit=1

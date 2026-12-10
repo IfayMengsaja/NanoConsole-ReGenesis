@@ -1,0 +1,45 @@
+[  6%] Built target diagnostic_core
+[ 18%] Built target regenesis_policy
+[ 21%] Building CXX object CMakeFiles/regenesis_session.dir/src/session.cpp.o
+[ 28%] Built target regenesis_gow
+[ 34%] Built target rg-quality
+[ 40%] Built target frame_copy_test
+[ 46%] Built target quality_gate_test
+[ 53%] Built target rg-gow-profile
+[ 59%] Built target gow_profile_test
+[ 65%] Built target mock_mgba
+[ 71%] Built target mock_core
+[ 78%] Built target policy_test
+[ 81%] Linking CXX static library libregenesis_session.a
+[ 81%] Built target regenesis_session
+[ 87%] Building CXX object CMakeFiles/mgba_save_test.dir/tests/mgba_save_test.cpp.o
+[ 87%] Linking CXX executable session_test
+[ 90%] Built target session_test
+[ 93%] Linking CXX executable diagnostic_test
+[ 96%] Built target diagnostic_test
+[100%] Linking CXX executable mgba_save_test
+[100%] Built target mgba_save_test
+Internal ctest changing into directory: /mnt/data/regenesis-v07/NanoConsole-ReGenesis/build/sanitizer
+Test project /mnt/data/regenesis-v07/NanoConsole-ReGenesis/build/sanitizer
+    Start 1: quality_cli
+1/9 Test #1: quality_cli ......................   Passed    0.03 sec
+    Start 2: frame_copy
+2/9 Test #2: frame_copy .......................   Passed    0.01 sec
+    Start 3: quality_gate
+3/9 Test #3: quality_gate .....................   Passed    0.01 sec
+    Start 4: gow_profile
+4/9 Test #4: gow_profile ......................   Passed    0.01 sec
+    Start 5: gow_cli
+5/9 Test #5: gow_cli ..........................   Passed    0.04 sec
+    Start 6: mgba_save
+6/9 Test #6: mgba_save ........................   Passed    0.17 sec
+    Start 7: policy
+7/9 Test #7: policy ...........................   Passed    0.01 sec
+    Start 8: session
+8/9 Test #8: session ..........................   Passed    0.01 sec
+    Start 9: diagnostic
+9/9 Test #9: diagnostic .......................   Passed    4.36 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   4.64 sec

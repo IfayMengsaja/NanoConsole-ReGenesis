@@ -1,0 +1,44 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/regenesis-v05/NanoConsole-ReGenesis/build/host
+[ 14%] Built target regenesis_policy
+[ 21%] Built target diagnostic_core
+[ 28%] Built target regenesis_session
+[ 35%] Built target regenesis_gow
+[ 42%] Built target rg-quality
+[ 50%] Built target frame_copy_test
+[ 57%] Built target quality_gate_test
+[ 64%] Built target rg-gow-profile
+[ 71%] Built target gow_profile_test
+[ 78%] Built target policy_test
+[ 85%] Built target mock_core
+[ 92%] Built target diagnostic_test
+[100%] Built target session_test
+Internal ctest changing into directory: /mnt/data/regenesis-v05/NanoConsole-ReGenesis/build/host
+Test project /mnt/data/regenesis-v05/NanoConsole-ReGenesis/build/host
+    Start 1: quality_cli
+1/8 Test #1: quality_cli ......................   Passed    0.02 sec
+    Start 2: frame_copy
+2/8 Test #2: frame_copy .......................   Passed    0.00 sec
+    Start 3: quality_gate
+3/8 Test #3: quality_gate .....................   Passed    0.00 sec
+    Start 4: gow_profile
+4/8 Test #4: gow_profile ......................   Passed    0.00 sec
+    Start 5: gow_cli
+5/8 Test #5: gow_cli ..........................   Passed    0.03 sec
+    Start 6: policy
+6/8 Test #6: policy ...........................   Passed    0.00 sec
+    Start 7: session
+7/8 Test #7: session ..........................   Passed    0.01 sec
+    Start 8: diagnostic
+8/8 Test #8: diagnostic .......................   Passed    1.51 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   1.57 sec
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+Rust tests NOT RUN: cargo missing

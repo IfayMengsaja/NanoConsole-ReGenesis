@@ -1,0 +1,1 @@
+Real Clang/LLD cross-compiled AArch64 ELF, PT_LOAD 16 KiB checks: PASS. No NDK or Android APIs linked.

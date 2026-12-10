@@ -1,0 +1,10 @@
+OK      java: /usr/bin/java
+OK      javac: /usr/bin/javac
+OK      git: /usr/bin/git
+OK      cmake: /usr/bin/cmake
+OK      python3: /opt/pyvenv/bin/python3
+MISSING cargo
+MISSING rustup
+MISSING gradle
+MISSING ANDROID_SDK_ROOT or ANDROID_HOME
+Exit: 1

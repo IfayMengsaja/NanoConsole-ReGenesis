@@ -1,0 +1,3 @@
+Cloning into '/mnt/data/regenesis-v08/NanoConsole-ReGenesis/build/mgba-source-26b7884bc25a5933960f3cdcd98bac1ae14d42e2'...
+fatal: unable to access 'https://github.com/mgba-emu/mgba.git/': Could not resolve host: github.com
+exit=128
