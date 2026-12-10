@@ -10,15 +10,16 @@ enum {
     RG_NFS3_GAME_BAD_PATH = 1,
     RG_NFS3_GAME_BAD_ROOT = 2,
     RG_NFS3_GAME_EXE_MISSING = 3,
-    RG_NFS3_GAME_EXE_SIZE = 4,
+    RG_NFS3_GAME_EXE_SIZE_RESERVED = 4,
     RG_NFS3_GAME_EXE_HASH = 5,
     RG_NFS3_GAME_FEDATA_MISSING = 6,
     RG_NFS3_GAME_GAMEDATA_MISSING = 7,
     RG_NFS3_GAME_IO_ERROR = 8
 };
-/* The path must be an app-private filesystem directory, not a SAF content URI.
- * Checks nfs3.exe against the pinned Modern Patch v1.6.1 size/SHA-1 and requires
- * fedata/ and gamedata/. Returns one RG_NFS3_GAME_* code. */
+/* Path to a directory containing the Modern Patch v1.6.1 nfs3.exe, fedata/
+ * and gamedata/. The executable is checked against the upstream SHA-256 pin.
+ * Returns one RG_NFS3_GAME_* code. The reserved size code remains for ABI
+ * stability; current validation uses the SHA-256 fingerprint instead. */
 int32_t rg_nfs3_validate_game_dir(const char *path);
 #ifdef __cplusplus
 }
