@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the public NFS3 x87 test and our Android service adapter; no game input.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SRC="${1:?Pass pinned NFS3 checkout}"
 OUT="${2:-$ROOT/build/nfs3-probes}"
 REV=d6216f7537b73c4f757730504f47842c2e1920f3
