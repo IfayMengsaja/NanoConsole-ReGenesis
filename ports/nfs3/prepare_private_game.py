@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate and privately stage an owner-supplied NFS III Modern Patch 1.6.1 game.
 
-The commercial game folder remains untouched and outside the repository.
+The original game folder remains untouched and outside this repository.
 The staged copy and translated code live only below ignored _work/.
 """
 from __future__ import annotations
