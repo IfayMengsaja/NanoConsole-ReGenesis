@@ -88,14 +88,17 @@ pub unsafe extern "C" fn rg_input_poll(keys:*mut u8,pad:*mut RgInputPad)->i32{
 pub unsafe extern "C" fn rg_input_poll_pad2(pad:*mut RgInputPad)->i32{
     if pad.is_null(){return 0;}with_input(|s|pad.write(s.merged(1)));1
 }
-unsafe fn pop_event(queue:fn(&mut InputState)->&mut KeyQueue,dik:*mut u8,down:*mut i32)->i32{
+unsafe fn pop_event(messages:bool,dik:*mut u8,down:*mut i32)->i32{
     if dik.is_null()||down.is_null(){return 0;}
-    with_input(|s|match queue(s).pop(){Some(e)=>{dik.write(e.dik);down.write(e.down as i32);1},None=>0})
+    with_input(|s|{
+        let event=if messages{s.messages.pop()}else{s.events.pop()};
+        match event{Some(e)=>{dik.write(e.dik);down.write(e.down as i32);1},None=>0}
+    })
 }
 #[no_mangle]
-pub unsafe extern "C" fn rg_input_key_event(dik:*mut u8,down:*mut i32)->i32{pop_event(|s|&mut s.events,dik,down)}
+pub unsafe extern "C" fn rg_input_key_event(dik:*mut u8,down:*mut i32)->i32{pop_event(false,dik,down)}
 #[no_mangle]
-pub unsafe extern "C" fn rg_input_key_msg(dik:*mut u8,down:*mut i32)->i32{pop_event(|s|&mut s.messages,dik,down)}
+pub unsafe extern "C" fn rg_input_key_msg(dik:*mut u8,down:*mut i32)->i32{pop_event(true,dik,down)}
 #[no_mangle]
 pub extern "C" fn rg_input_pads()->i32{2}
 #[no_mangle]
