@@ -46,6 +46,7 @@ jobs:
             build/nfs3-probes/x87-android
             build/nfs3-probes/platform-android
             build/nfs3-probes/gles-android
+            build/nfs3-probes/audio-android
             build/nfs3-probes/*.log
             build/nfs3-probes/NFS3-LICENSE
             build/nfs3-probes/NFS3-revision.txt

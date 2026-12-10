@@ -15,6 +15,8 @@ cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-host"
 GLES=("$ROOT/ports/nfs3/gles_draw.c" "$ROOT/ports/nfs3/gles_probe.c" "$ROOT/ports/nfs3/gles_texture.c" "$ROOT/ports/nfs3/gles_target.c" "$ROOT/ports/nfs3/render_queue.c" "$ROOT/ports/nfs3/queue_probe.c" "$ROOT/ports/nfs3/gfx_backend.c" "$ROOT/ports/nfs3/backend_probe.c" -pthread "-I$SRC/src/thrash")
 cc "${CFLAGS[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv2 -lm -o "$OUT/gles-host"
 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 timeout 60 "$OUT/gles-host" | tee "$OUT/gles-host.log"
+cc "${CFLAGS[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/pcm_write.c" "$ROOT/ports/nfs3/pcm_probe.c" -o "$OUT/pcm-host"
+timeout 30 "$OUT/pcm-host" | tee "$OUT/pcm-host.log"
 timeout 180 "$OUT/x87-host" | tee "$OUT/x87-host.log"
 timeout 30 "$OUT/platform-host" "$OUT" | tee "$OUT/platform-host.log"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
@@ -26,10 +28,11 @@ ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
-for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android"; do
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/pcm_write.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" -laaudio -pthread -lm -o "$OUT/audio-android"
+for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android gles-android > SHA256SUMS)
+(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android > SHA256SUMS)
 echo 'Android probes compiled, not executed. No playable NFS3 binary produced.'
