@@ -5,14 +5,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from prepare_private_game import (  # noqa: E402
-    EXPECTED_EXE_BYTES,
-    EXPECTED_EXE_SHA1,
-    PrepareError,
-    validate_game_dir,
-    validate_work_dir,
+from prepare_private_game import (
+    EXPECTED_EXE_SHA256, PrepareError, find_patch_folder, stage_game,
+    validate_game_dir, validate_work_dir,
 )
-
 
 class PrivateGamePreparationTests(unittest.TestCase):
     def setUp(self):
@@ -22,67 +18,67 @@ class PrivateGamePreparationTests(unittest.TestCase):
         self.repo.mkdir()
         self.game = self.base / "owner-game"
         self.game.mkdir()
-        (self.game / "fedata").mkdir()
-        (self.game / "gamedata").mkdir()
-        self.exe_bytes = b"synthetic test bytes, not a commercial executable"
-        (self.game / "nfs3.exe").write_bytes(self.exe_bytes)
+        (self.game / "FEDATA").mkdir()
+        (self.game / "GAMEDATA").mkdir()
+        self.exe = b"synthetic test fixture, not a commercial game"
+        (self.game / "NFS3.EXE").write_bytes(self.exe)
+        self.digest = hashlib.sha256(self.exe).hexdigest()
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_accepts_exact_test_fixture_when_expected_digest_is_injected(self):
-        # Exercise the validator without distributing or fabricating the commercial executable.
-        digest = hashlib.sha1(self.exe_bytes).hexdigest()
-        self.assertEqual(len(digest), 40)
-        result = validate_game_dir_for_test(self.game, self.repo, len(self.exe_bytes), digest)
-        self.assertEqual(result["exe_sha1"], digest)
+    def test_accepts_test_fixture_with_injected_hash(self):
+        result = validate_game_dir(self.game, self.repo, self.digest)
+        self.assertEqual(result["exe_sha256"], self.digest)
 
-    def test_rejects_non_matching_commercial_executable(self):
+    def test_rejects_wrong_executable_hash(self):
         with self.assertRaises(PrepareError):
             validate_game_dir(self.game, self.repo)
 
     def test_rejects_missing_data_directory(self):
-        (self.game / "gamedata").rmdir()
+        (self.game / "GAMEDATA").rmdir()
         with self.assertRaises(PrepareError):
-            validate_game_dir(self.game, self.repo)
+            validate_game_dir(self.game, self.repo, self.digest)
 
-    def test_rejects_game_folder_inside_repository(self):
+    def test_rejects_game_inside_repository(self):
         inside = self.repo / "game"
         inside.mkdir()
+        (inside / "fedata").mkdir()
+        (inside / "gamedata").mkdir()
+        (inside / "nfs3.exe").write_bytes(self.exe)
         with self.assertRaises(PrepareError):
-            validate_game_dir(inside, self.repo)
+            validate_game_dir(inside, self.repo, self.digest)
 
-    def test_work_directory_must_be_ignored_private_tree(self):
-        good = validate_work_dir("_work/nfs3-private", self.repo)
-        self.assertEqual(good, (self.repo / "_work/nfs3-private").resolve())
+    def test_work_dir_must_be_private(self):
+        self.assertEqual(validate_work_dir("_work/out", self.repo),
+                         (self.repo / "_work/out").resolve())
         with self.assertRaises(PrepareError):
-            validate_work_dir("ports/nfs3/generated", self.repo)
+            validate_work_dir("ports/nfs3/out", self.repo)
 
-    def test_constants_match_upstream_pin(self):
-        self.assertEqual(EXPECTED_EXE_BYTES, 1_698_304)
-        self.assertEqual(EXPECTED_EXE_SHA1, "7cffdefea76042c5bdc29b3f44c916ce5fbfc87c")
+    def test_finds_patch_with_pinned_hash(self):
+        patch = self.base / "patch"
+        patch.mkdir()
+        (patch / "nfs3.exe").write_bytes(self.exe)
+        self.assertEqual(find_patch_folder(patch, self.digest), patch)
+        with self.assertRaises(PrepareError):
+            find_patch_folder(patch)
 
+    def test_stages_patch_without_mutating_original(self):
+        patch = self.base / "patch"
+        patch.mkdir()
+        (patch / "nfs3.exe").write_bytes(self.exe)
+        (patch / "fedata").mkdir()
+        (patch / "fedata" / "new-menu.dat").write_bytes(b"patch")
+        work = self.repo / "_work/private"
+        result = stage_game(self.game, patch, work, self.repo, self.digest)
+        self.assertEqual(result["exe_sha256"], self.digest)
+        self.assertTrue((work / "game/fedata/new-menu.dat").is_file())
+        self.assertTrue((self.game / "FEDATA").is_dir())
+        self.assertFalse((self.game / "nfs3.exe").exists())
 
-def validate_game_dir_for_test(game, repo, size, digest):
-    # Mirror production structure checks, with test-only fixture hash and length.
-    from prepare_private_game import is_within
-    game = Path(game).resolve()
-    repo = Path(repo).resolve()
-    if game == repo or is_within(game, repo):
-        raise PrepareError("inside repository")
-    if not game.is_dir():
-        raise PrepareError("not a directory")
-    for name in ("fedata", "gamedata"):
-        if (game / name).is_symlink() or not (game / name).is_dir():
-            raise PrepareError(f"missing {name}")
-    exe = game / "nfs3.exe"
-    if exe.is_symlink() or not exe.is_file() or exe.stat().st_size != size:
-        raise PrepareError("invalid executable")
-    actual = hashlib.sha1(exe.read_bytes()).hexdigest()
-    if actual != digest:
-        raise PrepareError("hash mismatch")
-    return {"exe_sha1": actual}
-
+    def test_pin_matches_upstream_reference(self):
+        self.assertEqual(EXPECTED_EXE_SHA256,
+            "240a083a78ac3b836f0bdf3fe643a1c6568c12eefa5a186a2f6edd808596dca6")
 
 if __name__ == "__main__":
     unittest.main()
