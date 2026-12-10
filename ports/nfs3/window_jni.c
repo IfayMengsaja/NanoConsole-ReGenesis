@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include <jni.h>
+#include <android/native_window_jni.h>
+#include "gfx_backend.h"
+#include <math.h>
+#include <stdint.h>
+static uint32_t width,height;
+static int texture;
+JNIEXPORT jboolean JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeStart(JNIEnv *env,jclass cls,jobject surface,jint w,jint h){
+    (void)cls;
+    ANativeWindow *win=ANativeWindow_fromSurface(env,surface);
+    if(!win)return JNI_FALSE;
+    int ok=rg_gfx_configure((unsigned)w,(unsigned)h)&&rg_gfx_set_window(win);
+    ANativeWindow_release(win);
+    if(!ok)return JNI_FALSE;
+    gfx_open(&width,&height);
+    if(!rg_gfx_ok()||!width||!height){gfx_close();return JNI_FALSE;}
+    const uint32_t pixels[4]={0xff267dc0,0xffe6f1ff,0xff12314d,0xff32c9a0};
+    texture=gfx_tex_new(2,2,1);
+    if(texture)gfx_tex_upload(texture,0,2,2,pixels);
+    if(!texture||!rg_gfx_ok()){gfx_close();texture=0;return JNI_FALSE;}
+    return JNI_TRUE;
+}
+JNIEXPORT jboolean JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeFrame(JNIEnv *env,jclass cls,jfloat seconds){
+    (void)env;(void)cls;
+    if(!texture||!rg_gfx_ok()||!isfinite(seconds))return JNI_FALSE;
+    gfx_target(0,0,0,0,0);
+    gfx_viewport(0,0,(int)width,(int)height);
+    gfx_clear(0,0,(int)width,(int)height,0xff101a29,1,1);
+    float w=(float)width,h=(float)height, cx=w*.5f+sinf(seconds)*w*.18f,cy=h*.5f;
+    float s=h*.32f;
+    GfxVertex v[6]={{cx-s,cy-s,.5f,1,0xffffffff,0xff000000,0,0},{cx+s,cy-s,.5f,1,0xffffffff,0xff000000,1,0},{cx+s,cy+s,.5f,1,0xffffffff,0xff000000,1,1},{cx-s,cy-s,.5f,1,0xffffffff,0xff000000,0,0},{cx+s,cy+s,.5f,1,0xffffffff,0xff000000,1,1},{cx-s,cy+s,.5f,1,0xffffffff,0xff000000,0,1}};
+    GfxState st={0};st.tex=texture;st.texop=GFX_TEX_DECAL;st.linear=1;
+    gfx_draw(&st,GFX_TRIS,v,6);
+    gfx_present(1);
+    return rg_gfx_ok()?JNI_TRUE:JNI_FALSE;
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeStop(JNIEnv *env,jclass cls){
+    (void)env;(void)cls;
+    gfx_close();texture=0;width=height=0;
+}

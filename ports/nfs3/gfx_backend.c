@@ -10,12 +10,18 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef __ANDROID__
+#include <android/native_window.h>
+#endif
 enum { C_VIEW,C_CLEAR,C_DRAW,C_PRESENT,C_TARGET,C_NEW,C_UPLOAD,C_FREE,C_READ,C_WRITE };
 enum { TARGET_BUDGET=24*1024*1024, TEX_BUDGET=64*1024*1024 };
 typedef struct {
     EGLDisplay d; EGLSurface surface; EGLContext context;
     int initialized,current;
     unsigned w,h;
+#ifdef __ANDROID__
+    ANativeWindow *window;
+#endif
     RgGles draw; RgTextures tex; RgTarget display,mode;
     RgTarget *active;
     int x0,y0,x1,y1,dx,dy,dw,dh;
@@ -29,6 +35,19 @@ static Backend g;
 static RgQueue *queue;
 static int healthy;
 static unsigned configured_w=960,configured_h=540;
+#ifdef __ANDROID__
+static ANativeWindow *configured_window;
+int rg_gfx_set_window(ANativeWindow *window){
+    pthread_mutex_lock(&mutex);
+    int ok=!queue;
+    if(ok){
+        if(window)ANativeWindow_acquire(window);
+        if(configured_window)ANativeWindow_release(configured_window);
+        configured_window=window;
+    }
+    pthread_mutex_unlock(&mutex);return ok;
+}
+#endif
 static int clamp(int n,int max){return n<0?0:n>max?max:n;}
 static void scissor(int x0,int y0,int x1,int y1){
     int w=(int)g.active->width,h=(int)g.active->height;
@@ -45,10 +64,22 @@ static int init(void *ctx){
     if(a->d==EGL_NO_DISPLAY||!eglInitialize(a->d,NULL,NULL))return 0;
     a->initialized=1;
     if(!eglBindAPI(EGL_OPENGL_ES_API))return 0;
-    EGLint attrs[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT_KHR,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE};
+    EGLint surface_type=EGL_PBUFFER_BIT;
+#ifdef __ANDROID__
+    if(a->window)surface_type=EGL_WINDOW_BIT;
+#endif
+    EGLint attrs[]={EGL_SURFACE_TYPE,surface_type,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT_KHR,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE};
     EGLConfig cfg;EGLint count=0;
     if(!eglChooseConfig(a->d,attrs,&cfg,1,&count)||count<1)return 0;
     EGLint pa[]={EGL_WIDTH,(EGLint)a->w,EGL_HEIGHT,(EGLint)a->h,EGL_NONE},ca[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
+#ifdef __ANDROID__
+    if(a->window){
+        EGLint format=0;
+        if(!eglGetConfigAttrib(a->d,cfg,EGL_NATIVE_VISUAL_ID,&format)||
+           ANativeWindow_setBuffersGeometry(a->window,0,0,format)!=0)return 0;
+        a->surface=eglCreateWindowSurface(a->d,cfg,a->window,NULL);
+    }else
+#endif
     a->surface=eglCreatePbufferSurface(a->d,cfg,pa);
     a->context=eglCreateContext(a->d,cfg,EGL_NO_CONTEXT,ca);
     if(a->surface==EGL_NO_SURFACE||a->context==EGL_NO_CONTEXT||!eglMakeCurrent(a->d,a->surface,a->surface,a->context))return 0;
@@ -106,19 +137,29 @@ static int execute(void *ctx,unsigned op,const void *payload,size_t bytes){
         if(!rg_target_bind(a->active))return 0;
         reset_view();break;
     }
-    case C_PRESENT:
-        if(t==&a->display){if(!rg_target_present(t,a->w,a->h,1))return 0;}
+    case C_PRESENT:{
+        EGLint sw=0,sh=0;
+        if(!eglQuerySurface(a->d,a->surface,EGL_WIDTH,&sw)||!eglQuerySurface(a->d,a->surface,EGL_HEIGHT,&sh)||sw<=0||sh<=0)return 0;
+        if(t==&a->display){if(!rg_target_present(t,(unsigned)sw,(unsigned)sh,1))return 0;}
         else{
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER,0);glDisable(GL_SCISSOR_TEST);
             glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
             glBindFramebuffer(GL_READ_FRAMEBUFFER,t->fbo);
-            int bottom=(int)a->h-a->dy-a->dh;
-            glBlitFramebuffer(0,0,(GLint)t->width,(GLint)t->height,a->dx,bottom,a->dx+a->dw,bottom+a->dh,GL_COLOR_BUFFER_BIT,GL_LINEAR);
+            /* Map logical mode placement into the physical letterboxed output. */
+            double scale=fmin((double)sw/a->w,(double)sh/a->h);
+            double ox=(sw-a->w*scale)*.5,oy=(sh-a->h*scale)*.5;
+            int left=(int)lround(ox+a->dx*scale),right=(int)lround(ox+(a->dx+a->dw)*scale);
+            int bottom=(int)lround(oy+((int)a->h-a->dy-a->dh)*scale),top=(int)lround(oy+((int)a->h-a->dy)*scale);
+            glBlitFramebuffer(0,0,(GLint)t->width,(GLint)t->height,left,bottom,right,top,GL_COLOR_BUFFER_BIT,GL_LINEAR);
             if(glGetError()!=GL_NO_ERROR||!rg_target_bind(t))return 0;
             restore_view();
         }
-        /* Pbuffer has no physical vsync; retain requested value for later window adapter. */
-        return eglSwapBuffers(a->d,a->surface)==EGL_TRUE;
+#ifdef __ANDROID__
+        if(a->window&&!eglSwapInterval(a->d,c->i[0]?1:0))return 0;
+#endif
+        if(!eglSwapBuffers(a->d,a->surface)){fprintf(stderr,"NFS3 EGL swap failed: 0x%x\n",eglGetError());return 0;}
+        return 1;
+    }
     case C_NEW:
         *(int*)c->dst=rg_tex_new(&a->tex,c->u[0],c->u[1],c->u[2]);
         return *(int*)c->dst>0;
@@ -159,6 +200,9 @@ void gfx_open(uint32_t *width,uint32_t *height){
     if(!queue){
         memset(&g,0,sizeof g);g.d=EGL_NO_DISPLAY;g.context=EGL_NO_CONTEXT;g.surface=EGL_NO_SURFACE;
         g.w=configured_w;g.h=configured_h;
+#ifdef __ANDROID__
+        g.window=configured_window;
+#endif
         RgQueueOps ops={init,execute,cleanup};
         queue=rg_queue_open(8*sizeof(Cmd),ops,&g);healthy=queue!=NULL;
         if(!healthy)fprintf(stderr,"NFS3 EGL backend initialization failed\n");
@@ -170,7 +214,11 @@ void gfx_open(uint32_t *width,uint32_t *height){
 void gfx_close(void){
     pthread_mutex_lock(&mutex);
     if(queue){rg_queue_close(queue);queue=NULL;}
-    healthy=0;pthread_mutex_unlock(&mutex);
+    healthy=0;
+#ifdef __ANDROID__
+    if(configured_window){ANativeWindow_release(configured_window);configured_window=NULL;}
+#endif
+    pthread_mutex_unlock(&mutex);
 }
 /* PS3-only timed park contract is unsupported; never report a false success. */
 int gfx_stop(uint32_t ms){(void)ms;return 0;}

@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+package org.regenesis.nfs3probe;
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Debug;
+import android.os.SystemClock;
+import android.view.Surface;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
+import android.graphics.Color;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public final class RenderActivity extends Activity implements SurfaceHolder.Callback {
+    static { System.loadLibrary("nfs3window"); }
+    private static native boolean nativeStart(Surface surface,int w,int h);
+    private static native boolean nativeFrame(float seconds);
+    private static native void nativeStop();
+    // Process-wide single controller, so Activity recreation cannot overlap native sessions.
+    private static final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private AtomicBoolean cancel;
+    private Surface current;
+    private boolean resumed;
+    private TextView status;
+    private int width=960,height=540;
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(16,26,41));
+        status=new TextView(this);status.setTextColor(Color.WHITE);status.setPadding(20,16,20,16);
+        status.setText("ReGenesis | GLES3 native window probe");
+        root.addView(status);
+        SurfaceView view=new SurfaceView(this);view.getHolder().addCallback(this);
+        root.addView(view,new LinearLayout.LayoutParams(-1,0,1));
+        Button quality=new Button(this);quality.setText("Switch 540p / 720p");
+        quality.setOnClickListener(v->{width=width==960?1280:960;height=width==960?540:720;restart();});
+        root.addView(quality);setContentView(root);
+    }
+    private void stopSession(){if(cancel!=null){cancel.set(true);cancel=null;}}
+    private void report(AtomicBoolean token,String s){
+        runOnUiThread(()->{if(cancel==token&&!token.get()&&!isFinishing())status.setText(s);});
+    }
+    private void restart(){
+        stopSession();
+        if(!resumed||current==null||!current.isValid())return;
+        final Surface surface=current;final int w=width,h=height;
+        AtomicBoolean token=new AtomicBoolean();cancel=token;
+        status.setText("Opening native EGL window "+w+" × "+h);
+        worker.execute(()->{
+            if(token.get()||!surface.isValid())return;
+            try{
+                if(!nativeStart(surface,w,h)){report(token,"EGL initialization failed; reopen surface to retry.");return;}
+                long start=SystemClock.elapsedRealtimeNanos(),window=start,next=start;
+                int frames=0;
+                while(!token.get()&&surface.isValid()){
+                    long now=SystemClock.elapsedRealtimeNanos();
+                    if(!nativeFrame((now-start)/1_000_000_000f)){report(token,"EGL present failed; reopen surface to retry.");break;}
+                    frames++;
+                    now=SystemClock.elapsedRealtimeNanos();
+                    if(now-window>=2_000_000_000L){
+                        double fps=frames*1e9/(now-window);
+                        Debug.MemoryInfo memory=new Debug.MemoryInfo();Debug.getMemoryInfo(memory);
+                        report(token,String.format(java.util.Locale.US,"GLES3 | %dx%d | %.1f submissions/s | PSS %.1f MiB",w,h,fps,memory.getTotalPss()/1024.0));
+                        frames=0;window=now;
+                    }
+                    next+=33_333_333L;
+                    if(now>next+33_333_333L)next=now;
+                    while(!token.get()&&SystemClock.elapsedRealtimeNanos()<next)SystemClock.sleep(2);
+                }
+            }finally{nativeStop();}
+        });
+    }
+    @Override protected void onResume(){super.onResume();resumed=true;restart();}
+    @Override protected void onPause(){resumed=false;stopSession();super.onPause();}
+    @Override public void surfaceCreated(SurfaceHolder holder){current=holder.getSurface();restart();}
+    @Override public void surfaceChanged(SurfaceHolder holder,int format,int w,int h){current=holder.getSurface();restart();}
+    @Override public void surfaceDestroyed(SurfaceHolder holder){current=null;stopSession();}
+    @Override protected void onDestroy(){stopSession();current=null;super.onDestroy();}
+}

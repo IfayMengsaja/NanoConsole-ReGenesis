@@ -29,9 +29,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools ndk;28.1.13356709'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;28.1.13356709 cmake;3.22.1'
       - name: Mesa EGL and GLES development libraries
         run: sudo apt-get update && sudo apt-get install -y libegl1-mesa-dev libgles2-mesa-dev libgl1-mesa-dri
       - name: Host tests and Android ARM64 cross-compilation
@@ -47,4 +50,11 @@ jobs:
             build/nfs3-probes/NFS3-LICENSE
             build/nfs3-probes/NFS3-revision.txt
             build/nfs3-probes/SHA256SUMS
+          if-no-files-found: error
+      - name: Build and verify separate Android window probe APK
+        run: bash ports/nfs3/build-window-apk.sh upstream-nfs3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NFS3-Android-window-probe
+          path: build/nfs3-window-dist/
           if-no-files-found: error
