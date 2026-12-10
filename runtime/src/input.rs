@@ -135,7 +135,11 @@ mod tests{
     #[test]fn focus_clear_sends_key_up_and_resets_controllers(){
         let mut s=InputState::default();s.set_key(0x39,true);
         InputState::set_pad(&mut s.physical[0],true,100,200,0,0,0,0,1);s.split=true;
-        s.clear();assert_eq!(s.keys[0x39],0);assert_eq!(s.events.pop().unwrap().down,0);
+        s.clear();assert_eq!(s.keys[0x39],0);
+        assert_eq!(s.events.pop().unwrap().down,1); // queued key-down predates focus loss
+        assert_eq!(s.events.pop().unwrap().down,0); // focus loss emits the matching key-up
+        assert_eq!(s.messages.pop().unwrap().down,1);
+        assert_eq!(s.messages.pop().unwrap().down,0);
         assert_eq!(s.merged(0),RgInputPad::default());assert!(!s.split);
     }
     #[test]fn bounded_key_queue_drops_overflow_but_state_stays_current(){
