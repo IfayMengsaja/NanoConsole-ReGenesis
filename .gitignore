@@ -17,3 +17,4 @@
 *.exe
 /android/app/src/main/assets/core-notices/
 __pycache__/
+/_work/
