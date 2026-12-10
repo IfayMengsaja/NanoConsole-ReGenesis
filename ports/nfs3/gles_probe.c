@@ -18,6 +18,7 @@ static void draw(RgGles *p,GfxState *s,GLuint tex,uint32_t color,uint32_t spec,f
     GfxVertex v[3]={{0,0,z,1,color,spec,0,0},{128,0,z,1,color,spec,0,0},{0,128,z,1,color,spec,0,0}};
     require(rg_gles_draw(p,s,GFX_TRIS,v,3,tex,64,64),"draw");
 }
+void rg_queue_probe(void);
 int main(void){
     EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);require(d!=EGL_NO_DISPLAY,"display");
     require(eglInitialize(d,NULL,NULL),"initialize");require(eglBindAPI(EGL_OPENGL_ES_API),"bind API");
@@ -88,6 +89,7 @@ int main(void){
     glDeleteTextures(1,&tex);rg_gles_close(&p);
     require(glGetError()==GL_NO_ERROR,"cleanup");
     eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);
+    rg_queue_probe();
     puts("NFS3 GLES3 pixel probe PASS: ARGB, fog, specular, alpha, texture, blending, depth and light pass.");
     return 0;
 }
