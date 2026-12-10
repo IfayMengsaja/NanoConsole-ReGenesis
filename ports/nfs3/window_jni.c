@@ -2,6 +2,7 @@
 #include <jni.h>
 #include <android/native_window_jni.h>
 #include "gfx_backend.h"
+#include "input_android.h"
 #include <math.h>
 #include <stdint.h>
 static uint32_t width,height;
@@ -38,4 +39,17 @@ JNIEXPORT jboolean JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeFra
 JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeStop(JNIEnv *env,jclass cls){
     (void)env;(void)cls;
     gfx_close();texture=0;width=height=0;
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeSetKey(JNIEnv *env,jclass cls,jint dik,jboolean down){
+    (void)env;(void)cls;rg_input_set_key((uint32_t)dik,down?1:0);
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeSetPad(JNIEnv *env,jclass cls,jint slot,jboolean connected,jint lx,jint ly,jint rx,jint ry,jint l2,jint r2,jint buttons){
+    (void)env;(void)cls;
+    if(slot>=0)rg_input_set_pad((uint32_t)slot,connected?1:0,lx,ly,rx,ry,l2,r2,(uint32_t)buttons);
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeSetTouchPad(JNIEnv *env,jclass cls,jboolean connected,jint lx,jint ly,jint l2,jint r2,jint buttons){
+    (void)env;(void)cls;rg_input_set_touch_pad(0,connected?1:0,lx,ly,0,0,l2,r2,(uint32_t)buttons);
+}
+JNIEXPORT void JNICALL Java_org_regenesis_nfs3probe_RenderActivity_nativeClearInput(JNIEnv *env,jclass cls){
+    (void)env;(void)cls;rg_input_clear();
 }

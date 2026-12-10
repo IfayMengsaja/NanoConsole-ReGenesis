@@ -41,3 +41,7 @@ The standalone Android GLES probe now links libandroid. The new audio.h backend 
 
 ## Milestone 9: Rust-first migration
 See [Rust-first migration](../../docs/RUST_MIGRATION.md). Existing C ABI retained, but the render queue and PCM write core now execute Rust code.
+
+
+## Milestone 10: Rust input core and Android input adapters
+The Rust runtime now owns fixed-capacity keyboard state, separate DirectInput and window-message event queues, two logical gamepad slots, touch/physical pad merging, split-screen state and focus-loss release. Polling is allocation-free; event queues are 256 transitions and drop new events on overflow while current state still updates. The Android Java bridge only translates platform KeyEvent/MotionEvent into the stable C ABI. TouchControlsView draws a lightweight transparent virtual controller and supports multitouch steering, accelerator, brake and four face buttons. Physical controller mapping supports standard Android gamepad buttons, left/right sticks, triggers and hats; maximum two controllers are accepted. The probe is still not a playable game: these Rust input functions are not yet wired into upstream dinput.c / input.h nor does the renderer execute a car. No wheel force feedback or OSK is claimed. Pause and surface destruction clear held keys/pads. Tests cover event queues, clamping, merge, second pad, disconnect and focus loss.

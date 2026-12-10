@@ -91,3 +91,5 @@ mod budget_tests {
 
 mod render_queue;
 mod pcm_write;
+
+mod input;
