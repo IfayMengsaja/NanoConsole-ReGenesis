@@ -133,11 +133,17 @@ mod tests {
             let producer = scope.spawn(move || {
                 let mut sent = 0u32;
                 while sent < N {
-                    let n = unsafe {
-                        rg_audio_ring_write(producer_source.as_ptr().add(sent as usize * 2), N - sent)
+                    let queued = rg_audio_ring_queued();
+                    let free = CAP_FRAMES - queued;
+                    if free == 0 { std::thread::yield_now(); continue; }
+                    // Do not intentionally submit more frames than available capacity:
+                    // this stress test verifies lossless SPSC ordering, not overflow policy.
+                    let n = free.min(128).min(N - sent);
+                    let written = unsafe {
+                        rg_audio_ring_write(producer_source.as_ptr().add(sent as usize * 2), n)
                     };
-                    sent += n;
-                    if n == 0 { std::thread::yield_now(); }
+                    sent += written;
+                    if written == 0 { std::thread::yield_now(); }
                 }
             });
             let consumer = scope.spawn(|| {
