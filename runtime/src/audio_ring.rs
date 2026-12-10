@@ -116,5 +116,54 @@ mod tests {
         unsafe { rg_audio_ring_stats(&mut dropped, &mut underruns); }
         assert_eq!(dropped, 48);
         assert_eq!(underruns, 8);
+
+        // Concurrent SPSC stress: the producer may wrap the ring many times while
+        // the consumer verifies every frame in order. This is deliberately one
+        // test because the FFI ring is a process-wide singleton.
+        rg_audio_ring_reset();
+        const N: u32 = 250_000;
+        let mut source = vec![0i16; (N as usize) * 2];
+        for i in 0..N as usize {
+            let left = (i as i16).wrapping_mul(7);
+            source[i * 2] = left;
+            source[i * 2 + 1] = !left;
+        }
+        std::thread::scope(|scope| {
+            let producer_source = &source;
+            let producer = scope.spawn(move || {
+                let mut sent = 0u32;
+                while sent < N {
+                    let n = unsafe {
+                        rg_audio_ring_write(producer_source.as_ptr().add(sent as usize * 2), N - sent)
+                    };
+                    sent += n;
+                    if n == 0 { std::thread::yield_now(); }
+                }
+            });
+            let consumer = scope.spawn(|| {
+                let mut received = 0u32;
+                let mut output = vec![0i16; 256 * 2];
+                while received < N {
+                    let available = rg_audio_ring_queued();
+                    if available == 0 { std::thread::yield_now(); continue; }
+                    let count = available.min(256).min(N - received);
+                    let got = unsafe { rg_audio_ring_read(output.as_mut_ptr(), count) };
+                    assert_eq!(got, count);
+                    for i in 0..count as usize {
+                        let left = ((received as usize + i) as i16).wrapping_mul(7);
+                        assert_eq!(output[i * 2], left);
+                        assert_eq!(output[i * 2 + 1], !left);
+                    }
+                    received += count;
+                }
+            });
+            producer.join().unwrap();
+            consumer.join().unwrap();
+        });
+        assert_eq!(rg_audio_ring_queued(), 0);
+        let mut dropped = 1; let mut underruns = 1;
+        unsafe { rg_audio_ring_stats(&mut dropped, &mut underruns); }
+        assert_eq!(dropped, 0);
+        assert_eq!(underruns, 0);
     }
 }
