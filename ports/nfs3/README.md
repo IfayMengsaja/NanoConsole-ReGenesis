@@ -95,3 +95,18 @@ python3 ports/nfs3/prepare_private_game.py --game-dir "$HOME/Games/NFS3-original
 ```
 
 The check-only command confirms the executable fingerprint and directory layout. It does not prove the game has been fully integrated with Android. The lifting command generates private code; it does not yet produce a playable APK. Never commit or upload `_work/`.
+
+## Public runtime link gate (2026-12-11)
+The new build-runtime-link.sh attempts to link the actual pinned public
+runtime, x86 helpers, guest allocator/scheduler, DirectInput, native thrash
+renderer, eacsnd mixer, Android/POSIX platform and RGPK kernel overlay as
+one standalone probe. The fixture invokes genuine Win32 HLE CreateFileA,
+ReadFile, SetFilePointer, GetFileSize, CreateFileMappingA and MapViewOfFile
+exports; compares raw and packed cross-block bytes, rejects corrupt RGPK
+and invalid view offsets. No guest entry, lifted commercial code, game
+assets or game session is included. The public probe uses an explicit
+offline-only networking backend that fails connections and opens no socket;
+LAN and online support remain upstream features, not removed from upstream.
+Host audio is a mock sink; ARM64 links AAudio. This does not prove real
+renderer/mixer execution in this combined probe or commercial game support.
+CI must confirm linking and execution; Android device test remains pending.

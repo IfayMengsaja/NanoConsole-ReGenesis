@@ -47,6 +47,7 @@ KERNEL_INC=("-I$SRC/src/runtime" "-I$SRC/src/x86" "-I$ROOT/runtime/include")
 cc "${CFLAGS[@]}" "${KERNEL_INC[@]}" -c "$OUT/win_kernel_asset.c" -o "$OUT/win_kernel_asset-host.o"
 "$CC" "${CFLAGS[@]}" "${KERNEL_INC[@]}" -c "$OUT/win_kernel_asset.c" -o "$OUT/win_kernel_asset-android.o"
 echo 'Pinned upstream Win32 file API overlay: host and ARM64 compiled; not linked into game.'
+bash "$ROOT/ports/nfs3/build-runtime-link.sh" "$SRC" "$OUT"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -lz -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
@@ -58,5 +59,5 @@ for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/au
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android audio-module-android input-adapter-android asset-reader-android asset-stdio-android raw.bin fixture.rgpack bad.rgpack > SHA256SUMS)
+(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android audio-module-android input-adapter-android asset-reader-android asset-stdio-android runtime-link-android raw.bin fixture.rgpack bad.rgpack > SHA256SUMS)
 echo 'Android probes compiled, not executed. The upstream eacsnd module is linked to AAudio; no lifted game code or playable NFS3 binary is produced.'
