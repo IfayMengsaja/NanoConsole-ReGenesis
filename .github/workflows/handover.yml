@@ -1,0 +1,44 @@
+name: NanoConsole handover archive
+on:
+  push:
+    branches: [handover-20261211]
+    paths: ['handover/**', '.github/workflows/handover.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '2123166a254ec2754eced65c92027235c9c1150b'
+          path: original-source
+          persist-credentials: false
+      - name: Generate verified detailed Markdown and full source snapshot
+        run: |
+          mkdir -p bundle/NanoConsole-Handover/source bundle/NanoConsole-Handover/docs
+          git -C original-source archive HEAD | tar -x -C bundle/NanoConsole-Handover/source
+          python3 handover/generate_dossier.py --source original-source --handover handover --output bundle/NanoConsole-Handover/docs/NANOCONSOLE-HANDOVER.md
+          cp handover/MASTER.md handover/evidence.json handover/generate_dossier.py bundle/NanoConsole-Handover/docs/
+          cp handover/START-HERE.md bundle/NanoConsole-Handover/
+          (cd bundle/NanoConsole-Handover; find source docs -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Upload exact source and detailed dossier
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanoConsole-Full-Handover-2123166
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload separate Markdown
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanoConsole-Detailed-Markdown
+          path: bundle/NanoConsole-Handover/docs/NANOCONSOLE-HANDOVER.md
+          if-no-files-found: error
+          retention-days: 90

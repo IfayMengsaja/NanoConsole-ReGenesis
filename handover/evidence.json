@@ -1,0 +1,1609 @@
+{
+  "snapshot": "2123166a254ec2754eced65c92027235c9c1150b",
+  "tree": "f6c85b5ae56138eea24aab0d3b8d1849e3bc8007",
+  "tracked_files": 189,
+  "tracked_bytes": 514749,
+  "checked_utc": "2026-12-11",
+  "commits": [
+    {
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "date": "2026-12-11T02:46:57Z",
+      "message": "Import private original NFS3 discs and preserve lossless assets; fix runtime link conflict",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/2123166a254ec2754eced65c92027235c9c1150b"
+    },
+    {
+      "sha": "c6102d78e5475c0694ccf612c6f31e216895a8af",
+      "date": "2026-12-11T02:11:19Z",
+      "message": "Add CC0 racing asset pack pipeline and isolate missing lifted probe symbols",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/c6102d78e5475c0694ccf612c6f31e216895a8af"
+    },
+    {
+      "sha": "6b233fa88cec0db4537da48656f81d760cfef2e1",
+      "date": "2026-12-11T02:00:55Z",
+      "message": "Link public NFS III runtime with Android adapters and exercise RGPK guest file API",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/6b233fa88cec0db4537da48656f81d760cfef2e1"
+    },
+    {
+      "sha": "80dab517150a08d502d6906f672e810e8d39cbe7",
+      "date": "2026-12-11T01:53:15Z",
+      "message": "Integrate isolated DOOM activity and package verified PrBoom in combined alpha",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/80dab517150a08d502d6906f672e810e8d39cbe7"
+    },
+    {
+      "sha": "3a792ef6a6d3f7e51e1def1a1e6833db48dfede4",
+      "date": "2026-12-11T01:47:11Z",
+      "message": "Diagnose PrBoom startup crash with libretro logging and CI backtraces",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/3a792ef6a6d3f7e51e1def1a1e6833db48dfede4"
+    },
+    {
+      "sha": "a70693b0ba2f18459169fde9799fbe9fcfb1a156",
+      "date": "2026-12-11T01:41:14Z",
+      "message": "Fix malformed DOOM workflow and preserve literal WAD suffix check",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/a70693b0ba2f18459169fde9799fbe9fcfb1a156"
+    },
+    {
+      "sha": "6ed2996b562767b4c481dbb856e85e24971bbfb5",
+      "date": "2026-12-11T01:40:09Z",
+      "message": "Exercise real PrBoom through Session with low-RAM baseline and mmap profiles",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/6ed2996b562767b4c481dbb856e85e24971bbfb5"
+    },
+    {
+      "sha": "68e276c7e83c50d48ffeb5fff39a1d49d0de9145",
+      "date": "2026-12-11T01:33:38Z",
+      "message": "Run isolated DOOM core cross-build in CI",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/68e276c7e83c50d48ffeb5fff39a1d49d0de9145"
+    },
+    {
+      "sha": "efd4b29152e5878890ebc530c95bd97e1c737185",
+      "date": "2026-12-11T01:32:46Z",
+      "message": "Stage pinned PrBoom ARM64 probe and bounded IWAD preflight tests",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/efd4b29152e5878890ebc530c95bd97e1c737185"
+    },
+    {
+      "sha": "4b5112d68265b3bd5fd3774f135875dc543cb1eb",
+      "date": "2026-12-11T01:09:21Z",
+      "message": "Add read-only RGPK stdio bridge and compile pinned NFS3 file API overlay",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4b5112d68265b3bd5fd3774f135875dc543cb1eb"
+    },
+    {
+      "sha": "9648339ae273758ef77b3aea18e7702d8aebb9d1",
+      "date": "2026-12-11T01:02:25Z",
+      "message": "Fix zlib linkage and add bounded Rust asset-reader native ABI with C integration tests",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/9648339ae273758ef77b3aea18e7702d8aebb9d1"
+    },
+    {
+      "sha": "9e10392060fc1ac4c9066f857aa0b15a02f87b0b",
+      "date": "2026-12-10T23:43:26Z",
+      "message": "Add Rust bounded lossless asset pack and original PS3 TLOU route",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/9e10392060fc1ac4c9066f857aa0b15a02f87b0b"
+    },
+    {
+      "sha": "12ade129b20880b121a5f1538fb104b0779464e8",
+      "date": "2026-12-10T18:58:44Z",
+      "message": "Declare visibility for optional external game ports",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/12ade129b20880b121a5f1538fb104b0779464e8"
+    },
+    {
+      "sha": "150cb272c569ba0d81a13215a8ddb79d6354c4ec",
+      "date": "2026-12-10T18:57:49Z",
+      "message": "Add external launcher catalog for Doom, PS1, MGS, TLOU and Bloodborne",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/150cb272c569ba0d81a13215a8ddb79d6354c4ec"
+    },
+    {
+      "sha": "b909d3cae4e252743770411685aa43e8d8fe1fe2",
+      "date": "2026-12-10T18:34:26Z",
+      "message": "Allow only ignored _work staging in private game validator",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/b909d3cae4e252743770411685aa43e8d8fe1fe2"
+    },
+    {
+      "sha": "b306c216866a27414ac857f2f27c0b24a167acfb",
+      "date": "2026-12-10T18:33:20Z",
+      "message": "Document pinned executable and local NFS3 preparation",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/b306c216866a27414ac857f2f27c0b24a167acfb"
+    },
+    {
+      "sha": "c05e8c2a8ee653c5dce6cb7bf6d60d4cb2de8a8d",
+      "date": "2026-12-10T18:32:44Z",
+      "message": "Add reproducible pinned MIT NFS3 upstream checkout",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/c05e8c2a8ee653c5dce6cb7bf6d60d4cb2de8a8d"
+    },
+    {
+      "sha": "64b0a822885faf63a3e8c222e8cb8f755ad09ae5",
+      "date": "2026-12-10T18:32:03Z",
+      "message": "Test pinned NFS3 hash and safe private staging",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/64b0a822885faf63a3e8c222e8cb8f755ad09ae5"
+    },
+    {
+      "sha": "4bd0217778973c22627d4d133984f894741fd117",
+      "date": "2026-12-10T18:31:17Z",
+      "message": "Use pinned upstream SHA-256 and private staging for NFS3",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4bd0217778973c22627d4d133984f894741fd117"
+    },
+    {
+      "sha": "912205fe0daf46870d711429d5c5cf9e2860e69e",
+      "date": "2026-12-10T18:28:28Z",
+      "message": "Add reproducible pinned MIT NFS3 upstream checkout",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/912205fe0daf46870d711429d5c5cf9e2860e69e"
+    },
+    {
+      "sha": "06bcbb730720c0d4d8621308b604e0954c300130",
+      "date": "2026-12-10T18:28:05Z",
+      "message": "Test pinned NFS3 hash and safe private staging",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/06bcbb730720c0d4d8621308b604e0954c300130"
+    },
+    {
+      "sha": "608e1564929600402762242e0690f2f524c49ee6",
+      "date": "2026-12-10T18:27:42Z",
+      "message": "Use pinned upstream SHA-256 and private staging for NFS3",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/608e1564929600402762242e0690f2f524c49ee6"
+    },
+    {
+      "sha": "0bacfa6cd62359632bbd527e46c6056addd82027",
+      "date": "2026-12-10T18:22:59Z",
+      "message": "Document pinned NFS3 SHA-256 validation ABI",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/0bacfa6cd62359632bbd527e46c6056addd82027"
+    },
+    {
+      "sha": "2c05d02bed29d444dbb5303e91d4fc65ebfad8e5",
+      "date": "2026-12-10T18:22:35Z",
+      "message": "Replace provisional SHA-1 validator with pinned Modern Patch SHA-256",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/2c05d02bed29d444dbb5303e91d4fc65ebfad8e5"
+    },
+    {
+      "sha": "190d20fea3577e331e138c99c6c45044c9cfd821",
+      "date": "2026-12-10T18:06:34Z",
+      "message": "Document private NFS3 validation and local lifting workflow",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/190d20fea3577e331e138c99c6c45044c9cfd821"
+    },
+    {
+      "sha": "5c5298b8ba10b1b03881a64a3d72a0d027bd949e",
+      "date": "2026-12-10T18:06:11Z",
+      "message": "Run private NFS3 preparation safety tests in CI",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/5c5298b8ba10b1b03881a64a3d72a0d027bd949e"
+    },
+    {
+      "sha": "0f5f471b85b0d1320728d052f6e028ddaffb79ac",
+      "date": "2026-12-10T18:05:42Z",
+      "message": "Ignore private NFS3 game and generated recompilation workspace",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/0f5f471b85b0d1320728d052f6e028ddaffb79ac"
+    },
+    {
+      "sha": "38fea10949527ec2089471cd424594331ee42db2",
+      "date": "2026-12-10T18:03:34Z",
+      "message": "Compile Rust NFS3 game-folder validation in runtime",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/38fea10949527ec2089471cd424594331ee42db2"
+    },
+    {
+      "sha": "0c399154ac64280074a112d9651acc2424f00ba9",
+      "date": "2026-12-10T18:02:06Z",
+      "message": "Test private NFS3 preparation validation guards",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/0c399154ac64280074a112d9651acc2424f00ba9"
+    },
+    {
+      "sha": "4d7954c98b4263a5e0717232d0f9bbc4401ce997",
+      "date": "2026-12-10T18:00:30Z",
+      "message": "Add private NFS3 game validation and static-lifter preparation tool",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4d7954c98b4263a5e0717232d0f9bbc4401ce997"
+    },
+    {
+      "sha": "265523aee1a930b9824e8644486575f3c92d264f",
+      "date": "2026-12-10T18:00:07Z",
+      "message": "Expose Rust NFS3 game-folder validation ABI",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/265523aee1a930b9824e8644486575f3c92d264f"
+    },
+    {
+      "sha": "de4deb674ee6a7b793cc05006f63d9eb99e5f4f9",
+      "date": "2026-12-10T17:59:14Z",
+      "message": "Add Rust NFS3 owner-game folder validation and streaming SHA-1 tests",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/de4deb674ee6a7b793cc05006f63d9eb99e5f4f9"
+    },
+    {
+      "sha": "a1852cd0865ed481fe4d23dcbb3c80b70e37f8e1",
+      "date": "2026-12-10T17:45:02Z",
+      "message": "Match NFS3 directstart stdcall @8 stack cleanup in audio probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/a1852cd0865ed481fe4d23dcbb3c80b70e37f8e1"
+    },
+    {
+      "sha": "99f7610a1c65789889fb31c5f8bab9c2fa5e9610",
+      "date": "2026-12-10T17:38:50Z",
+      "message": "Guard Android-only audio wait helper from host -Werror build",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/99f7610a1c65789889fb31c5f8bab9c2fa5e9610"
+    },
+    {
+      "sha": "dfb51d564553508949e8e82c44c843d8798884f5",
+      "date": "2026-12-10T17:24:35Z",
+      "message": "Fix SPSC stress test to avoid intentionally overflowing bounded ring",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/dfb51d564553508949e8e82c44c843d8798884f5"
+    },
+    {
+      "sha": "65664d555de44103a2624e13ecfa084489253c69",
+      "date": "2026-12-10T17:21:56Z",
+      "message": "Add deterministic host audio sink backed by Rust PCM ring",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/65664d555de44103a2624e13ecfa084489253c69"
+    },
+    {
+      "sha": "7415a5aa56a3397d7c2e684c60fe77545bc45de4",
+      "date": "2026-12-10T17:18:30Z",
+      "message": "Add host and Android probe for upstream NFS3 sound module",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/7415a5aa56a3397d7c2e684c60fe77545bc45de4"
+    },
+    {
+      "sha": "acc4346663f6b82e3a54d9a2b68c21e0aaa9f883",
+      "date": "2026-12-10T17:17:59Z",
+      "message": "Document original NFS3 sound-module and Rust ring integration",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/acc4346663f6b82e3a54d9a2b68c21e0aaa9f883"
+    },
+    {
+      "sha": "5c8fbc73348e1233c2d269bb042ccdb47c34b0d1",
+      "date": "2026-12-10T17:17:02Z",
+      "message": "Publish upstream NFS3 sound-module integration probe artifact",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/5c8fbc73348e1233c2d269bb042ccdb47c34b0d1"
+    },
+    {
+      "sha": "9d5e8a1ab55684697a29c34ce84a48a7633bc77a",
+      "date": "2026-12-10T17:15:25Z",
+      "message": "Test upstream NFS3 sound module against Rust audio ring on host and Android",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/9d5e8a1ab55684697a29c34ce84a48a7633bc77a"
+    },
+    {
+      "sha": "126ee49e649af8b5559a8762fc82b25b70b26cbc",
+      "date": "2026-12-10T17:14:42Z",
+      "message": "Synchronize AAudio stream shutdown with active ring readers and writers",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/126ee49e649af8b5559a8762fc82b25b70b26cbc"
+    },
+    {
+      "sha": "fdce880262dc5db4ccafcd8149ecf0d7ea28708d",
+      "date": "2026-12-10T17:12:54Z",
+      "message": "Stress-test concurrent Rust SPSC audio ring",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/fdce880262dc5db4ccafcd8149ecf0d7ea28708d"
+    },
+    {
+      "sha": "10644addd6f9c8df5d731b1a90223975bdc2351a",
+      "date": "2026-12-10T16:55:43Z",
+      "message": "Keep AAudio builder compatible with Android API 26 minimum",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/10644addd6f9c8df5d731b1a90223975bdc2351a"
+    },
+    {
+      "sha": "57505ae573c3a4cc9f0cf87d6a0b1ea6096b351a",
+      "date": "2026-12-10T16:51:03Z",
+      "message": "Use disjoint raw PCM ring accesses for concurrent SPSC producer and callback",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/57505ae573c3a4cc9f0cf87d6a0b1ea6096b351a"
+    },
+    {
+      "sha": "4dd1b3ea7ebfdbc9d1849a204cc4401a2c773b5b",
+      "date": "2026-12-10T16:49:17Z",
+      "message": "Implement fixed-capacity lock-free Rust PCM ring for AAudio",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4dd1b3ea7ebfdbc9d1849a204cc4401a2c773b5b"
+    },
+    {
+      "sha": "eb50289ffc4bf8284ca1fef35c6b590204c8955b",
+      "date": "2026-12-10T16:45:55Z",
+      "message": "Document Rust SPSC audio ring milestone",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/eb50289ffc4bf8284ca1fef35c6b590204c8955b"
+    },
+    {
+      "sha": "014fb444395b0ef234b077139985f38fad09b758",
+      "date": "2026-12-10T16:41:48Z",
+      "message": "Expose AAudio backend health and PCM diagnostics",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/014fb444395b0ef234b077139985f38fad09b758"
+    },
+    {
+      "sha": "7849767a2b047ec56a40df7dbc8889593a156815",
+      "date": "2026-12-10T16:41:28Z",
+      "message": "Use callback-driven AAudio with lock-free Rust PCM ring",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/7849767a2b047ec56a40df7dbc8889593a156815"
+    },
+    {
+      "sha": "c0f032e5c8aee70dafc045f2a1b54c772e376a3c",
+      "date": "2026-12-10T16:40:05Z",
+      "message": "Add Rust-owned bounded stereo PCM ring module",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/c0f032e5c8aee70dafc045f2a1b54c772e376a3c"
+    },
+    {
+      "sha": "ba5375ef603aeb75502778e7a8b69f8b724f6bfd",
+      "date": "2026-12-10T16:30:46Z",
+      "message": "Bump Android probe version for AAudio smoke test",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/ba5375ef603aeb75502778e7a8b69f8b724f6bfd"
+    },
+    {
+      "sha": "35c1e4e4a1975a251aec323acad86d32a9e08f2b",
+      "date": "2026-12-10T16:29:56Z",
+      "message": "Document app-level AAudio smoke-test milestone",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/35c1e4e4a1975a251aec323acad86d32a9e08f2b"
+    },
+    {
+      "sha": "3e01f207fe7bebe3d694826a0db7ae3292cb036a",
+      "date": "2026-12-10T16:29:09Z",
+      "message": "Add lifecycle-aware AAudio test control to Android probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/3e01f207fe7bebe3d694826a0db7ae3292cb036a"
+    },
+    {
+      "sha": "bc213d773fffd4f829fe47d1d30e6cdfc6f4fa65",
+      "date": "2026-12-10T16:28:32Z",
+      "message": "Add JNI AAudio synthetic tone smoke test",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/bc213d773fffd4f829fe47d1d30e6cdfc6f4fa65"
+    },
+    {
+      "sha": "372e7fe6156097aba150e16d2a252adfc639f496",
+      "date": "2026-12-10T16:26:18Z",
+      "message": "Link AAudio backend into Android window probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/372e7fe6156097aba150e16d2a252adfc639f496"
+    },
+    {
+      "sha": "1228cfc737b816210722a359d74c175cbbdd164e",
+      "date": "2026-12-10T16:17:10Z",
+      "message": "Complete Android steering-wheel force helper stub for upstream input ABI",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/1228cfc737b816210722a359d74c175cbbdd164e"
+    },
+    {
+      "sha": "c50277780f25dfa9255bf31f0a46b8a09b87aeb9",
+      "date": "2026-12-10T16:15:50Z",
+      "message": "Test Rust input core through upstream NFS III input.h adapter",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/c50277780f25dfa9255bf31f0a46b8a09b87aeb9"
+    },
+    {
+      "sha": "023d8ef0144f7a71ee18233045a17630235d1e34",
+      "date": "2026-12-10T16:15:08Z",
+      "message": "Implement Android adapter for upstream NFS III input.h",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/023d8ef0144f7a71ee18233045a17630235d1e34"
+    },
+    {
+      "sha": "efc6e155aa302c66d91ea75376ba66f77aca8fd7",
+      "date": "2026-12-10T16:15:06Z",
+      "message": "Publish Android input adapter integration probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/efc6e155aa302c66d91ea75376ba66f77aca8fd7"
+    },
+    {
+      "sha": "70330713a9400e4de0e26421fdbadabbd0497f44",
+      "date": "2026-12-10T16:14:35Z",
+      "message": "Document upstream DirectInput adapter milestone",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/70330713a9400e4de0e26421fdbadabbd0497f44"
+    },
+    {
+      "sha": "4960db1953da746adb463a3d1ed8413e46abeb4f",
+      "date": "2026-12-10T16:13:51Z",
+      "message": "Map Android back key to DirectInput Escape",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4960db1953da746adb463a3d1ed8413e46abeb4f"
+    },
+    {
+      "sha": "3a7d3939da00c09f2bd70dba21527a91cbe54c60",
+      "date": "2026-12-10T16:12:58Z",
+      "message": "Restore virtual controller state after Android lifecycle changes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/3a7d3939da00c09f2bd70dba21527a91cbe54c60"
+    },
+    {
+      "sha": "1e89ba2bac2144376a4234cc7f3ab64ed22765ba",
+      "date": "2026-12-10T16:08:34Z",
+      "message": "Keep Android virtual controller enumerated while idle",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/1e89ba2bac2144376a4234cc7f3ab64ed22765ba"
+    },
+    {
+      "sha": "fa6087da429cb5bb95ebe33d3c751c35c2b04609",
+      "date": "2026-12-10T16:07:24Z",
+      "message": "Add host and ARM64 upstream input ABI integration probes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/fa6087da429cb5bb95ebe33d3c751c35c2b04609"
+    },
+    {
+      "sha": "4cb0a0dd72dc8a6464ed50013eb28116a1cc4137",
+      "date": "2026-12-10T16:05:32Z",
+      "message": "Compile upstream NFS III input adapter into Android probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/4cb0a0dd72dc8a6464ed50013eb28116a1cc4137"
+    },
+    {
+      "sha": "71c150ddeafd3f084a959048a6c58e5348c5b376",
+      "date": "2026-12-10T16:04:54Z",
+      "message": "Implement upstream two-pad and split-screen routing in Rust input core",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/71c150ddeafd3f084a959048a6c58e5348c5b376"
+    },
+    {
+      "sha": "b288278731397798b47aa94cb1a1117996fe6e8f",
+      "date": "2026-12-10T15:55:08Z",
+      "message": "Register Android gamepads connected while the app is running",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/b288278731397798b47aa94cb1a1117996fe6e8f"
+    },
+    {
+      "sha": "59708cf291d343a555301deacd3442039bc49e65",
+      "date": "2026-12-10T15:54:22Z",
+      "message": "Correct focus-loss test to assert queued key down then release transition",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/59708cf291d343a555301deacd3442039bc49e65"
+    },
+    {
+      "sha": "279b4898e22f4350573f72a63b0077f58f357276",
+      "date": "2026-12-10T15:53:29Z",
+      "message": "Avoid ambiguous mutable-reference lifetime in Rust input event dequeue",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/279b4898e22f4350573f72a63b0077f58f357276"
+    },
+    {
+      "sha": "f037620e364abfb2fc77e8fdae4b8c6a98eeea8b",
+      "date": "2026-12-10T15:50:41Z",
+      "message": "Implement Rust input core with Android multitouch and gamepad probe bridge",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/f037620e364abfb2fc77e8fdae4b8c6a98eeea8b"
+    },
+    {
+      "sha": "0d61729b3d2aa2aa463fcea6d0a21e2775346317",
+      "date": "2026-12-10T15:30:15Z",
+      "message": "Rust-first: replace native render queue and PCM write core, link Rust into NFS3 Android and host probes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/0d61729b3d2aa2aa463fcea6d0a21e2775346317"
+    },
+    {
+      "sha": "ee6838baafc39530b8b6d4e4ce100adfbdd48387",
+      "date": "2026-12-10T15:19:35Z",
+      "message": "Implement bounded NFS3 AAudio stereo PCM adapter and regression probes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/ee6838baafc39530b8b6d4e4ce100adfbdd48387"
+    },
+    {
+      "sha": "6bbf97d40391e8550401aa4f4c81f881c9bcf213",
+      "date": "2026-12-10T15:18:14Z",
+      "message": "Link libandroid for native window ARM64 probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/6bbf97d40391e8550401aa4f4c81f881c9bcf213"
+    },
+    {
+      "sha": "ab68f445c5af1479e4a2c4b10a3c9e911e7e1da4",
+      "date": "2026-12-10T15:01:02Z",
+      "message": "Add Android Native Window EGL/JNI demo APK and surface lifecycle validation path",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/ab68f445c5af1479e4a2c4b10a3c9e911e7e1da4"
+    },
+    {
+      "sha": "d8037de9d3dcde6eecfa9be953ccc4b20983b878",
+      "date": "2026-12-10T14:49:24Z",
+      "message": "Connect upstream NFS3 graphics API to GLES worker and add end-to-end adapter probe",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/d8037de9d3dcde6eecfa9be953ccc4b20983b878"
+    },
+    {
+      "sha": "e486c2deb83b75326a052eb963b2299340221993",
+      "date": "2026-12-10T14:39:50Z",
+      "message": "Add bounded render worker queue and threaded EGL pixel validation",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/e486c2deb83b75326a052eb963b2299340221993"
+    },
+    {
+      "sha": "6dc6fdb31905811c648b2d5b83f36a553a2b3287",
+      "date": "2026-12-10T14:34:22Z",
+      "message": "Add budgeted GLES3 framebuffer, frame locks and letterbox validation",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/6dc6fdb31905811c648b2d5b83f36a553a2b3287"
+    },
+    {
+      "sha": "dc7f0e1745adc1f9ff8803acbb61c0d5d4422cac",
+      "date": "2026-12-10T14:24:18Z",
+      "message": "Fix Android GLES3 linking and add bounded RGBA texture manager with mip tests",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/dc7f0e1745adc1f9ff8803acbb61c0d5d4422cac"
+    },
+    {
+      "sha": "c809cfe6cb2ad06d853c9d2439773ba97c7ee0ee",
+      "date": "2026-12-10T14:17:20Z",
+      "message": "Fix GLES3 header: declare size_t before renderer state",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/c809cfe6cb2ad06d853c9d2439773ba97c7ee0ee"
+    },
+    {
+      "sha": "566c56040a7db32bf9b47cb9e326a027f37f3fb3",
+      "date": "2026-12-10T14:10:43Z",
+      "message": "Implement NFS3 GLES3 draw pipeline and reference pixel validation probes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/566c56040a7db32bf9b47cb9e326a027f37f3fb3"
+    },
+    {
+      "sha": "94429e7eadfff08e3964626b79afe6fe42550eeb",
+      "date": "2026-12-10T14:02:15Z",
+      "message": "Fix NFS3 probe repository root resolution",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/94429e7eadfff08e3964626b79afe6fe42550eeb"
+    },
+    {
+      "sha": "f2f55ab9cd588cd1530afee48f9e966b8748c7ba",
+      "date": "2026-12-10T13:56:35Z",
+      "message": "Start NFS III Android native port: POSIX services and pinned x87 ARM64 probes",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/f2f55ab9cd588cd1530afee48f9e966b8748c7ba"
+    },
+    {
+      "sha": "bb0c690a742694ed7b8986c2199854101fe17c01",
+      "date": "2026-12-10T13:49:33Z",
+      "message": "Add separate ARM64 Android instrumentation APK and physical-device validation gate",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/bb0c690a742694ed7b8986c2199854101fe17c01"
+    },
+    {
+      "sha": "1795d7cccaaa06d8e2f7fc25b0df704b75d4416f",
+      "date": "2026-12-10T13:42:40Z",
+      "message": "CI: provision Android SDK command-line tools and verify pinned toolchain",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/1795d7cccaaa06d8e2f7fc25b0df704b75d4416f"
+    },
+    {
+      "sha": "3e1460035812c257bf6fa97bc3b5c2f2cc8ae040",
+      "date": "2026-12-10T13:37:18Z",
+      "message": "Fix real mGBA probe RGB565 green expectation and report pixel diagnostics",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/3e1460035812c257bf6fa97bc3b5c2f2cc8ae040"
+    },
+    {
+      "sha": "79c4c78153472f68aa58fd451129505870445c70",
+      "date": "2026-12-10T13:30:52Z",
+      "message": "Import ReGenesis v0.8 alpha source",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/79c4c78153472f68aa58fd451129505870445c70"
+    },
+    {
+      "sha": "f4948c4802eadcd0748100447b78dc7351b668f5",
+      "date": "2026-12-10T13:31:25Z",
+      "message": "Initialize ReGenesis project and document release gates",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/commit/f4948c4802eadcd0748100447b78dc7351b668f5"
+    }
+  ],
+  "runs": [
+    {
+      "id": 48700839592,
+      "name": "NFS III native Android port probes",
+      "number": 69,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "updated": "2026-12-11T02:51:38Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839592"
+    },
+    {
+      "id": 48700839577,
+      "name": "Native tests and Android alpha APK",
+      "number": 85,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "updated": "2026-12-11T02:50:29Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839577"
+    },
+    {
+      "id": 48700839557,
+      "name": "CC0 racing reference asset pack",
+      "number": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "updated": "2026-12-11T02:47:44Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839557"
+    },
+    {
+      "id": 48696210413,
+      "name": "NFS III native Android port probes",
+      "number": 68,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "c6102d78e5475c0694ccf612c6f31e216895a8af",
+      "updated": "2026-12-11T02:14:15Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48696210413"
+    },
+    {
+      "id": 48696210339,
+      "name": "Native tests and Android alpha APK",
+      "number": 84,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "c6102d78e5475c0694ccf612c6f31e216895a8af",
+      "updated": "2026-12-11T02:15:26Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48696210339"
+    },
+    {
+      "id": 48696210337,
+      "name": "CC0 racing reference asset pack",
+      "number": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "c6102d78e5475c0694ccf612c6f31e216895a8af",
+      "updated": "2026-12-11T02:12:31Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48696210337"
+    },
+    {
+      "id": 48694808149,
+      "name": "Native tests and Android alpha APK",
+      "number": 83,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "6b233fa88cec0db4537da48656f81d760cfef2e1",
+      "updated": "2026-12-11T02:04:40Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48694808149"
+    },
+    {
+      "id": 48694808038,
+      "name": "NFS III native Android port probes",
+      "number": 67,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "6b233fa88cec0db4537da48656f81d760cfef2e1",
+      "updated": "2026-12-11T02:02:51Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48694808038"
+    },
+    {
+      "id": 48693784756,
+      "name": "Native tests and Android alpha APK",
+      "number": 82,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "80dab517150a08d502d6906f672e810e8d39cbe7",
+      "updated": "2026-12-11T01:56:44Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48693784756"
+    },
+    {
+      "id": 48693784676,
+      "name": "DOOM ARM64 core probe",
+      "number": 5,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "80dab517150a08d502d6906f672e810e8d39cbe7",
+      "updated": "2026-12-11T01:55:46Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48693784676"
+    },
+    {
+      "id": 48692984291,
+      "name": "DOOM ARM64 core probe",
+      "number": 4,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "3a792ef6a6d3f7e51e1def1a1e6833db48dfede4",
+      "updated": "2026-12-11T01:49:42Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692984291"
+    },
+    {
+      "id": 48692984192,
+      "name": "Native tests and Android alpha APK",
+      "number": 81,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "3a792ef6a6d3f7e51e1def1a1e6833db48dfede4",
+      "updated": "2026-12-11T01:50:22Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692984192"
+    },
+    {
+      "id": 48692185137,
+      "name": "Native tests and Android alpha APK",
+      "number": 80,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "a70693b0ba2f18459169fde9799fbe9fcfb1a156",
+      "updated": "2026-12-11T01:44:46Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692185137"
+    },
+    {
+      "id": 48692184988,
+      "name": "DOOM ARM64 core probe",
+      "number": 3,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "a70693b0ba2f18459169fde9799fbe9fcfb1a156",
+      "updated": "2026-12-11T01:42:25Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692184988"
+    },
+    {
+      "id": 48692075968,
+      "name": "Native tests and Android alpha APK",
+      "number": 79,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "6ed2996b562767b4c481dbb856e85e24971bbfb5",
+      "updated": "2026-12-11T01:43:39Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692075968"
+    },
+    {
+      "id": 48692074002,
+      "name": ".github/workflows/doom-probe.yml",
+      "number": 2,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "6ed2996b562767b4c481dbb856e85e24971bbfb5",
+      "updated": "2026-12-11T01:40:36Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48692074002"
+    },
+    {
+      "id": 48691186487,
+      "name": "DOOM ARM64 core probe",
+      "number": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "68e276c7e83c50d48ffeb5fff39a1d49d0de9145",
+      "updated": "2026-12-11T01:35:00Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48691186487"
+    },
+    {
+      "id": 48691186481,
+      "name": "Native tests and Android alpha APK",
+      "number": 78,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "68e276c7e83c50d48ffeb5fff39a1d49d0de9145",
+      "updated": "2026-12-11T01:36:51Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48691186481"
+    },
+    {
+      "id": 48691045015,
+      "name": "Native tests and Android alpha APK",
+      "number": 77,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "efd4b29152e5878890ebc530c95bd97e1c737185",
+      "updated": "2026-12-11T01:36:02Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48691045015"
+    },
+    {
+      "id": 48687832415,
+      "name": "NFS III native Android port probes",
+      "number": 66,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "4b5112d68265b3bd5fd3774f135875dc543cb1eb",
+      "updated": "2026-12-11T01:12:06Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48687832415"
+    },
+    {
+      "id": 48687832388,
+      "name": "Native tests and Android alpha APK",
+      "number": 76,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "4b5112d68265b3bd5fd3774f135875dc543cb1eb",
+      "updated": "2026-12-11T01:12:38Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48687832388"
+    },
+    {
+      "id": 48686889109,
+      "name": "Native tests and Android alpha APK",
+      "number": 75,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "9648339ae273758ef77b3aea18e7702d8aebb9d1",
+      "updated": "2026-12-11T01:05:24Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48686889109"
+    },
+    {
+      "id": 48686889046,
+      "name": "NFS III native Android port probes",
+      "number": 65,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "9648339ae273758ef77b3aea18e7702d8aebb9d1",
+      "updated": "2026-12-11T01:05:57Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48686889046"
+    },
+    {
+      "id": 48675340905,
+      "name": "Native tests and Android alpha APK",
+      "number": 74,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "9e10392060fc1ac4c9066f857aa0b15a02f87b0b",
+      "updated": "2026-12-10T23:48:00Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48675340905"
+    },
+    {
+      "id": 48675340808,
+      "name": "NFS III native Android port probes",
+      "number": 64,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "9e10392060fc1ac4c9066f857aa0b15a02f87b0b",
+      "updated": "2026-12-10T23:46:55Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48675340808"
+    },
+    {
+      "id": 48622628811,
+      "name": "Native tests and Android alpha APK",
+      "number": 73,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "12ade129b20880b121a5f1538fb104b0779464e8",
+      "updated": "2026-12-10T19:01:23Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48622628811"
+    },
+    {
+      "id": 48622451975,
+      "name": "Native tests and Android alpha APK",
+      "number": 72,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "150cb272c569ba0d81a13215a8ddb79d6354c4ec",
+      "updated": "2026-12-10T19:00:49Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48622451975"
+    },
+    {
+      "id": 48617793467,
+      "name": "Native tests and Android alpha APK",
+      "number": 71,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "b909d3cae4e252743770411685aa43e8d8fe1fe2",
+      "updated": "2026-12-10T18:37:41Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617793467"
+    },
+    {
+      "id": 48617793247,
+      "name": "NFS III native Android port probes",
+      "number": 63,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "b909d3cae4e252743770411685aa43e8d8fe1fe2",
+      "updated": "2026-12-10T18:36:45Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617793247"
+    },
+    {
+      "id": 48617575185,
+      "name": "NFS III native Android port probes",
+      "number": 62,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "b306c216866a27414ac857f2f27c0b24a167acfb",
+      "updated": "2026-12-10T18:34:55Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617575185"
+    },
+    {
+      "id": 48617575178,
+      "name": "Native tests and Android alpha APK",
+      "number": 70,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "b306c216866a27414ac857f2f27c0b24a167acfb",
+      "updated": "2026-12-10T18:36:16Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617575178"
+    },
+    {
+      "id": 48617455882,
+      "name": "Native tests and Android alpha APK",
+      "number": 69,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "c05e8c2a8ee653c5dce6cb7bf6d60d4cb2de8a8d",
+      "updated": "2026-12-10T18:35:50Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617455882"
+    },
+    {
+      "id": 48617322045,
+      "name": "Native tests and Android alpha APK",
+      "number": 68,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "64b0a822885faf63a3e8c222e8cb8f755ad09ae5",
+      "updated": "2026-12-10T18:35:10Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617322045"
+    },
+    {
+      "id": 48617171730,
+      "name": "NFS III native Android port probes",
+      "number": 61,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "4bd0217778973c22627d4d133984f894741fd117",
+      "updated": "2026-12-10T18:32:34Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617171730"
+    },
+    {
+      "id": 48617171603,
+      "name": "Native tests and Android alpha APK",
+      "number": 67,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "4bd0217778973c22627d4d133984f894741fd117",
+      "updated": "2026-12-10T18:34:24Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48617171603"
+    },
+    {
+      "id": 48616613468,
+      "name": "Native tests and Android alpha APK",
+      "number": 66,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "912205fe0daf46870d711429d5c5cf9e2860e69e",
+      "updated": "2026-12-10T18:32:03Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48616613468"
+    },
+    {
+      "id": 48616542597,
+      "name": "NFS III native Android port probes",
+      "number": 60,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "06bcbb730720c0d4d8621308b604e0954c300130",
+      "updated": "2026-12-10T18:29:39Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48616542597"
+    },
+    {
+      "id": 48616542135,
+      "name": "Native tests and Android alpha APK",
+      "number": 65,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "06bcbb730720c0d4d8621308b604e0954c300130",
+      "updated": "2026-12-10T18:30:58Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48616542135"
+    },
+    {
+      "id": 48616466751,
+      "name": "NFS III native Android port probes",
+      "number": 59,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "608e1564929600402762242e0690f2f524c49ee6",
+      "updated": "2026-12-10T18:29:03Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48616466751"
+    },
+    {
+      "id": 48616466538,
+      "name": "Native tests and Android alpha APK",
+      "number": 64,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "608e1564929600402762242e0690f2f524c49ee6",
+      "updated": "2026-12-10T18:30:30Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48616466538"
+    },
+    {
+      "id": 48615533898,
+      "name": "Native tests and Android alpha APK",
+      "number": 63,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "0bacfa6cd62359632bbd527e46c6056addd82027",
+      "updated": "2026-12-10T18:25:38Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48615533898"
+    },
+    {
+      "id": 48615533812,
+      "name": "NFS III native Android port probes",
+      "number": 58,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "0bacfa6cd62359632bbd527e46c6056addd82027",
+      "updated": "2026-12-10T18:24:45Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48615533812"
+    },
+    {
+      "id": 48615453852,
+      "name": "Native tests and Android alpha APK",
+      "number": 62,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "2c05d02bed29d444dbb5303e91d4fc65ebfad8e5",
+      "updated": "2026-12-10T18:25:29Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48615453852"
+    },
+    {
+      "id": 48615453726,
+      "name": "NFS III native Android port probes",
+      "number": 57,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "2c05d02bed29d444dbb5303e91d4fc65ebfad8e5",
+      "updated": "2026-12-10T18:24:39Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48615453726"
+    },
+    {
+      "id": 48612262665,
+      "name": "Native tests and Android alpha APK",
+      "number": 61,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "190d20fea3577e331e138c99c6c45044c9cfd821",
+      "updated": "2026-12-10T18:09:21Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48612262665"
+    },
+    {
+      "id": 48612262624,
+      "name": "NFS III native Android port probes",
+      "number": 56,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "190d20fea3577e331e138c99c6c45044c9cfd821",
+      "updated": "2026-12-10T18:08:50Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48612262624"
+    },
+    {
+      "id": 48612183156,
+      "name": "NFS III native Android port probes",
+      "number": 55,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "5c5298b8ba10b1b03881a64a3d72a0d027bd949e",
+      "updated": "2026-12-10T18:08:46Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48612183156"
+    },
+    {
+      "id": 48612182936,
+      "name": "Native tests and Android alpha APK",
+      "number": 60,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "5c5298b8ba10b1b03881a64a3d72a0d027bd949e",
+      "updated": "2026-12-10T18:09:08Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48612182936"
+    },
+    {
+      "id": 48612087791,
+      "name": "Native tests and Android alpha APK",
+      "number": 59,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "0f5f471b85b0d1320728d052f6e028ddaffb79ac",
+      "updated": "2026-12-10T18:08:43Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48612087791"
+    },
+    {
+      "id": 48611650613,
+      "name": "NFS III native Android port probes",
+      "number": 54,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "38fea10949527ec2089471cd424594331ee42db2",
+      "updated": "2026-12-10T18:05:50Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611650613"
+    },
+    {
+      "id": 48611650440,
+      "name": "Native tests and Android alpha APK",
+      "number": 58,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "38fea10949527ec2089471cd424594331ee42db2",
+      "updated": "2026-12-10T18:06:52Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611650440"
+    },
+    {
+      "id": 48611352548,
+      "name": "NFS III native Android port probes",
+      "number": 53,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "0c399154ac64280074a112d9651acc2424f00ba9",
+      "updated": "2026-12-10T18:04:57Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611352548"
+    },
+    {
+      "id": 48611352409,
+      "name": "Native tests and Android alpha APK",
+      "number": 57,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "0c399154ac64280074a112d9651acc2424f00ba9",
+      "updated": "2026-12-10T18:05:41Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611352409"
+    },
+    {
+      "id": 48611006591,
+      "name": "Native tests and Android alpha APK",
+      "number": 56,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "4d7954c98b4263a5e0717232d0f9bbc4401ce997",
+      "updated": "2026-12-10T18:03:44Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611006591"
+    },
+    {
+      "id": 48611006503,
+      "name": "NFS III native Android port probes",
+      "number": 52,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "4d7954c98b4263a5e0717232d0f9bbc4401ce997",
+      "updated": "2026-12-10T18:03:37Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48611006503"
+    },
+    {
+      "id": 48610927792,
+      "name": "Native tests and Android alpha APK",
+      "number": 55,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "265523aee1a930b9824e8644486575f3c92d264f",
+      "updated": "2026-12-10T18:02:24Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48610927792"
+    },
+    {
+      "id": 48610926950,
+      "name": "NFS III native Android port probes",
+      "number": 51,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "265523aee1a930b9824e8644486575f3c92d264f",
+      "updated": "2026-12-10T18:02:08Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48610926950"
+    },
+    {
+      "id": 48610749360,
+      "name": "Native tests and Android alpha APK",
+      "number": 54,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "de4deb674ee6a7b793cc05006f63d9eb99e5f4f9",
+      "updated": "2026-12-10T18:02:04Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48610749360"
+    },
+    {
+      "id": 48610749327,
+      "name": "NFS III native Android port probes",
+      "number": 50,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "de4deb674ee6a7b793cc05006f63d9eb99e5f4f9",
+      "updated": "2026-12-10T18:02:06Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48610749327"
+    },
+    {
+      "id": 48607951088,
+      "name": "NFS III native Android port probes",
+      "number": 49,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "a1852cd0865ed481fe4d23dcbb3c80b70e37f8e1",
+      "updated": "2026-12-10T17:47:22Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48607951088"
+    },
+    {
+      "id": 48607950900,
+      "name": "Native tests and Android alpha APK",
+      "number": 53,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "a1852cd0865ed481fe4d23dcbb3c80b70e37f8e1",
+      "updated": "2026-12-10T17:47:50Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48607950900"
+    },
+    {
+      "id": 48606708777,
+      "name": "NFS III native Android port probes",
+      "number": 48,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "99f7610a1c65789889fb31c5f8bab9c2fa5e9610",
+      "updated": "2026-12-10T17:40:35Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48606708777"
+    },
+    {
+      "id": 48606708547,
+      "name": "Native tests and Android alpha APK",
+      "number": 52,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "99f7610a1c65789889fb31c5f8bab9c2fa5e9610",
+      "updated": "2026-12-10T17:42:14Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48606708547"
+    },
+    {
+      "id": 48603755354,
+      "name": "NFS III native Android port probes",
+      "number": 47,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "dfb51d564553508949e8e82c44c843d8798884f5",
+      "updated": "2026-12-10T17:27:25Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48603755354"
+    },
+    {
+      "id": 48603755255,
+      "name": "Native tests and Android alpha APK",
+      "number": 51,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "dfb51d564553508949e8e82c44c843d8798884f5",
+      "updated": "2026-12-10T17:27:15Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48603755255"
+    },
+    {
+      "id": 48603170387,
+      "name": "NFS III native Android port probes",
+      "number": 46,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "65664d555de44103a2624e13ecfa084489253c69",
+      "updated": "2026-12-10T17:23:46Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48603170387"
+    },
+    {
+      "id": 48603170206,
+      "name": "Native tests and Android alpha APK",
+      "number": 50,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "65664d555de44103a2624e13ecfa084489253c69",
+      "updated": "2026-12-10T17:22:57Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48603170206"
+    },
+    {
+      "id": 48602301036,
+      "name": "Native tests and Android alpha APK",
+      "number": 49,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "7415a5aa56a3397d7c2e684c60fe77545bc45de4",
+      "updated": "2026-12-10T17:19:21Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48602301036"
+    },
+    {
+      "id": 48602299996,
+      "name": "NFS III native Android port probes",
+      "number": 45,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "7415a5aa56a3397d7c2e684c60fe77545bc45de4",
+      "updated": "2026-12-10T17:20:58Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48602299996"
+    },
+    {
+      "id": 48602149138,
+      "name": "Native tests and Android alpha APK",
+      "number": 48,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "acc4346663f6b82e3a54d9a2b68c21e0aaa9f883",
+      "updated": "2026-12-10T17:19:30Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48602149138"
+    },
+    {
+      "id": 48602149047,
+      "name": "NFS III native Android port probes",
+      "number": 44,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "acc4346663f6b82e3a54d9a2b68c21e0aaa9f883",
+      "updated": "2026-12-10T17:20:02Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48602149047"
+    },
+    {
+      "id": 48601892432,
+      "name": "NFS III native Android port probes",
+      "number": 43,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "5c8fbc73348e1233c2d269bb042ccdb47c34b0d1",
+      "updated": "2026-12-10T17:19:20Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601892432"
+    },
+    {
+      "id": 48601892335,
+      "name": "Native tests and Android alpha APK",
+      "number": 47,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "5c8fbc73348e1233c2d269bb042ccdb47c34b0d1",
+      "updated": "2026-12-10T17:18:45Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601892335"
+    },
+    {
+      "id": 48601743174,
+      "name": "NFS III native Android port probes",
+      "number": 42,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "9d5e8a1ab55684697a29c34ce84a48a7633bc77a",
+      "updated": "2026-12-10T17:18:20Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601743174"
+    },
+    {
+      "id": 48601741614,
+      "name": "Native tests and Android alpha APK",
+      "number": 46,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "9d5e8a1ab55684697a29c34ce84a48a7633bc77a",
+      "updated": "2026-12-10T17:18:48Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601741614"
+    },
+    {
+      "id": 48601668096,
+      "name": "NFS III native Android port probes",
+      "number": 41,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "126ee49e649af8b5559a8762fc82b25b70b26cbc",
+      "updated": "2026-12-10T17:19:19Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601668096"
+    },
+    {
+      "id": 48601668091,
+      "name": "Native tests and Android alpha APK",
+      "number": 45,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "126ee49e649af8b5559a8762fc82b25b70b26cbc",
+      "updated": "2026-12-10T17:17:53Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601668091"
+    },
+    {
+      "id": 48601499269,
+      "name": "Native tests and Android alpha APK",
+      "number": 44,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "fdce880262dc5db4ccafcd8149ecf0d7ea28708d",
+      "updated": "2026-12-10T17:18:02Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601499269"
+    },
+    {
+      "id": 48601499074,
+      "name": "NFS III native Android port probes",
+      "number": 40,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "fdce880262dc5db4ccafcd8149ecf0d7ea28708d",
+      "updated": "2026-12-10T17:18:45Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48601499074"
+    },
+    {
+      "id": 48598871922,
+      "name": "Native tests and Android alpha APK",
+      "number": 43,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "10644addd6f9c8df5d731b1a90223975bdc2351a",
+      "updated": "2026-12-10T16:58:39Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48598871922"
+    },
+    {
+      "id": 48598871828,
+      "name": "NFS III native Android port probes",
+      "number": 39,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "10644addd6f9c8df5d731b1a90223975bdc2351a",
+      "updated": "2026-12-10T16:58:09Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48598871828"
+    },
+    {
+      "id": 48597906955,
+      "name": "NFS III native Android port probes",
+      "number": 38,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "57505ae573c3a4cc9f0cf87d6a0b1ea6096b351a",
+      "updated": "2026-12-10T16:52:56Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48597906955"
+    },
+    {
+      "id": 48597906923,
+      "name": "Native tests and Android alpha APK",
+      "number": 42,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "57505ae573c3a4cc9f0cf87d6a0b1ea6096b351a",
+      "updated": "2026-12-10T16:54:22Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48597906923"
+    },
+    {
+      "id": 48597533810,
+      "name": "Native tests and Android alpha APK",
+      "number": 41,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "4dd1b3ea7ebfdbc9d1849a204cc4401a2c773b5b",
+      "updated": "2026-12-10T16:54:03Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48597533810"
+    },
+    {
+      "id": 48597533684,
+      "name": "NFS III native Android port probes",
+      "number": 37,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "4dd1b3ea7ebfdbc9d1849a204cc4401a2c773b5b",
+      "updated": "2026-12-10T16:51:08Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48597533684"
+    },
+    {
+      "id": 48596835911,
+      "name": "Native tests and Android alpha APK",
+      "number": 40,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "eb50289ffc4bf8284ca1fef35c6b590204c8955b",
+      "updated": "2026-12-10T16:47:31Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48596835911"
+    },
+    {
+      "id": 48596834344,
+      "name": "NFS III native Android port probes",
+      "number": 36,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "eb50289ffc4bf8284ca1fef35c6b590204c8955b",
+      "updated": "2026-12-10T16:47:52Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48596834344"
+    },
+    {
+      "id": 48595960578,
+      "name": "NFS III native Android port probes",
+      "number": 35,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "014fb444395b0ef234b077139985f38fad09b758",
+      "updated": "2026-12-10T16:43:42Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595960578"
+    },
+    {
+      "id": 48595960540,
+      "name": "Native tests and Android alpha APK",
+      "number": 39,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "014fb444395b0ef234b077139985f38fad09b758",
+      "updated": "2026-12-10T16:42:36Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595960540"
+    },
+    {
+      "id": 48595893609,
+      "name": "NFS III native Android port probes",
+      "number": 34,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "7849767a2b047ec56a40df7dbc8889593a156815",
+      "updated": "2026-12-10T16:43:26Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595893609"
+    },
+    {
+      "id": 48595893583,
+      "name": "Native tests and Android alpha APK",
+      "number": 38,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "7849767a2b047ec56a40df7dbc8889593a156815",
+      "updated": "2026-12-10T16:42:08Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595893583"
+    },
+    {
+      "id": 48595600760,
+      "name": "Native tests and Android alpha APK",
+      "number": 37,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "c0f032e5c8aee70dafc045f2a1b54c772e376a3c",
+      "updated": "2026-12-10T16:41:32Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595600760"
+    },
+    {
+      "id": 48595600173,
+      "name": "NFS III native Android port probes",
+      "number": 33,
+      "status": "completed",
+      "conclusion": "failure",
+      "sha": "c0f032e5c8aee70dafc045f2a1b54c772e376a3c",
+      "updated": "2026-12-10T16:42:01Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48595600173"
+    },
+    {
+      "id": 48593662864,
+      "name": "Native tests and Android alpha APK",
+      "number": 36,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "ba5375ef603aeb75502778e7a8b69f8b724f6bfd",
+      "updated": "2026-12-10T16:33:32Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593662864"
+    },
+    {
+      "id": 48593662828,
+      "name": "NFS III native Android port probes",
+      "number": 32,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "ba5375ef603aeb75502778e7a8b69f8b724f6bfd",
+      "updated": "2026-12-10T16:33:02Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593662828"
+    },
+    {
+      "id": 48593475940,
+      "name": "Native tests and Android alpha APK",
+      "number": 35,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "35c1e4e4a1975a251aec323acad86d32a9e08f2b",
+      "updated": "2026-12-10T16:33:16Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593475940"
+    },
+    {
+      "id": 48593475849,
+      "name": "NFS III native Android port probes",
+      "number": 31,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "35c1e4e4a1975a251aec323acad86d32a9e08f2b",
+      "updated": "2026-12-10T16:32:28Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593475849"
+    },
+    {
+      "id": 48593314201,
+      "name": "Native tests and Android alpha APK",
+      "number": 34,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "3e01f207fe7bebe3d694826a0db7ae3292cb036a",
+      "updated": "2026-12-10T16:32:03Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593314201"
+    },
+    {
+      "id": 48593314187,
+      "name": "NFS III native Android port probes",
+      "number": 30,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "3e01f207fe7bebe3d694826a0db7ae3292cb036a",
+      "updated": "2026-12-10T16:31:58Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593314187"
+    },
+    {
+      "id": 48593190534,
+      "name": "NFS III native Android port probes",
+      "number": 29,
+      "status": "completed",
+      "conclusion": "success",
+      "sha": "bc213d773fffd4f829fe47d1d30e6cdfc6f4fa65",
+      "updated": "2026-12-10T16:30:56Z",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48593190534"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16481546284,
+      "name": "NanoConsole-ReGenesis-device-test",
+      "bytes": 8802,
+      "digest": "sha256:0d3d4572ee7f136b895cc4c83ee60efafc932fb333a302e4744dcb87ca3567bf",
+      "expires": "2027-03-11T02:47:10Z",
+      "run": 48700839577,
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839577/artifacts/16481546284"
+    },
+    {
+      "id": 16481456418,
+      "name": "NanoConsole-ReGenesis-alpha-arm64",
+      "bytes": 20575042,
+      "digest": "sha256:de8b17070f19ade3e6419e83c0ac372fd023288a838476fcbd258868b00f42b2",
+      "expires": "2027-03-11T02:47:10Z",
+      "run": 48700839577,
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839577/artifacts/16481456418"
+    },
+    {
+      "id": 16481692464,
+      "name": "NFS3-ARM64-port-probes",
+      "bytes": 12102078,
+      "digest": "sha256:fa4e22a4353b9a1124014cb12b3e56ba0caffb64114f77f728d069f5018def38",
+      "expires": "2027-03-11T02:47:10Z",
+      "run": 48700839592,
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839592/artifacts/16481692464"
+    },
+    {
+      "id": 16480303049,
+      "name": "ReGenesis-CC0-racing-reference",
+      "bytes": 3038069,
+      "digest": "sha256:60df442a9106b6831a4b25e3fded8e01e3ab14e19f3a69facd4d85e2335a2757",
+      "expires": "2027-03-11T02:47:10Z",
+      "run": 48700839557,
+      "sha": "2123166a254ec2754eced65c92027235c9c1150b",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48700839557/artifacts/16480303049"
+    },
+    {
+      "id": 16477168947,
+      "name": "NanoConsole-PrBoom-ARM64-probe",
+      "bytes": 5054917,
+      "digest": "sha256:e866a4fe8ff16ad4b878f4bc63261bb69730ba9b1bfed3687b435f6a30eb5e48",
+      "expires": "2027-03-11T01:53:28Z",
+      "run": 48693784676,
+      "sha": "80dab517150a08d502d6906f672e810e8d39cbe7",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48693784676/artifacts/16477168947"
+    },
+    {
+      "id": 16476979034,
+      "name": "NanoConsole-PrBoom-host-smoke",
+      "bytes": 17459,
+      "digest": "sha256:e55a73677c8fa8cdab304374f82a3c41877d826612546c0e89c15a2036c37ea0",
+      "expires": "2027-03-11T01:53:28Z",
+      "run": 48693784676,
+      "sha": "80dab517150a08d502d6906f672e810e8d39cbe7",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48693784676/artifacts/16476979034"
+    },
+    {
+      "id": 16476031491,
+      "name": "NFS3-Android-window-probe",
+      "bytes": 572848,
+      "digest": "sha256:6bdcedf7fa2d7159fdc2d37d9614c51d8699250f0b7b78bccf2176eb79d0bdc6",
+      "expires": "2027-03-11T01:09:46Z",
+      "run": 48687832415,
+      "sha": "4b5112d68265b3bd5fd3774f135875dc543cb1eb",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48687832415/artifacts/16476031491"
+    },
+    {
+      "id": 16475456338,
+      "name": "NFS3-ARM64-port-probes",
+      "bytes": 10321237,
+      "digest": "sha256:4d1e0edf55a4a2fccb9567b0382bbe52a9d235056fae31c12951a912c733ff53",
+      "expires": "2027-03-11T01:09:46Z",
+      "run": 48687832415,
+      "sha": "4b5112d68265b3bd5fd3774f135875dc543cb1eb",
+      "url": "https://github.com/IfayMengsaja/NanoConsole-ReGenesis/actions/runs/48687832415/artifacts/16475456338"
+    }
+  ]
+}
