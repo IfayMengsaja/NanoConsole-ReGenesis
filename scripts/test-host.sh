@@ -7,4 +7,4 @@ ctest --test-dir "$ROOT/build/host" --output-on-failure
 python3 "$ROOT/scripts/test-profile-memory.py"
 python3 "$ROOT/scripts/test-verify-apk.py"
 bash "$ROOT/scripts/test-playback.sh"
-if command -v cargo >/dev/null; then cargo test --manifest-path "$ROOT/runtime/Cargo.toml" --locked; else echo 'Rust tests NOT RUN: cargo missing'; if [[ "${REQUIRE_RUST:-0}" == 1 ]]; then exit 1; fi; fi
+if command -v cargo >/dev/null; then cargo test --manifest-path "$ROOT/runtime/Cargo.toml" --locked; bash "$ROOT/scripts/test-asset-reader.sh"; else echo 'Rust tests NOT RUN: cargo missing'; if [[ "${REQUIRE_RUST:-0}" == 1 ]]; then exit 1; fi; fi

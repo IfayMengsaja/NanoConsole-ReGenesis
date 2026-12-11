@@ -11,7 +11,7 @@ export CARGO_TARGET_DIR="$ROOT/runtime/target"
 cargo test --locked --manifest-path "$ROOT/runtime/Cargo.toml"
 cargo build --locked --release --manifest-path "$ROOT/runtime/Cargo.toml"
 RUST_HOST="$CARGO_TARGET_DIR/release/libregenesis_runtime.a"
-RUST_HOST_LINK=("$RUST_HOST" -ldl -pthread -lm -lrt -lutil)
+RUST_HOST_LINK=("$RUST_HOST" -ldl -pthread -lm -lrt -lutil -lz)
 CFLAGS=(-O2 -std=gnu11 -ffp-contract=off -fno-fast-math -frounding-math)
 X87=("$SRC/tools/tests/x87_round_test.c" "$SRC/src/x86/x86.c" "-I$SRC/src/x86" -lm)
 PLAT=("$ROOT/ports/nfs3/plat_android.c" "$ROOT/ports/nfs3/platform_probe.c" "-I$SRC/src/runtime" -pthread)
@@ -37,19 +37,20 @@ CC="$BIN/aarch64-linux-android26-clang"
 [[ -x "$CC" ]]
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC"
 rustup target add aarch64-linux-android
-cargo build --locked --release --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
+cargo build --locked --release --lib --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
 RUST_ANDROID="$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a"
 ARM=(-fPIE -pie -Wl,-z,max-page-size=16384)
+bash "$ROOT/scripts/test-asset-reader.sh" "$OUT" | tee "$OUT/asset-reader-host.log"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" "${X87[@]}" -o "$OUT/x87-android"
 "$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${PLAT[@]}" -o "$OUT/platform-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${INPUT[@]}" "$RUST_ANDROID" -ldl -llog -lm -pthread -o "$OUT/input-adapter-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" "$RUST_ANDROID" -ldl -llog -laaudio -pthread -lm -o "$OUT/audio-android"
-"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$SRC/src/sound/eacsnd.c" "$ROOT/ports/nfs3/audio_module_probe.c" "$ROOT/ports/nfs3/audio_android.c" "-I$SRC/src/runtime" "-I$SRC/src/x86" "$RUST_ANDROID" -ldl -llog -laaudio -landroid -pthread -lm -o "$OUT/audio-module-android"
-for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android" "$OUT/audio-module-android" "$OUT/input-adapter-android"; do
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${GLES[@]}" "$RUST_ANDROID" -lz -ldl -llog -lEGL -lGLESv3 -landroid -lm -o "$OUT/gles-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "${INPUT[@]}" "$RUST_ANDROID" -lz -ldl -llog -lm -pthread -o "$OUT/input-adapter-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$ROOT/ports/nfs3/audio_android.c" "$ROOT/ports/nfs3/audio_probe.c" "-I$SRC/src/runtime" "$RUST_ANDROID" -lz -ldl -llog -laaudio -pthread -lm -o "$OUT/audio-android"
+"$CC" "${CFLAGS[@]}" "${ARM[@]}" -Wall -Wextra -Werror "$SRC/src/sound/eacsnd.c" "$ROOT/ports/nfs3/audio_module_probe.c" "$ROOT/ports/nfs3/audio_android.c" "-I$SRC/src/runtime" "-I$SRC/src/x86" "$RUST_ANDROID" -lz -ldl -llog -laaudio -landroid -pthread -lm -o "$OUT/audio-module-android"
+for f in "$OUT/x87-android" "$OUT/platform-android" "$OUT/gles-android" "$OUT/audio-android" "$OUT/audio-module-android" "$OUT/input-adapter-android" "$OUT/asset-reader-android"; do
     "$BIN/llvm-readelf" -h "$f" | grep -E 'Machine:.*AArch64'
 done
 cp "$SRC/LICENSE" "$OUT/NFS3-LICENSE"
 printf '%s\n' "$REV" > "$OUT/NFS3-revision.txt"
-(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android audio-module-android input-adapter-android > SHA256SUMS)
+(cd "$OUT"; sha256sum x87-android platform-android gles-android audio-android audio-module-android input-adapter-android asset-reader-android raw.bin fixture.rgpack bad.rgpack > SHA256SUMS)
 echo 'Android probes compiled, not executed. The upstream eacsnd module is linked to AAudio; no lifted game code or playable NFS3 binary is produced.'

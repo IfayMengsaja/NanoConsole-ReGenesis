@@ -98,3 +98,5 @@ mod audio_ring;
 mod game_folder;
 
 pub mod asset_pack;
+
+mod asset_reader;

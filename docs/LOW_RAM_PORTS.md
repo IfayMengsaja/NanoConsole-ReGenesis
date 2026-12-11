@@ -37,3 +37,6 @@ Never upload commercial originals, packs, or generated code to CI or public Git.
 - https://developer.android.com/games/optimize/optimization-tips
 - https://registry.khronos.org/KTX/specs/2.0/ktxspec.v2.html
 - https://facebook.github.io/zstd/
+
+## Native read adapter
+The Rust asset reader now exposes a C ABI for explicit raw/RGPK file selection, 64-bit read-at offsets, file length and close. A process-wide limit of eight open handles caps RGPK explicit decode/encoded buffers at 4 MiB, excluding zlib, caller memory and page cache. Handles are single-thread-owned and files must remain private, immutable and regular. The C probe compares 2048 random reads, cross-block and EOF behavior, checksum rejection and handle exhaustion/reuse. It runs on Linux and is cross-linked for ARM64 with synthetic fixtures. No game filesystem is hooked yet: the ABI is intended for future audited engine integration, not a claim that any commercial game now consumes RGPK. NFS3 linker commands now include zlib and Android cargo builds select only the library.

@@ -9,7 +9,7 @@ SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 export CARGO_TARGET_DIR="$ROOT/runtime/target"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$SDK/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
 rustup target add aarch64-linux-android
-cargo build --locked --release --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
+cargo build --locked --release --lib --target aarch64-linux-android --manifest-path "$ROOT/runtime/Cargo.toml"
 RUST_LIB="$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a"
 mkdir -p "$PORT/android/app/build/generated/probe-notices"
 cp "$SRC/LICENSE" "$PORT/android/app/build/generated/probe-notices/NFS3-LICENSE"
