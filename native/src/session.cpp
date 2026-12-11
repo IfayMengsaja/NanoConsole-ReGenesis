@@ -6,6 +6,7 @@
 #include <cstring>
 #include <fstream>
 #include <cstdio>
+#include <cstdarg>
 #include <filesystem>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -15,7 +16,20 @@
 #include <cstdlib>
 thread_local Session* Session::current=nullptr;
 std::mutex Session::process_core;
-namespace { constexpr size_t max_rom=64*1024*1024, max_save=16*1024*1024, max_samples=16384; constexpr unsigned max_side=2048; }
+namespace {
+void core_log(retro_log_level level,const char* format,...){
+    if(!format || level<RETRO_LOG_INFO || level>RETRO_LOG_ERROR)return;
+    char message[2048];
+    va_list args;va_start(args,format);
+    std::vsnprintf(message,sizeof message,format,args);va_end(args);
+#ifdef __ANDROID__
+    // Avoid synchronous per-frame log I/O on low-end devices.
+    if(level<RETRO_LOG_WARN)return;
+#endif
+    std::fprintf(stderr,"[libretro:%d] %s",static_cast<int>(level),message);
+    std::fflush(stderr);
+}
+constexpr size_t max_rom=64*1024*1024, max_save=16*1024*1024, max_samples=16384; constexpr unsigned max_side=2048; }
 #define LOAD(var,symbol) do { var=reinterpret_cast<decltype(var)>(dlsym(handle,symbol)); if(!var){error=std::string("Missing symbol: ")+symbol;close();return false;} } while(0)
 bool Session::open(const std::string& library,const std::string& rom,const std::string& dir,Profile requested){
     close(); error.clear();profile=requested;
@@ -37,7 +51,16 @@ bool Session::open(const std::string& library,const std::string& rom,const std::
     LOAD(vid,"retro_set_video_refresh");LOAD(aud,"retro_set_audio_sample");LOAD(bat,"retro_set_audio_sample_batch");
     LOAD(pol,"retro_set_input_poll");LOAD(inp,"retro_set_input_state");LOAD(mem_data,"retro_get_memory_data");LOAD(mem_size,"retro_get_memory_size");
     if(api()!=1){error="Unsupported libretro API";close();return false;}
-    env(environment);vid(video);aud(sample);bat(batch);pol(poll);inp(input);init();initialized=true;
+    const bool doom=profile!=Profile::Default;
+    if(doom)std::fprintf(stderr,"[rg] set_environment\n");
+    env(environment);vid(video);aud(sample);bat(batch);pol(poll);inp(input);
+    if(doom)std::fprintf(stderr,"[rg] retro_init\n");
+    init();initialized=true;
+    if(doom){
+        auto controller=reinterpret_cast<void(*)(unsigned,unsigned)>(dlsym(handle,"retro_set_controller_port_device"));
+        if(!controller){error="Doom core missing controller API";close();return false;}
+        controller(0,1); // RETRO_DEVICE_JOYPAD, PrBoom classic
+    }
     retro_system_info si{};info(&si);mgba_save_compat=si.library_name && std::strcmp(si.library_name,"mGBA")==0;retro_game_info gi{rom_path.c_str(),nullptr,0,nullptr};
     if(!si.need_fullpath){
         // Caller supplies an immutable, private local ROM for the session lifetime.
@@ -50,10 +73,13 @@ bool Session::open(const std::string& library,const std::string& rom,const std::
         if(mapped==MAP_FAILED){content_size=0;error="ROM mapping failed";close();return false;}
         content_map=mapped;gi.data=content_map;gi.size=content_size;
     } else {std::ifstream file(rom,std::ios::binary);if(!file){error="ROM not readable";close();return false;}}
+    if(doom)std::fprintf(stderr,"[rg] retro_load_game\n");
     if(!load(&gi)){error="Core rejected content";close();return false;}loaded=true;
+    if(doom)std::fprintf(stderr,"[rg] retro_get_system_av_info\n");
     retro_system_av_info ai{};av(&ai);
     if(!std::isfinite(ai.timing.fps)||ai.timing.fps<10||ai.timing.fps>240||!std::isfinite(ai.timing.sample_rate)||ai.timing.sample_rate<8000||ai.timing.sample_rate>192000){error="Unsupported core timing";close();return false;}
     fps=ai.timing.fps;sample_rate=ai.timing.sample_rate;
+    if(doom)std::fprintf(stderr,"[rg] restore\n");
     if(!restore()){error="Existing save is unreadable or incompatible; preserved";close();return false;}
     ready=true;return true;
 }
@@ -169,6 +195,7 @@ bool Session::environment(unsigned cmd,void* data){
         return true;
     }
     case 17:*static_cast<bool*>(data)=false;return true;
+    case 27:static_cast<retro_log_callback*>(data)->log=core_log;return true;
     case 31:*static_cast<const char**>(data)=s->system_dir.c_str();return true;
     case 47: case (47u|0x10000u):*static_cast<unsigned*>(data)=3;return true; // GET_AUDIO_VIDEO_ENABLE
     case 52:*static_cast<unsigned*>(data)=0;return true; // GET_CORE_OPTIONS_VERSION: legacy

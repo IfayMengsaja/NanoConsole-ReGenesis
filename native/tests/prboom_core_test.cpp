@@ -22,6 +22,7 @@ int main(int argc,char** argv){
         require(s.option("prboom-render_threads")=="OFF","thread option not negotiated");
         require(s.option("prboom-color_format")=="16bits","color option not negotiated");
         require(s.option("prboom-mmap_wads")==(mode=="mapped"?"enabled":"disabled"),"mmap option not negotiated");
+        std::cerr<<"[rg] open complete; first retro_run"<<std::endl;
         std::set<uint64_t> hashes;
         unsigned video_frames=0,audio_frames=0,nonzero_audio=0;
         std::vector<double> ms;ms.reserve(600);
@@ -50,6 +51,7 @@ int main(int argc,char** argv){
         require(video_frames>500&&hashes.size()>5,"no changing video");
         require(audio_frames>300&&nonzero_audio>0,"no active stereo PCM");
         const auto fps=s.fps;
+        std::cerr<<"[rg] close after frame loop"<<std::endl;
         s.close();
         std::sort(ms.begin(),ms.end());
         std::cout<<"mode="<<mode<<" advertised_fps="<<fps<<" video_frames="<<video_frames

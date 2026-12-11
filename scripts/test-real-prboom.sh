@@ -13,17 +13,26 @@ if [[ ! -d "$SRC" ]]; then
   git -C "$SRC" checkout --detach "$REV"
 fi
 [[ "$(git -C "$SRC" rev-parse HEAD)" == "$REV" && -z "$(git -C "$SRC" status --porcelain)" ]]
-make -C "$SRC" platform=unix -j2
+CFLAGS="${CFLAGS:-} -g" make -C "$SRC" platform=unix -j2
 CORE="$SRC/prboom_libretro.so"
 [[ -s "$CORE" ]]
 OUT="$ROOT/build/prboom-smoke"
 mkdir -p "$OUT"
-cmake -S "$ROOT/native" -B "$OUT/host" -DCMAKE_BUILD_TYPE=Release
+cmake -S "$ROOT/native" -B "$OUT/host" -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build "$OUT/host" --target prboom_core_test --parallel 2
+failed=0
 for mode in baseline mapped; do
   SAVE="$(mktemp -d "$OUT/save-$mode.XXXXXX")"
   # Core exit(0) must not be misclassified as success: require final marker.
   # GNU time reports peak RSS for host comparison only.
-  (cd "$SAVE"; timeout 120s /usr/bin/time -v "$OUT/host/prboom_core_test" "$CORE" "$WAD" "$SAVE" "$mode") 2>&1 | tee "$OUT/$mode.log"
-  grep -Fx "PRBOOM_SMOKE_PASS $mode" "$OUT/$mode.log"
+  if (cd "$SAVE"; timeout 120s /usr/bin/time -v "$OUT/host/prboom_core_test" "$CORE" "$WAD" "$SAVE" "$mode") 2>&1 | tee "$OUT/$mode.log" && grep -Fx "PRBOOM_SMOKE_PASS $mode" "$OUT/$mode.log"; then
+    continue
+  fi
+  failed=1
+  if command -v gdb >/dev/null; then
+    DEBUG_SAVE="$(mktemp -d "$OUT/debug-$mode.XXXXXX")"
+    (cd "$DEBUG_SAVE"; timeout 120s gdb -batch -ex 'set pagination off' -ex run -ex 'thread apply all bt full' --args "$OUT/host/prboom_core_test" "$CORE" "$WAD" "$DEBUG_SAVE" "$mode") > "$OUT/$mode-backtrace.log" 2>&1 || true
+    tail -n 120 "$OUT/$mode-backtrace.log"
+  fi
 done
+exit "$failed"

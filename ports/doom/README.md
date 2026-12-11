@@ -53,3 +53,13 @@ negotiated options, changing video, stereo PCM, and final completion marker;
 reports peak host RSS and p95 retro_run wall time. This is a smoke test, not a
 proof of completing a level, correct controls, save/reload or phone performance.
 No WAD is published. Android launcher integration remains gated on results.
+
+## Run #3 diagnosis
+CI 48692184988: IWAD preflight and host compilation passed, baseline died
+with signal 11 before reporting completed frames. RSS of the crashing
+process is not a game benchmark. Added libretro logging, explicit classic
+controller selection, lifecycle markers, optimized debug-symbol builds and
+GDB backtraces on failed smoke tests. Both modes now run even if one fails;
+the job remains failed if either fails. These are diagnostic improvements,
+not evidence the original crash is fixed. Do not expose the engine through
+the main APK until the real-core gate passes.

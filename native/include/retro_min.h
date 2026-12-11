@@ -15,3 +15,8 @@ using retro_audio_sample_t = void(*)(int16_t,int16_t);
 using retro_audio_sample_batch_t = size_t(*)(const int16_t*,size_t);
 using retro_input_poll_t = void(*)();
 using retro_input_state_t = int16_t(*)(unsigned,unsigned,unsigned,unsigned);
+
+// Libretro GET_LOG_INTERFACE (27), C ABI enum and variadic callback.
+enum retro_log_level { RETRO_LOG_DEBUG=0, RETRO_LOG_INFO, RETRO_LOG_WARN, RETRO_LOG_ERROR, RETRO_LOG_DUMMY=INT32_MAX };
+using retro_log_printf_t = void(*)(retro_log_level,const char*,...);
+struct retro_log_callback { retro_log_printf_t log; };
