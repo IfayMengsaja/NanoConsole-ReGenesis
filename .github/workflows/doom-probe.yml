@@ -1,0 +1,35 @@
+name: DOOM ARM64 core probe
+on:
+  push:
+    paths:
+      - 'ports/doom/**'
+      - 'scripts/*prboom*'
+      - '.github/workflows/doom-probe.yml'
+  pull_request:
+    paths:
+      - 'ports/doom/**'
+      - 'scripts/*prboom*'
+      - '.github/workflows/doom-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: IWAD structural tests
+        run: python3 -m unittest discover -s ports/doom -p 'test_*.py'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.1.13356709'
+      - name: Build pinned ARM64 core
+        run: |
+          command -v gawk || { sudo apt-get update && sudo apt-get install -y gawk; }
+          bash scripts/build-prboom-probe.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanoConsole-PrBoom-ARM64-probe
+          path: build/prboom-probe-*/dist/
+          if-no-files-found: error

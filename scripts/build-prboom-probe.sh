@@ -24,7 +24,7 @@ CORE="$OUT/libs/arm64-v8a/libretro.so"
 [[ -s "$CORE" ]]
 READELF="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
 "$READELF" -h "$CORE" | grep -q 'AArch64'
-"$READELF" -lW "$CORE" | awk '$1=="LOAD" {n++; if ($NF !~ /^0x[0-9a-fA-F]+$/ || strtonum($NF)<16384) bad=1} END {exit !(n && !bad)}'
+"$READELF" -lW "$CORE" | gawk '$1=="LOAD" {n++; if ($NF !~ /^0x[0-9a-fA-F]+$/ || strtonum($NF)<16384) bad=1} END {exit !(n && !bad)}'
 "$READELF" --dyn-syms --wide "$CORE" > "$OUT/symbols.txt"
 for sym in retro_api_version retro_init retro_deinit retro_set_environment retro_set_video_refresh retro_set_audio_sample retro_set_audio_sample_batch retro_set_input_poll retro_set_input_state retro_get_system_info retro_get_system_av_info retro_load_game retro_unload_game retro_run retro_get_memory_data retro_get_memory_size; do
   grep -E "[[:space:]]${sym}(@[^[:space:]]*)?$" "$OUT/symbols.txt" | grep -vq ' UND '
