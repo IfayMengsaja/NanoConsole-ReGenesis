@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/media/app-icon.png" width="96" alt="NanoConsole app icon">
+
 # NanoConsole ReGenesis
 
 **An offline, low-memory Android game console frontend. Rust + C/C++ native runtime, thin Java shell.**

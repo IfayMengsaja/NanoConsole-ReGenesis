@@ -31,11 +31,11 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackground(th.backdrop());
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);root.addView(head);
         TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.accent);title.setTextSize(20);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        if(!isDoom())head.addView(button("Appearance",this::showAppearance));
+        if(!isDoom())head.addView(icon(button("Appearance",this::showAppearance),"ic_appearance"));
         status=new TextView(this);status.setTextColor(fg);status.setBackground(th.card(false));status.setPadding(dp(16),dp(16),dp(16),dp(16));status.setText(isDoom()?"Offline • Original IWAD / Freedoom • Save from the game menu":"Offline • GBA / DOOM Native • other ports run as separate apps");root.addView(status,margins(0,dp(16),0,dp(16)));
         LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button(isDoom()?"Import IWAD":"Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
-        demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
-        if(!isDoom())menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
+        demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));icon(choose,"ic_import");icon(demo,"ic_play");menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
+        if(!isDoom())menu.addView(icon(button("Save",()->saveRequested=true),"ic_save"));menu.addView(icon(button("Stop",()->stop=true),"ic_stop"));
         if(!isDoom()){
         final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
         final Runnable[] acts={this::launchDoom,this::showGow,this::showNfs,this::showMoreGames};
@@ -75,6 +75,12 @@ public class MainActivity extends Activity {
         try{status.append("\nCache budget: "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB (indicative)");}catch(UnsatisfiedLinkError e){status.append("\nNative runtime unavailable");choose.setEnabled(false);demo.setEnabled(false);}
     }
     private UiTheme th;
+    /** Puts a small drawable-nodpi icon (96 px source, drawn at 20 dp) left of the label; a missing icon is skipped. */
+    private Button icon(Button b,String name){
+        int id=getResources().getIdentifier(name,"drawable",getPackageName());
+        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));b.setCompoundDrawables(d,null,null,null);b.setCompoundDrawablePadding(dp(6));}
+        return b;
+    }
     /** Card art from res/drawable-nodpi (320x400, no rescale at decode); falls back to a drawn gradient if the file is missing. */
     private android.graphics.drawable.Drawable cover(String[] card,boolean focused){
         android.graphics.drawable.GradientDrawable g=th.cover(Color.parseColor(card[3]),Color.parseColor(card[4]),focused);
