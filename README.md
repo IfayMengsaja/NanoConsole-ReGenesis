@@ -68,7 +68,7 @@ Linux (or CI) is required for the full Android build. See [BUILD.md](docs/BUILD.
 
 ## Docs
 
-[Build](docs/BUILD.md) · [Ports](docs/PORTS.md) · [External ports](docs/EXTERNAL_PORTS.md) · [4 GB design](docs/4GB_QUALITY.md) · [Low-RAM research](docs/LOW_RAM_PORTS.md) · [Device validation](docs/DEVICE_VALIDATION.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY.md)
+[Build](docs/BUILD.md) · [Ports](docs/PORTS.md) · [External ports](docs/EXTERNAL_PORTS.md) · [4 GB design](docs/4GB_QUALITY.md) · [Low-RAM research](docs/LOW_RAM_PORTS.md) · [Device validation](docs/DEVICE_VALIDATION.md) · [Emulator run](docs/EMULATOR_RUN.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY.md)
 
 ## Legal
 
