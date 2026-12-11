@@ -19,62 +19,132 @@ public class MainActivity extends Activity {
     private boolean doomMapped, finishAfterStop;
     private final AtomicInteger touch=new AtomicInteger(), keys=new AtomicInteger();
     private volatile boolean stop, paused, saveRequested;
-    private Thread worker; private TextView status; private SurfaceView screen; private Button choose,demo,gow;
+    private Thread worker; private TextView status; private SurfaceView screen; private View choose,demo;private Button gow;
     private static final int PICK=41, GOW_READ=42, GOW_WRITE=43, MAX_ROM=64*1024*1024;
     private int fg,bg;
     private byte[] gowExport;
     private Uri gowSource;
     private boolean gowBusy;
     private int gowPreset;
+    // Motion tokens: Material 3 emphasized-decelerate for things entering, a fast "snap" ease for focus, accelerate for things leaving.
+    private static final android.view.animation.PathInterpolator EMPH=new android.view.animation.PathInterpolator(.05f,.7f,.1f,1f),SNAP=new android.view.animation.PathInterpolator(.2f,0f,0f,1f),ACCEL=new android.view.animation.PathInterpolator(.3f,0f,.8f,.15f);
+    private View[] tile=new View[0];
+    private int focusIndex;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackground(th.backdrop());
-        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);root.addView(head);
-        TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.accent);title.setTextSize(20);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        if(!isDoom())head.addView(icon(button("Appearance",this::showAppearance),"ic_appearance"));
-        status=new TextView(this);status.setTextColor(fg);status.setBackground(th.card(false));status.setPadding(dp(16),dp(16),dp(16),dp(16));status.setText(isDoom()?"Offline • Original IWAD / Freedoom • Save from the game menu":"Offline • GBA / DOOM Native • other ports run as separate apps");root.addView(status,margins(0,dp(16),0,dp(16)));
-        LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button(isDoom()?"Import IWAD":"Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
-        demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));icon(choose,"ic_import");icon(demo,"ic_play");menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
-        if(!isDoom())menu.addView(icon(button("Save",()->saveRequested=true),"ic_save"));menu.addView(icon(button("Stop",()->stop=true),"ic_stop"));
-        if(!isDoom()){
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(12),dp(24),dp(12));root.setBackground(th.backdrop());
+        launcher=new LinearLayout(this);launcher.setOrientation(1);root.addView(launcher,new LinearLayout.LayoutParams(-1,-1));
+        // top bar: logo, name, memory chip, clock chip
+        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);launcher.addView(top);
+        int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
+        if(logoId!=0){ImageView logo=new ImageView(this);logo.setImageResource(logoId);logo.setScaleX(1.6f);logo.setScaleY(1.6f);top.addView(logo,new LinearLayout.LayoutParams(dp(32),dp(32)));}
+        TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.fg);title.setTextSize(16);title.setTypeface(Typeface.DEFAULT_BOLD);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        final TextView memChip=chip("Cache —");LinearLayout.LayoutParams chipLp=new LinearLayout.LayoutParams(-2,-2);chipLp.setMargins(0,0,dp(8),0);top.addView(memChip,chipLp);
+        TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("h:mm a");clock.setTextColor(th.fg);clock.setTextSize(12);clock.setBackground(chipBg());clock.setPadding(dp(12),dp(4),dp(12),dp(4));top.addView(clock);
+        // focused-game title and subtitle
+        final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
+        focusTitle.setTextColor(th.fg);focusTitle.setTextSize(26);focusTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        focusSub.setTextColor(th.fg&0x00FFFFFF|0xAA000000);focusSub.setTextSize(13);focusSub.setSingleLine(true);focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        launcher.addView(focusTitle,margins(0,dp(8),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(12)));
         final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"GBA","mGBA core • import a ROM","Play a Game Boy Advance ROM you own. Saves go to private app storage.","#2B3A8C","#111A3F","card_handheld"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
         final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs,this::showMoreGames};
-        final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
-        focusTitle.setTextColor(Color.WHITE);focusTitle.setTextSize(26);focusTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        focusSub.setTextColor(0xFF9AA7C7);focusSub.setTextSize(13);
-        root.addView(focusTitle,margins(0,dp(8),0,0));root.addView(focusSub,margins(0,dp(4),0,dp(16)));
-        LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);
-        final View[] tile=new View[cards.length];final int[] focus={0};
-        for(int i=0;i<cards.length;i++){
-            final int k=i;
-            LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setGravity(Gravity.BOTTOM);c.setPadding(dp(12),dp(12),dp(12),dp(12));
-            TextView n=new TextView(this);n.setText(cards[i][0]);n.setTextColor(Color.WHITE);n.setTextSize(15);n.setTypeface(Typeface.DEFAULT_BOLD);
-            TextView sub=new TextView(this);sub.setText(cards[i][1]);sub.setTextColor(0xCCFFFFFF);sub.setTextSize(11);
-            c.addView(n);c.addView(sub);tile[i]=c;
-            c.setOnClickListener(v->{
-                if(focus[0]==k){acts[k].run();return;}
-                focus[0]=k;focusTitle.setText(cards[k][0]);focusSub.setText(cards[k][2]);
-                for(int j=0;j<tile.length;j++)tile[j].setBackground(cover(cards[j],j==k));
-            });
-            c.setBackground(cover(cards[i],i==0));
-            if(th.layout==0)strip.addView(c,margins(0,0,dp(16),0,0,dp(i==0?122:102),dp(i==0?152:128)));
-            else {root.addView(c,margins(0,dp(8),0,0));}
-        }
-        focusTitle.setText(cards[0][0]);focusSub.setText(cards[0][2]);
-        if(th.layout==0){HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.addView(strip);root.addView(hs);}
-        gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
-        }
-        screen=new SurfaceView(this);root.addView(screen,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→",isDoom()?"Back":"B",isDoom()?"Use":"A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
-        LinearLayout row2=new LinearLayout(this);root.addView(row2);if(isDoom()){addControl(row2,"Fire",9);addControl(row2,"Run",1);addControl(row2,"Map",2);addControl(row2,"Menu",3);addControl(row2,"Prev",12);addControl(row2,"Next",13);}
-        else{addControl(row2,"L",10);addControl(row2,"Select",2);addControl(row2,"Start",3);addControl(row2,"R",11);}
-        root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(dp(16)+insets.getSystemWindowInsetLeft(),dp(16)+insets.getSystemWindowInsetTop(),dp(16)+insets.getSystemWindowInsetRight(),dp(16)+insets.getSystemWindowInsetBottom()); return insets; });
-        row.setMotionEventSplittingEnabled(true);row2.setMotionEventSplittingEnabled(true);
+        if(!isDoom()){
+            LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
+            tile=new View[cards.length];
+            for(int i=0;i<cards.length;i++){
+                final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));tile[i]=c;
+                c.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
+                strip.addView(c,margins(0,0,dp(18),0,0,dp(108),dp(136)));
+            }
+            HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(18),dp(14),dp(18));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
+            focusCard(0,cards,focusTitle,focusSub,false);
+            gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
+        }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
+        // status line (messages from the session and ports)
+        status=new TextView(this);status.setTextColor(th.fg&0x00FFFFFF|0x99000000);status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
+        launcher.addView(status,margins(0,dp(4),0,dp(8)));
+        // dock: pill with icon + label items
+        LinearLayout dockRow=new LinearLayout(this);dockRow.setGravity(Gravity.CENTER_HORIZONTAL);launcher.addView(dockRow,margins(0,dp(4),0,0));
+        LinearLayout dock=new LinearLayout(this);dock.setGravity(Gravity.CENTER_VERTICAL);dock.setPadding(dp(6),dp(6),dp(6),dp(6));
+        android.graphics.drawable.GradientDrawable dockBg=new android.graphics.drawable.GradientDrawable();dockBg.setColor(th.fg&0x00FFFFFF|0x1A000000);dockBg.setCornerRadius(dp(24));dockBg.setStroke(1,th.fg&0x00FFFFFF|0x22000000);dock.setBackground(dockBg);dockRow.addView(dock);
+        Runnable pick=()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);};
+        if(!isDoom())dock.addView(dockItem("Play","ic_play_accent",true,()->activate(focusIndex,acts[focusIndex])));
+        choose=dockItem(isDoom()?"Import IWAD":"Import","ic_import",isDoom(),pick);dock.addView(choose);
+        demo=isDoom()?dockItem("Mode","ic_play",false,this::chooseDoomMode):dockItem("Test","ic_play",false,()->start(null,true));dock.addView(demo);
+        if(!isDoom())dock.addView(dockItem("Appearance","ic_appearance",false,this::showAppearance));
+        // game view: screen plus pad columns (side by side in landscape, below in portrait)
+        screen=new SurfaceView(this);
+        final boolean land=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+        game=new LinearLayout(this);game.setOrientation(land?0:1);game.setVisibility(View.GONE);root.addView(game,new LinearLayout.LayoutParams(-1,-1));
+        String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"←","→"},{"↑","↓"}}:new String[][]{{"Stop","Save"},{"L","Select"},{"←","↑"},{"↓","→"}};
+        String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"Fire","Run"},{"Use","Back"},{"Prev","Next"}}:new String[][]{{"R","Start"},{"B","A"}};
+        LinearLayout left=padColumn(leftRows),right=padColumn(rightRows);
+        if(land){game.addView(left,new LinearLayout.LayoutParams(dp(150),-1));game.addView(screen,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(150),-1));}
+        else{game.addView(screen,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bottom=new LinearLayout(this);bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));bottom.addView(right,new LinearLayout.LayoutParams(0,-2,1));game.addView(bottom);}
+        root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(dp(24)+insets.getSystemWindowInsetLeft(),dp(12)+insets.getSystemWindowInsetTop(),dp(24)+insets.getSystemWindowInsetRight(),dp(12)+insets.getSystemWindowInsetBottom()); return insets; });
         setContentView(root);root.requestApplyInsets();
         ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(info);
-        try{status.append("\nCache budget: "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB (indicative)");}catch(UnsatisfiedLinkError e){status.append("\nNative runtime unavailable");choose.setEnabled(false);demo.setEnabled(false);}
+        try{memChip.setText("Cache "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB");}catch(UnsatisfiedLinkError e){memChip.setText("Native runtime unavailable");choose.setEnabled(false);demo.setEnabled(false);}
+        playIntro(top,focusTitle,focusSub,dock);
+    }
+    private android.graphics.drawable.GradientDrawable chipBg(){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(th.fg&0x00FFFFFF|0x14000000);d.setCornerRadius(dp(16));return d;}
+    private TextView chip(String t){TextView v=new TextView(this);v.setText(t);v.setTextSize(12);v.setTextColor(th.accent);v.setBackground(chipBg());v.setPadding(dp(12),dp(4),dp(12),dp(4));return v;}
+    /** Dock entry: icon + label, press-scale feedback. The primary entry uses the accent colour on a dark pill. */
+    private TextView dockItem(String label,String iconName,boolean primary,Runnable action){
+        TextView t=new TextView(this);t.setText(label);t.setTextSize(14);t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(18),dp(8),dp(18),dp(8));
+        t.setTextColor(primary?th.accent:th.fg);if(primary)t.setTypeface(Typeface.DEFAULT_BOLD);
+        android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();g.setCornerRadius(dp(16));g.setColor(primary?0xB3000000|(th.bg&0xFFFFFF):Color.TRANSPARENT);t.setBackground(g);
+        int id=getResources().getIdentifier(iconName,"drawable",getPackageName());
+        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));t.setCompoundDrawables(d,null,null,null);t.setCompoundDrawablePadding(dp(8));}
+        t.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN)v.animate().scaleX(.94f).scaleY(.94f).setDuration(90).setInterpolator(SNAP).start();else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL)v.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(SNAP).start();return false;});
+        t.setOnClickListener(v->{if(v.isEnabled())action.run();});
+        return t;
+    }
+    /** Moves focus: the chosen card grows and gets the ring, the rest dim; the title crossfades with a short upward slide. */
+    private void focusCard(int k,String[][] cards,TextView title,TextView sub,boolean animate){
+        focusIndex=k;
+        for(int j=0;j<tile.length;j++){
+            boolean on=j==k;tile[j].setForeground(on?th.focusRing(dp(10),dp(2)):null);
+            float sc=on?1.14f:1f,al=on?1f:.72f;
+            if(animate)tile[j].animate().scaleX(sc).scaleY(sc).alpha(al).setDuration(220).setInterpolator(SNAP).start();
+            else{tile[j].setScaleX(sc);tile[j].setScaleY(sc);tile[j].setAlpha(al);}
+        }
+        if(!animate){title.setText(cards[k][0]);sub.setText(cards[k][2]);return;}
+        title.animate().alpha(0).setDuration(80).withEndAction(()->{title.setText(cards[k][0]);sub.setText(cards[k][2]);title.setTranslationY(dp(8));sub.setTranslationY(dp(8));
+            title.animate().alpha(1).translationY(0).setDuration(200).setInterpolator(EMPH).start();sub.animate().alpha(1).translationY(0).setDuration(240).setInterpolator(EMPH).start();}).start();
+        sub.animate().alpha(0).setDuration(80).start();
+    }
+    /** Press pulse on the focused card, then run the action; screen changes use the crossfade in showGame. */
+    private void activate(int k,Runnable action){
+        if(tile.length==0){action.run();return;}
+        View c=tile[k];
+        c.animate().scaleX(1.24f).scaleY(1.24f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().scaleX(1.14f).scaleY(1.14f).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
+    }
+    /** Intro in the style of a console home screen: top bar fades in, cards fly in one by one, title and dock settle last. */
+    private void playIntro(View top,View title,View sub,View dock){
+        top.setAlpha(0);title.setAlpha(0);sub.setAlpha(0);dock.setAlpha(0);dock.setTranslationY(dp(16));
+        top.animate().alpha(1).setDuration(300).setInterpolator(SNAP).start();
+        title.animate().alpha(1).setStartDelay(120).setDuration(350).setInterpolator(EMPH).start();sub.animate().alpha(1).setStartDelay(160).setDuration(350).setInterpolator(EMPH).start();
+        for(int i=0;i<tile.length;i++){View c=tile[i];float finalAlpha=c.getAlpha();c.setAlpha(0);c.setTranslationX(dp(56));
+            c.animate().alpha(finalAlpha).translationX(0).setStartDelay(150+55L*i).setDuration(420).setInterpolator(EMPH).start();}
+        dock.animate().alpha(1).translationY(0).setStartDelay(150+55L*tile.length).setDuration(380).setInterpolator(EMPH).start();
     }
     private UiTheme th;
+    private LinearLayout launcher,game;
+    private int padId(String n){switch(n){case "←":return 6;case "↑":return 4;case "↓":return 5;case "→":return 7;case "B":case "Back":return 0;case "A":case "Use":return 8;case "L":return 10;case "R":return 11;case "Select":case "Map":return 2;case "Start":case "Menu":return 3;case "Fire":return 9;case "Run":return 1;case "Prev":return 12;case "Next":return 13;default:return -1;}}
+    private LinearLayout padColumn(String[][] rows){
+        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_VERTICAL);col.setMotionEventSplittingEnabled(true);
+        for(String[] names:rows){LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);
+            for(String n:names){if(n.equals("Stop"))r.addView(icon(button("Stop",()->stop=true),"ic_stop"),margins(dp(4),dp(4),dp(4),dp(4),1));else if(n.equals("Save"))r.addView(icon(button("Save",()->saveRequested=true),"ic_save"),margins(dp(4),dp(4),dp(4),dp(4),1));else addControl(r,n,padId(n));}
+            col.addView(r);}
+        return col;
+    }
+    private void showGame(boolean on){
+        final View out=on?launcher:game,in=on?game:launcher;
+        in.setAlpha(0);in.setScaleX(.97f);in.setScaleY(.97f);in.setVisibility(View.VISIBLE);
+        out.animate().alpha(0).setDuration(160).setInterpolator(ACCEL).withEndAction(()->{out.setVisibility(View.GONE);out.setAlpha(1);}).start();
+        in.animate().alpha(1).scaleX(1f).scaleY(1f).setStartDelay(120).setDuration(300).setInterpolator(EMPH).start();
+    }
     /** Puts a small drawable-nodpi icon (96 px source, drawn at 20 dp) left of the label; a missing icon is skipped. */
     private Button icon(Button b,String name){
         int id=getResources().getIdentifier(name,"drawable",getPackageName());
@@ -82,12 +152,10 @@ public class MainActivity extends Activity {
         return b;
     }
     /** Card art from res/drawable-nodpi (320x400, no rescale at decode); falls back to a drawn gradient if the file is missing. */
-    private android.graphics.drawable.Drawable cover(String[] card,boolean focused){
-        android.graphics.drawable.GradientDrawable g=th.cover(Color.parseColor(card[3]),Color.parseColor(card[4]),focused);
+    private android.graphics.drawable.Drawable cover(String[] card){
         int id=getResources().getIdentifier(card[5],"drawable",getPackageName());
-        if(id==0)return g;
-        android.graphics.drawable.Drawable art=getResources().getDrawable(id,getTheme()).mutate();
-        return focused?new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{art,th.focusRing()}):art;
+        if(id==0)return th.cover(Color.parseColor(card[3]),Color.parseColor(card[4]),false);
+        return getResources().getDrawable(id,getTheme()).mutate();
     }
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b){return margins(l,t,r,b,0);}
@@ -117,6 +185,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){
         if(isDoom()&&worker!=null&&worker.isAlive()){finishAfterStop=true;stop=true;status.setText("Closing DOOM session…");return;}
+        if(worker!=null&&worker.isAlive()){stop=true;return;}
         super.onBackPressed();
     }
     // Package IDs confirmed in the upstream Android build files; no game binary is embedded.
@@ -243,18 +312,18 @@ public class MainActivity extends Activity {
             final String msg=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){gowBusy=false;gow.setEnabled(true);status.setText(msg);}});
         },"gow-profile-write").start();
     }
-    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextColor(th.fg);b.setBackground(th.card(false));b.setOnClickListener(v->r.run());return b;}
+    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setTextColor(th.fg);b.setBackground(th.card(false));b.setOnClickListener(v->r.run());return b;}
     private void bit(AtomicInteger mask,int id,boolean down){int b=1<<id;mask.updateAndGet(x->down?x|b:x&~b);}
     private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setTextColor(Color.WHITE);
         int ringColor=name.equals("A")?0xFF3AB86B:name.equals("B")?0xFFE5503A:name.equals("X")?0xFF3A8DE5:name.equals("Y")?0xFFE5B93A:0xFFC9D3DA;
-        b.setBackground(th.ring(ringColor,name.length()==1&&!name.equals("L")&&!name.equals("R")));b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(44),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
+        b.setBackground(th.ring(ringColor,name.length()==1&&!name.equals("L")&&!name.equals("R")));b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});boolean circle=name.length()==1&&!name.equals("L")&&!name.equals("R");LinearLayout.LayoutParams lp=circle?new LinearLayout.LayoutParams(dp(52),dp(52)):new LinearLayout.LayoutParams(0,dp(44),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
     private int keyId(int k){switch(k){case KeyEvent.KEYCODE_DPAD_UP:return 4;case KeyEvent.KEYCODE_DPAD_DOWN:return 5;case KeyEvent.KEYCODE_DPAD_LEFT:return 6;case KeyEvent.KEYCODE_DPAD_RIGHT:return 7;case KeyEvent.KEYCODE_BUTTON_A:return 8;case KeyEvent.KEYCODE_BUTTON_B:return 0;case KeyEvent.KEYCODE_BUTTON_X:return 9;case KeyEvent.KEYCODE_BUTTON_Y:return 1;case KeyEvent.KEYCODE_BUTTON_L1:return 10;case KeyEvent.KEYCODE_BUTTON_R1:return 11;case KeyEvent.KEYCODE_BUTTON_START:return 3;case KeyEvent.KEYCODE_BUTTON_SELECT:return 2;default:return -1;}}
     @Override public boolean dispatchKeyEvent(KeyEvent e){int id=keyId(e.getKeyCode());if(id>=0){bit(keys,id,e.getAction()==KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(e);}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==GOW_READ&&result==RESULT_OK&&data!=null&&data.getData()!=null){readGow(data.getData());return;}
         if(request==GOW_WRITE){if(result==RESULT_OK&&data!=null&&data.getData()!=null)writeGow(data.getData());else{gowExport=null;gowSource=null;gowBusy=false;gow.setEnabled(true);}return;}
         if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null)start(data.getData(),false);}
     private void message(String s){runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())status.setText(s);});}
-    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
+    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;showGame(true);stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
         worker=new Thread(()->runGame(uri,diagnostic),"emulation");worker.start();}
     private File importRom(Uri uri,MessageDigest digest)throws Exception{File dir=new File(getCacheDir(),isDoom()?"doom-content":"content");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cache unavailable");File tmp=File.createTempFile("rom-",isDoom()?".wad":".gba",dir);
         try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("File not readable");byte[] buf=new byte[65536];long count=0;int n;while((n=in.read(buf))!=-1){if(stop)throw new IOException("Import cancelled");count+=n;if(count>MAX_ROM)throw new IOException("ROM exceeds 64 MiB");digest.update(buf,0,n);out.write(buf,0,n);}if(count==0)throw new IOException("Empty ROM");if(isDoom())WadPreflight.inspect(tmp);return tmp;}catch(Exception e){tmp.delete();throw e;}}
@@ -294,7 +363,7 @@ public class MainActivity extends Activity {
                 }if(!isDoom()&&(saveRequested||now-lastSave>30000000000L)){if(!NativeBridge.save())message("Save failed");saveRequested=false;lastSave=now;}
                 clock.next(System.nanoTime());long wait;while(!stop&&!paused&&(wait=clock.remaining(System.nanoTime()))>0)LockSupport.parkNanos(Math.min(wait,5_000_000L));
             }
-        }catch(Exception|LinkageError e){result="Error: "+e.getMessage();}finally{if(opened){if(!isDoom()&&!NativeBridge.save())result+=" • Save failed";NativeBridge.close();}if(audio!=null){audio.release();}if(bitmap!=null)bitmap.recycle();if(rom!=null)rom.delete();if(doomTempDir!=null)doomTempDir.delete();final String finalResult=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){status.setText(finalResult);choose.setEnabled(true);demo.setEnabled(true);if(finishAfterStop)finish();}});}}
+        }catch(Exception|LinkageError e){result="Error: "+e.getMessage();}finally{if(opened){if(!isDoom()&&!NativeBridge.save())result+=" • Save failed";NativeBridge.close();}if(audio!=null){audio.release();}if(bitmap!=null)bitmap.recycle();if(rom!=null)rom.delete();if(doomTempDir!=null)doomTempDir.delete();final String finalResult=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){status.setText(finalResult);showGame(false);choose.setEnabled(true);demo.setEnabled(true);if(finishAfterStop)finish();}});}}
     @Override protected void onPause(){paused=true;touch.set(0);keys.set(0);super.onPause();}
     @Override protected void onResume(){super.onResume();paused=false;}
     @Override protected void onDestroy(){stop=true;super.onDestroy();}
