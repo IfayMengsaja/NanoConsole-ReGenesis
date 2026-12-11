@@ -21,7 +21,7 @@ enum Source { Raw(File), Packed(AssetPack<File>) }
 pub struct Reader { source: Source, length: u64, _slot: Slot }
 
 impl Reader {
-    fn open(path: &Path, packed: bool) -> io::Result<Self> {
+    pub(crate) fn open(path: &Path, packed: bool) -> io::Result<Self> {
         // Inputs are private, immutable regular files, not arbitrary device nodes.
         if !fs::symlink_metadata(path)?.file_type().is_file() {
             return Err(io::Error::new(io::ErrorKind::InvalidInput,"not a regular file"));
@@ -37,7 +37,8 @@ impl Reader {
         } else { (Source::Raw(file),meta.len()) };
         Ok(Self{source,length,_slot:slot})
     }
-    fn read_at(&mut self, offset:u64, out:&mut [u8]) -> io::Result<usize> {
+    pub(crate) fn len(&self) -> u64 { self.length }
+    pub(crate) fn read_at(&mut self, offset:u64, out:&mut [u8]) -> io::Result<usize> {
         let n=self.length.saturating_sub(offset).min(out.len() as u64) as usize;
         if n==0 { return Ok(0); }
         match &mut self.source {
