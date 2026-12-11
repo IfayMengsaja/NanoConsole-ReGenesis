@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
                 for(int j=0;j<tile.length;j++)tile[j].setBackground(cover(cards[j],j==k));
             });
             c.setBackground(cover(cards[i],i==0));
-            if(th.layout==0)strip.addView(c,margins(0,0,dp(12),0,0,dp(i==0?136:116),dp(i==0?136:116)));
+            if(th.layout==0)strip.addView(c,margins(0,0,dp(16),0,0,dp(i==0?122:102),dp(i==0?152:128)));
             else {root.addView(c,margins(0,dp(8),0,0));}
         }
         focusTitle.setText(cards[0][0]);focusSub.setText(cards[0][2]);
