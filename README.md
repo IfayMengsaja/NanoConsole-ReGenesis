@@ -20,6 +20,19 @@ Design sources (FigCraft, `design/`): <img src="docs/media/design-launcher-class
 
 ReGenesis loads emulator cores and ports inside one small app and keeps memory use predictable. It targets 4 GB phones first, then tries to go lower. It ships no commercial game data. You bring your own ROMs, WADs and disc images.
 
+## Design (v3, liquid glass)
+
+Designed in FigCraft first (`design/NanoConsole-ReGenesis-UI.figcraft`, page "v3 Liquid Glass"). These are design mockups, not device screenshots.
+
+![Launcher design](docs/media/design-launcher-liquid-glass.png)
+![Splash design](docs/media/design-splash.png)
+
+- Glass surfaces: translucent fill, hairline edge and a faint specular band. The app draws them without a blur pass, so they cost no extra memory. FigCraft uses a real background blur.
+- The upper backdrop glow takes its colour from the focused cover.
+- Titles use Chakra Petch (SIL Open Font License, `docs/licenses/`), body text uses the system font.
+- Short splash on a cold start. It is skipped when system animations are off and when the screen is recreated.
+- Touch targets in the dock are at least 44 dp.
+
 ## Pick your look
 
 Open **Appearance** on the launcher. Changes apply immediately and are stored on the device.
