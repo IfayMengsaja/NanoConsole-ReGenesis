@@ -4,6 +4,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cmake -S "$ROOT/native" -B "$ROOT/build/host" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$ROOT/build/host" --parallel 2
 ctest --test-dir "$ROOT/build/host" --output-on-failure
+python3 -m unittest discover -s "$ROOT/ports/doom" -p 'test_*.py'
 python3 "$ROOT/scripts/test-profile-memory.py"
 python3 "$ROOT/scripts/test-verify-apk.py"
 bash "$ROOT/scripts/test-playback.sh"
