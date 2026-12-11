@@ -117,3 +117,28 @@ boundary without game code. Any invocation aborts; they are not implementations
 and must never enter a playable build. See ../open-racing for licensed alternative
 asset preparation. Open assets cannot substitute for the original PE or proprietary
 NFS3 archives without a separate format conversion/engine project.
+
+## Original disc and asset preservation
+Owner-local trusted ISO/BIN/CUE or installed folder supported by original_import.py.
+Only a single zero-offset CUE data track is accepted. Upstream ISO extractor
+is used; it is not a hardened parser for hostile images. No installer executes.
+Original disc file bytes are unchanged; extracted filenames are normalized by
+upstream ISO parser. Installed folder retains names. Optional extracted Modern
+Patch 1.6.1 creates a separate game tree and reports changes to original data;
+exit 2 if existing FEDATA/GAMEDATA bytes differ. New patch data is reported.
+Review report before lifting. No game binary or assets are downloaded in CI.
+
+    bash scripts/fetch-nfs3-upstream.sh
+    python3 ports/nfs3/original_import.py /private/NFS3.iso _work/nfs3-edition
+    # optional: add --patch-dir /private/modern-patch to a NEW output
+    cargo build --locked --release --manifest-path runtime/Cargo.toml --bin rg-pack
+    python3 ports/nfs3/preserve_assets.py pack _work/nfs3-edition/original _work/nfs3-archive --rgpack runtime/target/release/rg-pack
+    python3 ports/nfs3/preserve_assets.py restore _work/nfs3-archive _work/nfs3-restored --rgpack runtime/target/release/rg-pack
+
+Archive keeps every regular file and empty directory, uses raw when smaller,
+verifies SHA-256 and exact Rust RGPK bytes. No permission/timestamp preservation.
+Archive is not yet a transparent filesystem; keep the input. Do not publish
+private reports, archives or lifted code. Lazy RGPK buffers reduce idle memory,
+not maximum per-handle capacity. Run #68 duplicate wheelfx_force fixed by
+selecting upstream definition in combined probe; standalone mock remains.
+CC0 assets are fixtures only, not game replacements. No phone benchmark yet.

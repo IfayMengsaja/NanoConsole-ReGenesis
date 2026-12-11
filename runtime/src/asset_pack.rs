@@ -81,7 +81,7 @@ impl<R: Read+Seek> AssetPack<R> {
             if next>file_len { return Err(invalid("truncated block")); }
         }
         if next!=file_len { return Err(invalid("unexpected trailing bytes")); }
-        Ok(Self { source, len, file_len, encoded:vec![0;CHUNK], decoded:vec![0;CHUNK], cached:None })
+        Ok(Self { source, len, file_len, encoded:Vec::new(), decoded:Vec::new(), cached:None })
     }
     pub fn len(&self) -> u64 { self.len }
     pub fn is_empty(&self) -> bool { self.len==0 }
@@ -94,9 +94,12 @@ impl<R: Read+Seek> AssetPack<R> {
             return Err(invalid("invalid block"));
         }
         self.source.seek(SeekFrom::Start(offset))?;
+        // Allocate only when a block is actually requested.
+        self.decoded.resize(n,0);
         if size==n {
             self.source.read_exact(&mut self.decoded[..n])?;
         } else {
+            self.encoded.resize(size,0);
             self.source.read_exact(&mut self.encoded[..size])?;
             let mut out=n as c_ulong;
             let rc=unsafe { uncompress(self.decoded.as_mut_ptr(), &mut out, self.encoded.as_ptr(), size as c_ulong) };

@@ -10,7 +10,7 @@ PORT="$ROOT/ports/nfs3"
 RUST="$ROOT/runtime/target"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 CC="$SDK/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
-COMMON=(-O2 -std=gnu11 -ffp-contract=off -fno-fast-math -frounding-math -fno-strict-aliasing -I"$SRC/src/x86" -I"$SRC/src/runtime" -I"$SRC/src/thrash" -I"$SRC/src/platform" -I"$SRC/src/online" -I"$ROOT/runtime/include")
+COMMON=(-DRG_NFS3_FULL_RUNTIME -O2 -std=gnu11 -ffp-contract=off -fno-fast-math -frounding-math -fno-strict-aliasing -I"$SRC/src/x86" -I"$SRC/src/runtime" -I"$SRC/src/thrash" -I"$SRC/src/platform" -I"$SRC/src/online" -I"$ROOT/runtime/include")
 SOURCES=("$PORT/runtime_link_probe.c" "$PORT/probe_missing_lifted.c" "$PORT/net_offline.c" "$SRC/src/x86/x86.c"
  "$SRC/src/runtime/core.c" "$SRC/src/runtime/galloc.c" "$SRC/src/runtime/sched.c"
  "$OUT/win_kernel_asset.c" "$SRC/src/runtime/win_misc.c" "$SRC/src/runtime/win_sock.c"

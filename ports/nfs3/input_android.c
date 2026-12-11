@@ -64,9 +64,11 @@ void input_rumble2(float large, float small) { (void)large; (void)small; }
 /* Steering-wheel force feedback is not available in this Android milestone. */
 int input_wheel(void) { return 0; }
 void input_wheel_fx(const WheelFx *fx) { (void)fx; }
+#ifndef RG_NFS3_FULL_RUNTIME
 float wheelfx_force(const WheelFx *fx, float pos, uint32_t now_ms) {
     (void)fx; (void)pos; (void)now_ms; return 0.0f;
 }
+#endif
 
 /* No Android IME bridge yet; report unavailable using the upstream contract. */
 int input_osk_open(const char *title, const char *text, int maxlen) {

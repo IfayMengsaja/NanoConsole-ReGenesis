@@ -5,6 +5,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 export CARGO_TARGET_DIR="$ROOT/runtime/target"
 cargo build --locked --release --manifest-path "$ROOT/runtime/Cargo.toml" --lib --bin rg-pack
+RG_PACK_TEST_BIN="$CARGO_TARGET_DIR/release/rg-pack" python3 -m unittest discover -s "$ROOT/ports/nfs3/tests" -p 'test_preserve_assets.py' -v
 python3 - "$WORK/raw.bin" <<'PY'
 import random, sys
 r = random.Random(0)
