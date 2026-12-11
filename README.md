@@ -1,58 +1,73 @@
-# Low-memory asset streaming experiment
+<div align="center">
 
-See [research and limitations](docs/LOW_RAM_PORTS.md). Rust RGPK lossless seekable asset packs, PS3 The Last of Us external launcher and additional memory-profiling package aliases. No commercial engine uses RGPK yet; no 4 GB gameplay certification.
+<img src="docs/media/app-icon.png" width="96" alt="NanoConsole app icon">
 
-# v0.8 alpha — real-core integration gate
+# NanoConsole ReGenesis
 
-Original ARM7TDMI GBA test cartridge, mandatory CI real-mGBA host smoke test, and device-test instructions. Local ROM compilation and prior regression tests passed; real-core execution and APK build are blocked. See [v0.8 validation](docs/TEST_REPORT_V08.md).
+**An offline, low-memory Android game console frontend. Rust + C/C++ native runtime, thin Java shell.**
 
-# v0.7 alpha — pinned GBA build candidate
+`v0.9.0-alpha` · ARM64 · Android 8.0+ · GPL-2.0-or-later · no ads, no network permission
 
-See [v0.7 validation](docs/TEST_REPORT_V07.md). Build with `bash scripts/build-playable.sh`. The CI candidate now requires mGBA. No APK or real gameplay test has completed. Older sections below are historical.
+<img src="docs/media/design-launcher-landscape.png" width="480" alt="Launcher design mockup"> <img src="docs/media/design-controls-landscape.png" width="480" alt="Touch controls design mockup">
 
-# v0.6 alpha — playback and APK verification
+<sub>Design mockups made in FigCraft, not device screenshots. Real screenshots and a usage video will replace them after the first device run.</sub>
 
-New: monotonic frame deadline controller, cancellable nonblocking PCM writes with stall detection, audio underrun telemetry, stricter ELF/ZIP verifier, toolchain preflight and SDK setup helper. See [v0.6 results](docs/TEST_REPORT_V06.md). Android APK and commercial game engines remain unbuilt and untested.
+</div>
 
-# v0.5 alpha — Runtime stability and native port launcher
+## What it is
 
-New: mapped ROM input for compatible cores, single active core per process, safer battery save lifecycle with unchanged-save skip, four external NFS Android launch entries and multi-process ADB memory capture. See [external ports and profiling](docs/EXTERNAL_PORTS.md) and [v0.5 validation](docs/TEST_REPORT_V05.md). This is still a host-tested alpha, not an APK or a completed commercial game port. Previous sections are historical.
+ReGenesis loads emulator cores and ports inside one small app and keeps memory use predictable. It targets 4 GB phones first, then tries to go lower. It ships no commercial game data. You bring your own ROMs, WADs and disc images.
 
-# v0.4 alpha — 4 GB quality envelope
+## Pick your look
 
-Latest changes: native Bitmap copy, fixed-memory quality telemetry, advisory CLI, 1x/2x God of War preset export and verified-artifact staging. See [4 GB design](docs/4GB_QUALITY.md) and [v0.4 test report](docs/TEST_REPORT_V04.md). Older results below are historical. No Android APK or commercial game integration has been verified.
+Open **Appearance** on the launcher. Changes apply immediately and are stored on the device.
 
-# NanoConsole ReGenesis — 0.3.0-alpha
+| Theme | Feel |
+|---|---|
+| Retro Night | dark navy, green accent |
+| Classic Light | light, blue accent |
+| Amber CRT | warm monochrome |
 
-Experimental open-source-ready Android frontend and native runtime targeting low-end ARM64 phones with 4 GB RAM. GPL-2.0-or-later is the proposed license for the new project code; verify ownership and upstream terms before publishing. No commercial game assets, executables, emulator cores from third parties, keys, or BIOS are included.
+Layout: **Carousel** (console-style row of game cards with a focused title) or **List**. Cards are drawn gradients, not bitmaps, so they add no image memory.
 
-**This is not a completed port of NFS or God Hand. No Android APK was built or tested in the authoring environment.** The included original diagnostic core is a small grid with a movable square, audio tone and reset button, intended solely for frontend validation. It is not a retro console emulator. Optional mGBA integration has a build recipe, not verified gameplay. See [validation results](docs/TEST_REPORT.md) and [port matrix](docs/PORTS.md).
+## Status (honest version)
 
-## God of War Collection extension
+| Area | State | Evidence |
+|---|---|---|
+| GBA (mGBA core) | CI host tests, battery save, Java playback path | Not tested on a physical phone |
+| DOOM (PrBoom core) | Freedoom host smoke test passes; runs in its own process | Needs a local IWAD; no device FPS yet |
+| NFS III | Runtime probes, Rust RGPK asset reader, GLES/AAudio/input adapters | Does not run the real game or a race yet |
+| God of War | External launcher + preset editor | Not a native port |
+| NFS Underground / UG2 / MW / Carbon, God Hand, MGS | Launch external ports you install | No full game verified in this APK |
+| Bloodborne, The Last of Us | Research only, see [feasibility](docs/FEASIBILITY_BLOODBORNE_TLOU.md) | No 2–4 GB claim is made |
 
-Independent launcher integration for the separately installed upstream port (`com.luisxl.gowcollection`), and original C++ graphics preset editor with CLI and Android JNI/SAF export. The low preset selects 1x / 30 FPS / VSync on / optional HD textures off. No upstream source or game data is included. This is not a new God of War engine or tested Android optimization. See [GOD_OF_WAR.md](docs/GOD_OF_WAR.md) for verified upstream facts, instructions, licensing and benchmark gates.
+All RAM and FPS numbers in the docs are **targets** until measured on real devices. Compiling is not the same as playable.
 
-## Implemented
+## Art
 
-- C++ Libretro software-framebuffer session: dynamic loading of packaged libraries, bounded in-memory ROM, RGB565/XRGB8888/0RGB1555 conversion, stereo PCM and joypad callbacks, battery saves via temporary file and rename.
-- Original diagnostic core and host tests (policy, mock core lifecycle and diagnostic core).
-- Java Android-native Activity: file picker, portrait/landscape SurfaceView, buttons, digital gamepad keys, audio, stop/pause/resume, per-ROM SHA-256 save directory.
-- Rust bounded cache library and conservative cache-budget function exposed to Java via C ABI/JNI. **The asset cache is not yet connected to a game allocator.** Adaptive resolution policy is tested separately; not yet wired to a renderer. No runtime Vulkan path, PS2 emulation, or texture repacking is implemented.
-- Android build script, APK structure/signature/alignment checks, GitHub Actions build workflow and manual device smoke test.
+Cards, app icon and pad skins come from `docs/media/art/` (generated from [the art brief](docs/CODEX_IMAGE_PROMPT.md); original, text-free, generic symbols). Cards and the app icon ship in `res/drawable-nodpi`: four 320x400 cards decode to about 2 MB. Pad buttons and backdrops are drawn in code, which costs no bitmap memory, so those PNG/WebP files are kept only as design sources.
 
-## Quick start
+## Memory approach
 
-1. Read [BUILD.md](docs/BUILD.md). Install Android SDK, NDK, Gradle and Rust on Linux/WSL2.
-2. `bash scripts/test-host.sh` (use `REQUIRE_RUST=1` to require Rust tests).
-3. Optionally build a reviewed mGBA core with `bash scripts/build-mgba.sh /path/to/mgba FULL_COMMIT_SHA`.
-4. `bash scripts/build-apk.sh` produces a debug-signed APK under `dist/` if every check succeeds.
-5. `bash scripts/smoke-device.sh` installs it on a USB-debug device; perform manual gameplay checks.
+- Rust for asset packs (RGPK: lossless, seekable, CRC-checked blocks), audio ring, input and render queue.
+- C/C++ for the libretro session and graphics/audio adapters.
+- Java only where Android requires it: file picker, lifecycle, surface. No AppCompat, Material or Compose.
+- Compression never changes game bytes. Packed and original files must hash the same.
 
-Without optional mGBA, the APK offers only the diagnostic mode and reports that the GBA core is missing. ROM import requires user-provided lawful GBA ROM. No network permission or account is required by the frontend. Do not import untrusted native libraries; cores must be vetted and packaged at build time.
+## Build
 
-## Publication
+```sh
+bash scripts/check-toolchain.sh
+bash scripts/test-host.sh
+WITH_DOOM=1 bash scripts/build-playable.sh
+```
 
-See [BUILD.md](docs/BUILD.md) for GitHub Actions and [CONTRIBUTING.md](CONTRIBUTING.md) for quality gates. Do not tag a stable release until game-specific and physical-device tests pass. GPL text is in `LICENSE`; see `THIRD_PARTY.md` before bundling anything upstream.
+Linux (or CI) is required for the full Android build. See [BUILD.md](docs/BUILD.md).
 
-### v0.7: pinned GBA build candidate
-`bash scripts/build-playable.sh` builds the pinned mGBA core and requires it in APK verification. CI uses this path. A device test is still required before describing it as playable. mGBA save autodetection compatibility is covered with a mock core, not actual game data.
+## Docs
+
+[Build](docs/BUILD.md) · [Ports](docs/PORTS.md) · [External ports](docs/EXTERNAL_PORTS.md) · [4 GB design](docs/4GB_QUALITY.md) · [Low-RAM research](docs/LOW_RAM_PORTS.md) · [Device validation](docs/DEVICE_VALIDATION.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY.md)
+
+## Legal
+
+Bring your own legally obtained content. The app downloads nothing and bundles no copyrighted games. Upstream cores keep their own licenses.

@@ -13,7 +13,7 @@
         <package android:name="com.nfsmw.androidevolved" />
         <package android:name="com.nfscarbon.androidevolved" />
     </queries>
-    <application android:label="NanoConsole ReGenesis Alpha" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:extractNativeLibs="true" android:supportsRtl="true">
+    <application android:icon="@mipmap/ic_launcher" android:label="NanoConsole ReGenesis Alpha" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:extractNativeLibs="true" android:supportsRtl="true">
         <activity android:name=".DoomActivity" android:exported="false" android:process=":doom" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" >
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
