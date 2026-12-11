@@ -37,3 +37,19 @@ Inputs must be immutable private local copies; don't run arbitrary mods.
 References: https://docs.libretro.com/library/prboom/
 https://github.com/id-Software/DOOM
 https://developer.android.com/games/optimize/memory-reduction
+
+## Real-core host integration gate (added 2026-12-11)
+The existing C++ Session now supports explicit DoomBaseline and DoomMapped
+profiles, selecting only options advertised in legacy libretro negotiation.
+Default profile (GBA) keeps existing behavior. Resolution 320x200, RGB565,
+single render thread; only WAD mmap differs between profiles. Run on Linux:
+
+    sudo apt-get install freedoom time
+    bash scripts/test-real-prboom.sh /usr/share/games/doom/freedoom2.wad
+
+CI builds the pinned Linux core and uses the distro's free IWAD. Each mode
+runs in a fresh process with isolated save path and 600 frame calls. It checks
+negotiated options, changing video, stereo PCM, and final completion marker;
+reports peak host RSS and p95 retro_run wall time. This is a smoke test, not a
+proof of completing a level, correct controls, save/reload or phone performance.
+No WAD is published. Android launcher integration remains gated on results.

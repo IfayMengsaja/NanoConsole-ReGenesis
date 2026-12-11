@@ -4,11 +4,13 @@ on:
     paths:
       - 'ports/doom/**'
       - 'scripts/*prboom*'
+      - 'native/**'
       - '.github/workflows/doom-probe.yml'
   pull_request:
     paths:
       - 'ports/doom/**'
       - 'scripts/*prboom*'
+      - 'native/**'
       - '.github/workflows/doom-probe.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +23,34 @@ jobs:
       - uses: actions/checkout@v4
       - name: IWAD structural tests
         run: python3 -m unittest discover -s ports/doom -p 'test_*.py'
+      - name: Install free test IWAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y freedoom time
+          dpkg-query -W freedoom
+      - name: Real PrBoom host smoke and baseline/mmap comparison
+        run: |
+          wad="$(dpkg -L freedoom | grep '/freedoom2\.wad
+        with:
+          packages: 'ndk;28.1.13356709'
+      - name: Build pinned ARM64 core
+        run: |
+          command -v gawk || { sudo apt-get update && sudo apt-get install -y gawk; }
+          bash scripts/build-prboom-probe.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanoConsole-PrBoom-ARM64-probe
+          path: build/prboom-probe-*/dist/
+          if-no-files-found: error
+ | head -n1)"
+          test -f "$wad"
+          bash scripts/test-real-prboom.sh "$wad"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NanoConsole-PrBoom-host-smoke
+          path: build/prboom-smoke/*.log
+          if-no-files-found: warn
       - uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;28.1.13356709'

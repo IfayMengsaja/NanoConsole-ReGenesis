@@ -11,7 +11,10 @@ public:
     ~Session(){close();}
     Session(const Session&)=delete;
     Session& operator=(const Session&)=delete;
-    bool open(const std::string& library,const std::string& rom,const std::string& dir);
+    enum class Profile { Default, DoomBaseline, DoomMapped };
+    bool open(const std::string& library,const std::string& rom,const std::string& dir,Profile profile=Profile::Default);
+    // Read back the negotiated legacy option, not a guarantee the core applies it.
+    std::string option(const std::string& key) const;
     void close();
     bool frame(uint32_t input);
     bool save();
@@ -26,6 +29,7 @@ private:
     bool initialized=false,loaded=false,ready=false,mgba_save_compat=false;
     static std::mutex process_core;
     std::unique_lock<std::mutex> core_lock;
+    Profile profile=Profile::Default;
     unsigned format=0;
     uint32_t buttons=0;
     std::string rom_path,system_dir,save_path;

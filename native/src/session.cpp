@@ -17,8 +17,8 @@ thread_local Session* Session::current=nullptr;
 std::mutex Session::process_core;
 namespace { constexpr size_t max_rom=64*1024*1024, max_save=16*1024*1024, max_samples=16384; constexpr unsigned max_side=2048; }
 #define LOAD(var,symbol) do { var=reinterpret_cast<decltype(var)>(dlsym(handle,symbol)); if(!var){error=std::string("Missing symbol: ")+symbol;close();return false;} } while(0)
-bool Session::open(const std::string& library,const std::string& rom,const std::string& dir){
-    close(); error.clear();
+bool Session::open(const std::string& library,const std::string& rom,const std::string& dir,Profile requested){
+    close(); error.clear();profile=requested;
     if(current){error="One session per emulation thread";return false;}
     core_lock=std::unique_lock<std::mutex>(process_core,std::try_to_lock);
     if(!core_lock.owns_lock()){error="Another core is active in this process";return false;}
@@ -129,6 +129,9 @@ bool Session::restore(){
     if(n>old)std::memset(static_cast<unsigned char*>(data)+old,0xff,n-old);
     return true;
 }
+std::string Session::option(const std::string& key) const{
+    const auto it=variables.find(key);return it==variables.end()?std::string{}:it->second;
+}
 bool Session::environment(unsigned cmd,void* data){
     auto* s=current;if(!s)return false;
     if(cmd==51 || cmd==(51u|0x10000u))return true; // GET_INPUT_BITMASKS may have null data
@@ -138,7 +141,33 @@ bool Session::environment(unsigned cmd,void* data){
     case 9: *static_cast<const char**>(data)=s->system_dir.c_str();return true;
     case 10:{auto f=*static_cast<const unsigned*>(data);if(f>2)return false;s->format=f;return true;}
     case 15:{auto* v=static_cast<retro_variable*>(data);auto it=s->variables.find(v->key?v->key:"");v->value=it==s->variables.end()?nullptr:it->second.c_str();return v->value!=nullptr;}
-    case 16:{auto* v=static_cast<const retro_variable*>(data);for(unsigned i=0;i<1024&&v[i].key&&v[i].value;i++){std::string val=v[i].value;auto p=val.find(';');if(p!=std::string::npos){val.erase(0,p+1);auto first=val.find_first_not_of(' ');if(first!=std::string::npos)val.erase(0,first);val=val.substr(0,val.find('|'));s->variables[v[i].key]=val;}}return true;}
+    case 16:{
+        auto* v=static_cast<const retro_variable*>(data);
+        for(unsigned i=0;i<1024&&v[i].key&&v[i].value;i++){
+            std::string choices=v[i].value;
+            auto p=choices.find(';');if(p==std::string::npos)continue;
+            choices.erase(0,p+1);auto first=choices.find_first_not_of(' ');
+            if(first==std::string::npos)continue;choices.erase(0,first);
+            std::string selected=choices.substr(0,choices.find('|'));
+            const std::string key=v[i].key;const char* wanted=nullptr;
+            if(s->profile!=Profile::Default){
+                if(key=="prboom-resolution")wanted="320x200";
+                else if(key=="prboom-render_threads")wanted="OFF";
+                else if(key=="prboom-color_format")wanted="16bits";
+                else if(key=="prboom-mmap_wads")wanted=s->profile==Profile::DoomMapped?"enabled":"disabled";
+            }
+            if(wanted){
+                size_t pos=0;
+                while(pos<=choices.size()){
+                    const auto end=choices.find('|',pos);
+                    if(choices.substr(pos,end==std::string::npos?end:end-pos)==wanted){selected=wanted;break;}
+                    if(end==std::string::npos)break;pos=end+1;
+                }
+            }
+            s->variables[key]=selected;
+        }
+        return true;
+    }
     case 17:*static_cast<bool*>(data)=false;return true;
     case 31:*static_cast<const char**>(data)=s->system_dir.c_str();return true;
     case 47: case (47u|0x10000u):*static_cast<unsigned*>(data)=3;return true; // GET_AUDIO_VIDEO_ENABLE
