@@ -58,6 +58,7 @@ jobs:
             build/nfs3-probes/audio-module-host.log
             build/nfs3-probes/input-adapter-android
             build/nfs3-probes/asset-reader-android
+            build/nfs3-probes/asset-stdio-android
             build/nfs3-probes/raw.bin
             build/nfs3-probes/fixture.rgpack
             build/nfs3-probes/bad.rgpack

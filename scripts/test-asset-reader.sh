@@ -30,6 +30,10 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -I"$ROOT/runtime/include" \
  "$ROOT/runtime/tests/asset_reader_probe.c" "$CARGO_TARGET_DIR/release/libregenesis_runtime.a" \
  -lz -ldl -pthread -lm -lrt -lutil -o "$WORK/probe"
 "$WORK/probe" "$WORK/raw.bin" "$WORK/fixture.rgpack" "$WORK/bad.rgpack"
+cc -std=c11 -O2 -Wall -Wextra -Werror -I"$ROOT/runtime/include" \
+ "$ROOT/runtime/asset_stdio.c" "$ROOT/runtime/tests/asset_stdio_probe.c" \
+ "$CARGO_TARGET_DIR/release/libregenesis_runtime.a" -lz -ldl -pthread -lm -lrt -lutil -o "$WORK/stdio-probe"
+"$WORK/stdio-probe" "$WORK/raw.bin" "$WORK/fixture.rgpack" "$WORK/bad.rgpack"
 # Optional Android cross-link only, no physical-device execution.
 if [[ $# == 1 ]]; then
     SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
@@ -38,5 +42,9 @@ if [[ $# == 1 ]]; then
     "$CC" -std=c11 -O2 -Wall -Wextra -Werror -I"$ROOT/runtime/include" -fPIE -pie -Wl,-z,max-page-size=16384 \
        "$ROOT/runtime/tests/asset_reader_probe.c" "$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a" \
        -lz -ldl -llog -lm -pthread -o "$1/asset-reader-android"
+    "$CC" -std=c11 -O2 -Wall -Wextra -Werror -I"$ROOT/runtime/include" -fPIE -pie -Wl,-z,max-page-size=16384 \
+       "$ROOT/runtime/asset_stdio.c" "$ROOT/runtime/tests/asset_stdio_probe.c" \
+       "$CARGO_TARGET_DIR/aarch64-linux-android/release/libregenesis_runtime.a" \
+       -lz -ldl -llog -lm -pthread -o "$1/asset-stdio-android"
     cp "$WORK/raw.bin" "$WORK/fixture.rgpack" "$WORK/bad.rgpack" "$1/"
 fi
