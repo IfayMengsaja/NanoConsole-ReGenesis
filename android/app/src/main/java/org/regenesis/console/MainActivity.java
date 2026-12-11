@@ -49,14 +49,14 @@ public class MainActivity extends Activity {
         final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"GBA","mGBA core • import a ROM","Play a Game Boy Advance ROM you own. Saves go to private app storage.","#2B3A8C","#111A3F","card_handheld"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
         final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs,this::showMoreGames};
         if(!isDoom()){
-            LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);strip.setPadding(dp(12),dp(14),dp(12),dp(14));
+            LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
             tile=new View[cards.length];
             for(int i=0;i<cards.length;i++){
                 final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));tile[i]=c;
                 c.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
                 strip.addView(c,margins(0,0,dp(18),0,0,dp(108),dp(136)));
             }
-            HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
+            HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(18),dp(14),dp(18));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
             focusCard(0,cards,focusTitle,focusSub,false);
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
         }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
