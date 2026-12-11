@@ -110,3 +110,10 @@ LAN and online support remain upstream features, not removed from upstream.
 Host audio is a mock sink; ARM64 links AAudio. This does not prove real
 renderer/mixer execution in this combined probe or commercial game support.
 CI must confirm linking and execution; Android device test remains pending.
+
+Run #67 failed to link seven game-specific symbols referenced by native.c.
+Public probe-only fail-fast definitions now permit testing the public HLE
+boundary without game code. Any invocation aborts; they are not implementations
+and must never enter a playable build. See ../open-racing for licensed alternative
+asset preparation. Open assets cannot substitute for the original PE or proprietary
+NFS3 archives without a separate format conversion/engine project.

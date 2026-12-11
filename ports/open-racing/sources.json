@@ -1,0 +1,23 @@
+[
+  {
+    "id": "racing-kit",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "page": "https://opengameart.org/content/racing-kit",
+    "archive": "https://opengameart.org/sites/default/files/Racing%20Kit%20%281.2%29.zip"
+  },
+  {
+    "id": "car-kit",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "page": "https://opengameart.org/content/car-kit",
+    "archive": "https://opengameart.org/sites/default/files/kenney_car-kit_3.1.zip"
+  },
+  {
+    "id": "racing-2d",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "page": "https://opengameart.org/content/racing-pack",
+    "archive": "https://opengameart.org/sites/default/files/racing-pack.zip"
+  }
+]

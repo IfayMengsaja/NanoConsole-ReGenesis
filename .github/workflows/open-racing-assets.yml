@@ -1,0 +1,39 @@
+name: CC0 racing reference asset pack
+on:
+  push:
+    paths:
+      - 'ports/open-racing/**'
+      - 'runtime/**'
+      - '.github/workflows/open-racing-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test asset selection and path checks
+        run: python3 -m unittest discover -s ports/open-racing -p 'test_*.py'
+      - name: Build Rust packer
+        run: cargo build --locked --release --manifest-path runtime/Cargo.toml --bin rg-pack
+      - name: Fetch documented CC0 archives
+        run: |
+          mkdir -p build/open-racing-input
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for s in json.loads(Path('ports/open-racing/sources.json').read_text()):
+              subprocess.run(['curl','--fail','--location','--proto','=https','--proto-redir','=https','--max-time','90','--max-filesize','33554432','--retry','2','--output','build/open-racing-input/'+s['id']+'.zip',s['archive']],check=True)
+          PY
+      - name: Pack selected assets and verify lossless bytes
+        run: python3 ports/open-racing/pack_assets.py --archives build/open-racing-input --output build/open-racing-dist --rgpack runtime/target/release/rg-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReGenesis-CC0-racing-reference
+          path: build/open-racing-dist/
+          if-no-files-found: error
