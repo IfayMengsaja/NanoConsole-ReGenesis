@@ -1,5 +1,6 @@
 # Unreleased
 
+- Liquid-glass launcher: ten new covers, ambient glow from the focused cover, brand splash, Chakra Petch titles, ports entry in the dock, smaller pad. Compiled and packaged by CI; not yet captured on an emulator or phone.
 - Launcher rebuilt as a console-style carousel with theme and layout choice, English UI, art from the generated set, landscape game view with side pads, and short motion (staggered intro, focus scale, press pulse, screen crossfade). Checked on an Android 9 emulator only.
 - Packed directory VFS (`runtime/src/vfs.rs`): manifest maps logical paths to lossless RGPK files, ASCII case-insensitive lookup, rejects traversal, duplicates and length mismatches. C ABI `rg_vfs_*`, CLI `rg-pack pack-dir` / `verify-dir`. Not yet wired into the NFS III stdio bridge; no device or game measurements.
 
