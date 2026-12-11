@@ -8,9 +8,11 @@
 
 `v0.9.0-alpha` · ARM64 · Android 8.0+ · GPL-2.0-or-later · no ads, no network permission
 
-<img src="docs/media/design-launcher-landscape.png" width="480" alt="Launcher design mockup"> <img src="docs/media/design-controls-landscape.png" width="480" alt="Touch controls design mockup">
+<img src="docs/media/design-launcher-retro-night.png" width="480" alt="Launcher, Retro Night"> <img src="docs/media/design-controls-landscape.png" width="480" alt="Touch controls">
 
-<sub>Design mockups made in FigCraft, not device screenshots. Real screenshots and a usage video will replace them after the first device run.</sub>
+<img src="docs/media/design-launcher-classic-light.png" width="320" alt="Launcher, Classic Light"> <img src="docs/media/design-launcher-amber-crt.png" width="320" alt="Launcher, Amber CRT">
+
+<sub>Design mockups from FigCraft (source: `design/`), not device screenshots. Real screenshots will replace them after the first device run.</sub>
 
 </div>
 
