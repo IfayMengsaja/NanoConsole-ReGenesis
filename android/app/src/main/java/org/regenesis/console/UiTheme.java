@@ -55,4 +55,9 @@ final class UiTheme {
     GradientDrawable backdrop() {
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, panel});
     }
+    GradientDrawable focusRing() {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(Color.TRANSPARENT); d.setStroke(5, accent); d.setCornerRadius(24);
+        return d;
+    }
 }

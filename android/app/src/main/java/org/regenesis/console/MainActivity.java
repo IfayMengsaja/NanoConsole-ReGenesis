@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
         demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
         if(!isDoom()){
-        final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F"}};
+        final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
         final Runnable[] acts={this::launchDoom,this::showGow,this::showNfs,this::showMoreGames};
         final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
         focusTitle.setTextColor(Color.WHITE);focusTitle.setTextSize(26);focusTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -54,9 +54,9 @@ public class MainActivity extends Activity {
             c.setOnClickListener(v->{
                 if(focus[0]==k){acts[k].run();return;}
                 focus[0]=k;focusTitle.setText(cards[k][0]);focusSub.setText(cards[k][2]);
-                for(int j=0;j<tile.length;j++)tile[j].setBackground(th.cover(Color.parseColor(cards[j][3]),Color.parseColor(cards[j][4]),j==k));
+                for(int j=0;j<tile.length;j++)tile[j].setBackground(cover(cards[j],j==k));
             });
-            c.setBackground(th.cover(Color.parseColor(cards[i][3]),Color.parseColor(cards[i][4]),i==0));
+            c.setBackground(cover(cards[i],i==0));
             if(th.layout==0)strip.addView(c,margins(0,0,dp(12),0,0,dp(i==0?136:116),dp(i==0?136:116)));
             else {root.addView(c,margins(0,dp(8),0,0));}
         }
@@ -75,6 +75,14 @@ public class MainActivity extends Activity {
         try{status.append("\nCache budget: "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB (indicative)");}catch(UnsatisfiedLinkError e){status.append("\nNative runtime unavailable");choose.setEnabled(false);demo.setEnabled(false);}
     }
     private UiTheme th;
+    /** Card art from res/drawable-nodpi (320x400, no rescale at decode); falls back to a drawn gradient if the file is missing. */
+    private android.graphics.drawable.Drawable cover(String[] card,boolean focused){
+        android.graphics.drawable.GradientDrawable g=th.cover(Color.parseColor(card[3]),Color.parseColor(card[4]),focused);
+        int id=getResources().getIdentifier(card[5],"drawable",getPackageName());
+        if(id==0)return g;
+        android.graphics.drawable.Drawable art=getResources().getDrawable(id,getTheme()).mutate();
+        return focused?new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{art,th.focusRing()}):art;
+    }
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b){return margins(l,t,r,b,0);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w>0?0:-1,-2,w);p.setMargins(l,t,r,b);return p;}

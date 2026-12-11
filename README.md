@@ -41,6 +41,10 @@ Layout: **Carousel** (console-style row of game cards with a focused title) or *
 
 All RAM and FPS numbers in the docs are **targets** until measured on real devices. Compiling is not the same as playable.
 
+## Art
+
+Cards, app icon and pad skins come from `docs/media/art/` (generated from [the art brief](docs/CODEX_IMAGE_PROMPT.md); original, text-free, generic symbols). Cards and the app icon ship in `res/drawable-nodpi`: four 320x400 cards decode to about 2 MB. Pad buttons and backdrops are drawn in code, which costs no bitmap memory, so those PNG/WebP files are kept only as design sources.
+
 ## Memory approach
 
 - Rust for asset packs (RGPK: lossless, seekable, CRC-checked blocks), audio ring, input and render queue.
