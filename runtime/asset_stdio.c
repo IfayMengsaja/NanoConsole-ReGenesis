@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
 #include <sys/types.h>
 
 typedef struct {
@@ -63,9 +64,8 @@ static int callback_seek(void *p,off64_t *delta,int whence) {
     *delta=(off64_t)pos;return 0;
 }
 #endif
-FILE *rg_asset_fopen(const char *path) {
-    RgAssetReader *reader=rg_asset_open(path,RG_ASSET_RGPK);
-    if(!reader){errno=EIO;return NULL;}
+/* Takes ownership of reader. */
+static FILE *cookie_file(RgAssetReader *reader) {
     Cookie *c=calloc(1,sizeof *c);
     if(!c){rg_asset_close(reader);return NULL;}
     c->reader=reader;
@@ -81,7 +81,53 @@ FILE *rg_asset_fopen(const char *path) {
     if(!f)release_cookie(c);
     return f;
 }
+FILE *rg_asset_fopen(const char *path) {
+    RgAssetReader *reader=rg_asset_open(path,RG_ASSET_RGPK);
+    if(!reader){errno=EIO;return NULL;}
+    return cookie_file(reader);
+}
+/* Directory override state: configured once from the environment, then read-only. */
+static pthread_mutex_t vfs_lock=PTHREAD_MUTEX_INITIALIZER;
+static RgVfs *vfs_cache;
+static char vfs_cache_dir[PATH_MAX];
+static RgVfs *vfs_get(const char *dir) {
+    pthread_mutex_lock(&vfs_lock);
+    if(!vfs_cache||strcmp(vfs_cache_dir,dir)){
+        if(vfs_cache){rg_vfs_close(vfs_cache);vfs_cache=NULL;}
+        if(strlen(dir)<sizeof vfs_cache_dir){
+            vfs_cache=rg_vfs_open(dir);
+            if(vfs_cache)strcpy(vfs_cache_dir,dir);
+        }
+    }
+    RgVfs *v=vfs_cache;
+    pthread_mutex_unlock(&vfs_lock);
+    return v;
+}
+/* Returns 1 and sets *out when the open was handled (NULL = failure, errno set), 0 to fall through. */
+static int vfs_fopen(const char *path,const char *mode,FILE **out) {
+    const char *game=getenv("RG_NFS3_GAME_DIR"),*dir=getenv("RG_NFS3_PACK_DIR");
+    if(!game||!*game||!dir||!*dir||strcmp(mode,"rb"))return 0;
+    size_t n=strlen(game);
+    while(n>1&&game[n-1]=='/')n--;
+    if(strncmp(path,game,n)||path[n]!='/'||!path[n+1])return 0;
+    const char *logical=path+n+1;
+    RgVfs *v=vfs_get(dir);
+    if(!v){errno=EIO;*out=NULL;return 1;}              /* configured but unusable: fail loudly */
+    uint64_t packed_len;
+    if(rg_vfs_file_size(v,logical,&packed_len)!=0)return 0;  /* not packed (saves, configs): plain file */
+    FILE *original=fopen(path,"rb");                     /* original stays the authority for existence and length */
+    if(!original){*out=NULL;return 1;}
+    int ok=fseeko(original,0,SEEK_END)==0;
+    off_t len=ok?ftello(original):-1;
+    fclose(original);
+    RgAssetReader *r=(ok&&len>=0&&(uint64_t)len==packed_len)?rg_vfs_open_file(v,logical):NULL;
+    if(!r){errno=EIO;*out=NULL;return 1;}
+    *out=cookie_file(r);
+    return 1;
+}
 FILE *rg_nfs3_fopen(const char *path,const char *mode) {
+    FILE *vf;
+    if(vfs_fopen(path,mode,&vf))return vf;
     const char *raw=getenv("RG_NFS3_ASSET_RAW"),*pack=getenv("RG_NFS3_ASSET_PACK");
     if(!raw||!*raw||!pack||!*pack||strcmp(mode,"rb")||strcmp(path,raw))
         return fopen(path,mode);
