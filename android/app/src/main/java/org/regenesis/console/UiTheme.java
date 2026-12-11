@@ -55,9 +55,9 @@ final class UiTheme {
     GradientDrawable backdrop() {
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, panel});
     }
-    GradientDrawable focusRing() {
+    GradientDrawable focusRing(int radiusPx, int strokePx) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(Color.TRANSPARENT); d.setStroke(5, accent); d.setCornerRadius(24);
+        d.setColor(Color.TRANSPARENT); d.setStroke(strokePx, accent); d.setCornerRadius(radiusPx);
         return d;
     }
 }
