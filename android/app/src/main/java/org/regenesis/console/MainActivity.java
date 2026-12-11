@@ -62,15 +62,32 @@ public class MainActivity extends Activity {
             {"God Hand","Reference only","PC project. Its README lists Android as planned.","#CB602B","card_god_hand"}};
         final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs3,this::showNfs,()->showMoreGames(3),()->showMoreGames(0),()->showMoreGames(4),()->showMoreGames(6),()->showMoreGames(7)};
         if(!isDoom()){
-            int cardH=Math.max(dp(96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(250))/1.25f))),cardW=cardH*4/5;
-            LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
-            tile=new View[cards.length];
-            for(int i=0;i<cards.length;i++){
-                final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));c.setClipToOutline(true);c.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(14));}});tile[i]=c;
-                c.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
-                strip.addView(c,margins(0,0,dp(16),0,0,cardW,cardH));
+            if(th.layout==1){
+                focusScale=1.03f;
+                LinearLayout list=new LinearLayout(this);list.setOrientation(1);tile=new View[cards.length];
+                for(int i=0;i<cards.length;i++){
+                    final int k=i;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setMinimumHeight(dp(56));row.setPadding(dp(8),dp(6),dp(12),dp(6));row.setBackground(th.glass(dp(14),1));row.setContentDescription(cards[i][0]+", "+cards[i][1]);
+                    View thumb=new View(this);thumb.setBackground(cover(cards[i]));thumb.setClipToOutline(true);thumb.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(8));}});
+                    row.addView(thumb,new LinearLayout.LayoutParams(dp(36),dp(45)));
+                    LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setPadding(dp(12),0,0,0);
+                    TextView n=new TextView(this);n.setText(cards[i][0]);n.setTextColor(th.fg);n.setTextSize(15);n.setTypeface(display());n.setSingleLine(true);
+                    TextView t=new TextView(this);t.setText(cards[i][1]);t.setTextColor(th.fg&0x00FFFFFF|0x99000000);t.setTextSize(11);t.setSingleLine(true);
+                    col.addView(n);col.addView(t);row.addView(col,new LinearLayout.LayoutParams(0,-2,1));
+                    tile[i]=row;row.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
+                    list.addView(row,margins(0,0,0,dp(8)));
+                }
+                ScrollView sv=new ScrollView(this);sv.setVerticalScrollBarEnabled(false);sv.setClipChildren(false);sv.setPadding(dp(4),dp(4),dp(4),dp(4));sv.setClipToPadding(false);sv.addView(list);launcher.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
+            }else{
+                int cardH=Math.max(dp(96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(250))/1.25f))),cardW=cardH*4/5;
+                LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
+                tile=new View[cards.length];
+                for(int i=0;i<cards.length;i++){
+                    final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));c.setClipToOutline(true);c.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(14));}});tile[i]=c;
+                    c.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
+                    strip.addView(c,margins(0,0,dp(16),0,0,cardW,cardH));
+                }
+                HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(14),dp(14),dp(14));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
             }
-            HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(14),dp(14),dp(14));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
             focusCard(0,cards,focusTitle,focusSub,false);
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
         }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
@@ -157,7 +174,7 @@ public class MainActivity extends Activity {
         focusIndex=k;focusTag.setText(cards[k][1]);if(ambient!=null)ambient.glow(Color.parseColor(cards[k][3]),animate);
         for(int j=0;j<tile.length;j++){
             boolean on=j==k;tile[j].setForeground(on?th.focusRing(dp(10),dp(2)):null);
-            float sc=on?1.14f:1f,al=on?1f:.72f;
+            float sc=on?focusScale:1f,al=on?1f:.72f;
             if(animate)tile[j].animate().scaleX(sc).scaleY(sc).alpha(al).setDuration(220).setInterpolator(SNAP).start();
             else{tile[j].setScaleX(sc);tile[j].setScaleY(sc);tile[j].setAlpha(al);}
         }
@@ -170,7 +187,7 @@ public class MainActivity extends Activity {
     private void activate(int k,Runnable action){
         if(tile.length==0){action.run();return;}
         View c=tile[k];
-        c.animate().scaleX(1.24f).scaleY(1.24f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().scaleX(1.14f).scaleY(1.14f).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
+        c.animate().scaleX(focusScale+.10f).scaleY(focusScale+.10f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().scaleX(focusScale).scaleY(focusScale).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
     }
     /** Intro in the style of a console home screen: top bar fades in, cards fly in one by one, title and dock settle last. */
     private void playIntro(View top,View title,View sub,View dock){
@@ -181,7 +198,7 @@ public class MainActivity extends Activity {
             c.animate().alpha(finalAlpha).translationX(0).setStartDelay(150+55L*i).setDuration(420).setInterpolator(EMPH).start();}
         dock.animate().alpha(1).translationY(0).setStartDelay(150+55L*tile.length).setDuration(380).setInterpolator(EMPH).start();
     }
-    private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
+    private float focusScale=1.14f;private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
     private LinearLayout launcher,game;
     private int padId(String n){switch(n){case "←":return 6;case "↑":return 4;case "↓":return 5;case "→":return 7;case "B":case "Back":return 0;case "A":case "Use":return 8;case "L":return 10;case "R":return 11;case "Select":case "Map":return 2;case "Start":case "Menu":return 3;case "Fire":return 9;case "Run":return 1;case "Prev":return 12;case "Next":return 13;default:return -1;}}
     private LinearLayout padColumn(String[][] rows){
