@@ -35,6 +35,14 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -I"$ROOT/runtime/include" \
  "$ROOT/runtime/asset_stdio.c" "$ROOT/runtime/tests/asset_stdio_probe.c" \
  "$CARGO_TARGET_DIR/release/libregenesis_runtime.a" -lz -ldl -pthread -lm -lrt -lutil -o "$WORK/stdio-probe"
 "$WORK/stdio-probe" "$WORK/raw.bin" "$WORK/fixture.rgpack" "$WORK/bad.rgpack"
+# Packed directory: CLI round trip, then a damaged source must fail verification.
+mkdir -p "$WORK/tree/Data/Cars"
+cp "$WORK/raw.bin" "$WORK/tree/Data/Cars/Car.BIN"
+printf 'config' > "$WORK/tree/CONFIG.TXT"
+"$CARGO_TARGET_DIR/release/rg-pack" pack-dir "$WORK/tree" "$WORK/tree.rgv"
+"$CARGO_TARGET_DIR/release/rg-pack" verify-dir "$WORK/tree.rgv" "$WORK/tree"
+printf 'x' >> "$WORK/tree/CONFIG.TXT"
+if "$CARGO_TARGET_DIR/release/rg-pack" verify-dir "$WORK/tree.rgv" "$WORK/tree"; then echo "verify-dir accepted a changed file" >&2; exit 1; fi
 # Optional Android cross-link only, no physical-device execution.
 if [[ $# == 1 ]]; then
     SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
