@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     private int gowPreset;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(bg);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackground(th.backdrop());
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);root.addView(head);
         TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.accent);title.setTextSize(20);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())head.addView(button("Appearance",this::showAppearance));
@@ -37,14 +37,32 @@ public class MainActivity extends Activity {
         demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
         if(!isDoom()){
-        gow=button("God of War I & II",this::showGow);
-        Button[] tiles={button("DOOM Native • Alpha",this::launchDoom),gow,button("Need for Speed • external ports",this::showNfs),button("More games • PS1 / MGS / TLOU / Bloodborne",this::showMoreGames)};
-        LinearLayout pair=null;
-        for(int i=0;i<tiles.length;i++){
-            tiles[i].setBackground(th.card(false));tiles[i].setAllCaps(false);tiles[i].setPadding(24,th.layout==1?48:24,24,th.layout==1?48:24);
-            if(th.layout==1){if(i%2==0){pair=new LinearLayout(this);root.addView(pair);}pair.addView(tiles[i],margins(0,dp(8),dp(i%2==0?8:0),0,1));}
-            else root.addView(tiles[i],margins(0,dp(8),0,0));
+        final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F"}};
+        final Runnable[] acts={this::launchDoom,this::showGow,this::showNfs,this::showMoreGames};
+        final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
+        focusTitle.setTextColor(Color.WHITE);focusTitle.setTextSize(26);focusTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        focusSub.setTextColor(0xFF9AA7C7);focusSub.setTextSize(13);
+        root.addView(focusTitle,margins(0,dp(8),0,0));root.addView(focusSub,margins(0,dp(4),0,dp(16)));
+        LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);
+        final View[] tile=new View[cards.length];final int[] focus={0};
+        for(int i=0;i<cards.length;i++){
+            final int k=i;
+            LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setGravity(Gravity.BOTTOM);c.setPadding(dp(12),dp(12),dp(12),dp(12));
+            TextView n=new TextView(this);n.setText(cards[i][0]);n.setTextColor(Color.WHITE);n.setTextSize(15);n.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView sub=new TextView(this);sub.setText(cards[i][1]);sub.setTextColor(0xCCFFFFFF);sub.setTextSize(11);
+            c.addView(n);c.addView(sub);tile[i]=c;
+            c.setOnClickListener(v->{
+                if(focus[0]==k){acts[k].run();return;}
+                focus[0]=k;focusTitle.setText(cards[k][0]);focusSub.setText(cards[k][2]);
+                for(int j=0;j<tile.length;j++)tile[j].setBackground(th.cover(Color.parseColor(cards[j][3]),Color.parseColor(cards[j][4]),j==k));
+            });
+            c.setBackground(th.cover(Color.parseColor(cards[i][3]),Color.parseColor(cards[i][4]),i==0));
+            if(th.layout==0)strip.addView(c,margins(0,0,dp(12),0,0,dp(i==0?136:116),dp(i==0?136:116)));
+            else {root.addView(c,margins(0,dp(8),0,0));}
         }
+        focusTitle.setText(cards[0][0]);focusSub.setText(cards[0][2]);
+        if(th.layout==0){HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.addView(strip);root.addView(hs);}
+        gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
         }
         screen=new SurfaceView(this);root.addView(screen,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→",isDoom()?"Back":"B",isDoom()?"Use":"A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
@@ -60,6 +78,7 @@ public class MainActivity extends Activity {
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b){return margins(l,t,r,b,0);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w>0?0:-1,-2,w);p.setMargins(l,t,r,b);return p;}
+    private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w,int width,int height){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,height,w);p.setMargins(l,t,r,b);return p;}
     private void showAppearance(){
         final int[] sel={th.preset,th.layout};
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,12,24,0);
@@ -212,7 +231,9 @@ public class MainActivity extends Activity {
     }
     private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextColor(th.fg);b.setBackground(th.card(false));b.setOnClickListener(v->r.run());return b;}
     private void bit(AtomicInteger mask,int id,boolean down){int b=1<<id;mask.updateAndGet(x->down?x|b:x&~b);}
-    private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});row.addView(b,new LinearLayout.LayoutParams(0,-2,1));}
+    private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setTextColor(Color.WHITE);
+        int ringColor=name.equals("A")?0xFF3AB86B:name.equals("B")?0xFFE5503A:name.equals("X")?0xFF3A8DE5:name.equals("Y")?0xFFE5B93A:0xFFC9D3DA;
+        b.setBackground(th.ring(ringColor,name.length()==1&&!name.equals("L")&&!name.equals("R")));b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(44),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
     private int keyId(int k){switch(k){case KeyEvent.KEYCODE_DPAD_UP:return 4;case KeyEvent.KEYCODE_DPAD_DOWN:return 5;case KeyEvent.KEYCODE_DPAD_LEFT:return 6;case KeyEvent.KEYCODE_DPAD_RIGHT:return 7;case KeyEvent.KEYCODE_BUTTON_A:return 8;case KeyEvent.KEYCODE_BUTTON_B:return 0;case KeyEvent.KEYCODE_BUTTON_X:return 9;case KeyEvent.KEYCODE_BUTTON_Y:return 1;case KeyEvent.KEYCODE_BUTTON_L1:return 10;case KeyEvent.KEYCODE_BUTTON_R1:return 11;case KeyEvent.KEYCODE_BUTTON_START:return 3;case KeyEvent.KEYCODE_BUTTON_SELECT:return 2;default:return -1;}}
     @Override public boolean dispatchKeyEvent(KeyEvent e){int id=keyId(e.getKeyCode());if(id>=0){bit(keys,id,e.getAction()==KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(e);}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==GOW_READ&&result==RESULT_OK&&data!=null&&data.getData()!=null){readGow(data.getData());return;}

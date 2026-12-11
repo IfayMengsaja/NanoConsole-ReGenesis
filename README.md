@@ -6,9 +6,9 @@
 
 `v0.9.0-alpha` · ARM64 · Android 8.0+ · GPL-2.0-or-later · no ads, no network permission
 
-<img src="docs/media/design-launcher-retro-night.png" width="260" alt="Launcher design mockup, Retro Night theme">
+<img src="docs/media/design-launcher-landscape.png" width="480" alt="Launcher design mockup"> <img src="docs/media/design-controls-landscape.png" width="480" alt="Touch controls design mockup">
 
-<sub>Design mockup made in FigCraft, not a device screenshot. Real screenshots and a usage video will replace it after the first device run.</sub>
+<sub>Design mockups made in FigCraft, not device screenshots. Real screenshots and a usage video will replace them after the first device run.</sub>
 
 </div>
 
@@ -26,7 +26,7 @@ Open **Appearance** on the launcher. Changes apply immediately and are stored on
 | Classic Light | light, blue accent |
 | Amber CRT | warm monochrome |
 
-Layout: **List** (one tile per row) or **Grid** (two per row).
+Layout: **Carousel** (console-style row of game cards with a focused title) or **List**. Cards are drawn gradients, not bitmaps, so they add no image memory.
 
 ## Status (honest version)
 
