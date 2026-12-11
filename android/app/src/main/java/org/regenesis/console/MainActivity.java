@@ -37,8 +37,8 @@ public class MainActivity extends Activity {
         demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));icon(choose,"ic_import");icon(demo,"ic_play");menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())menu.addView(icon(button("Save",()->saveRequested=true),"ic_save"));menu.addView(icon(button("Stop",()->stop=true),"ic_stop"));
         if(!isDoom()){
-        final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
-        final Runnable[] acts={this::launchDoom,this::showGow,this::showNfs,this::showMoreGames};
+        final String[][] cards={{"DOOM","Native • Alpha","PrBoom core • bring your own IWAD, or use Freedoom","#7A1F1F","#2B0F14","card_shooter"},{"GBA","mGBA core • import a ROM","Play a Game Boy Advance ROM you own. Saves go to private app storage.","#2B3A8C","#111A3F","card_handheld"},{"God of War","External port","Needs the upstream APK and your own game","#5A2A1A","#24120C","card_action"},{"NFS","External ports","Underground, UG2, Most Wanted, Carbon","#0F5A6B","#0A2630","card_racing"},{"More games","PS1 • MGS • TLOU","Other emulators and ports, launched as separate apps","#2E3340","#14171F","card_more"}};
+        final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs,this::showMoreGames};
         final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
         focusTitle.setTextColor(Color.WHITE);focusTitle.setTextSize(26);focusTitle.setTypeface(Typeface.DEFAULT_BOLD);
         focusSub.setTextColor(0xFF9AA7C7);focusSub.setTextSize(13);
