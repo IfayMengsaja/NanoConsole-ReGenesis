@@ -28,11 +28,11 @@ public class MainActivity extends Activity {
     private int gowPreset;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(12,12,12,12);root.setBackgroundColor(bg);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(bg);
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);root.addView(head);
-        TextView title=new TextView(this);title.setText(isDoom()?"DOOM • Native Alpha":"NanoConsole ReGenesis • v0.9 Alpha");title.setTextColor(th.accent);title.setTextSize(20);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.accent);title.setTextSize(20);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())head.addView(button("Appearance",this::showAppearance));
-        status=new TextView(this);status.setTextColor(fg);status.setText(isDoom()?"Offline • Original IWAD / Freedoom • Save from the game menu":"Offline • GBA / DOOM Native • other ports run as separate apps");root.addView(status);
+        status=new TextView(this);status.setTextColor(fg);status.setBackground(th.card(false));status.setPadding(dp(16),dp(16),dp(16),dp(16));status.setText(isDoom()?"Offline • Original IWAD / Freedoom • Save from the game menu":"Offline • GBA / DOOM Native • other ports run as separate apps");root.addView(status,margins(0,dp(16),0,dp(16)));
         LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button(isDoom()?"Import IWAD":"Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
         demo=isDoom()?button("Mode",this::chooseDoomMode):button("Control test",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
         if(!isDoom())menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
@@ -42,21 +42,24 @@ public class MainActivity extends Activity {
         LinearLayout pair=null;
         for(int i=0;i<tiles.length;i++){
             tiles[i].setBackground(th.card(false));tiles[i].setAllCaps(false);tiles[i].setPadding(24,th.layout==1?48:24,24,th.layout==1?48:24);
-            if(th.layout==1){if(i%2==0){pair=new LinearLayout(this);root.addView(pair);}pair.addView(tiles[i],new LinearLayout.LayoutParams(0,-2,1));}
-            else root.addView(tiles[i]);
+            if(th.layout==1){if(i%2==0){pair=new LinearLayout(this);root.addView(pair);}pair.addView(tiles[i],margins(0,dp(8),dp(i%2==0?8:0),0,1));}
+            else root.addView(tiles[i],margins(0,dp(8),0,0));
         }
         }
         screen=new SurfaceView(this);root.addView(screen,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→",isDoom()?"Back":"B",isDoom()?"Use":"A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
         LinearLayout row2=new LinearLayout(this);root.addView(row2);if(isDoom()){addControl(row2,"Fire",9);addControl(row2,"Run",1);addControl(row2,"Map",2);addControl(row2,"Menu",3);addControl(row2,"Prev",12);addControl(row2,"Next",13);}
         else{addControl(row2,"L",10);addControl(row2,"Select",2);addControl(row2,"Start",3);addControl(row2,"R",11);}
-        root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(12+insets.getSystemWindowInsetLeft(),12+insets.getSystemWindowInsetTop(),12+insets.getSystemWindowInsetRight(),12+insets.getSystemWindowInsetBottom()); return insets; });
+        root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(dp(16)+insets.getSystemWindowInsetLeft(),dp(16)+insets.getSystemWindowInsetTop(),dp(16)+insets.getSystemWindowInsetRight(),dp(16)+insets.getSystemWindowInsetBottom()); return insets; });
         row.setMotionEventSplittingEnabled(true);row2.setMotionEventSplittingEnabled(true);
         setContentView(root);root.requestApplyInsets();
         ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(info);
         try{status.append("\nCache budget: "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB (indicative)");}catch(UnsatisfiedLinkError e){status.append("\nNative runtime unavailable");choose.setEnabled(false);demo.setEnabled(false);}
     }
     private UiTheme th;
+    private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    private LinearLayout.LayoutParams margins(int l,int t,int r,int b){return margins(l,t,r,b,0);}
+    private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w>0?0:-1,-2,w);p.setMargins(l,t,r,b);return p;}
     private void showAppearance(){
         final int[] sel={th.preset,th.layout};
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,12,24,0);

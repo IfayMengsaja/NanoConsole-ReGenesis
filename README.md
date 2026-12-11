@@ -6,8 +6,9 @@
 
 `v0.9.0-alpha` · ARM64 · Android 8.0+ · GPL-2.0-or-later · no ads, no network permission
 
-<!-- TODO: add real screenshots and a short usage video once an APK has run on a device.
-     docs/media/launcher-*.png, docs/media/usage.mp4 -->
+<img src="docs/media/design-launcher-retro-night.png" width="260" alt="Launcher design mockup, Retro Night theme">
+
+<sub>Design mockup made in FigCraft, not a device screenshot. Real screenshots and a usage video will replace it after the first device run.</sub>
 
 </div>
 
