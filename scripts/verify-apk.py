@@ -32,8 +32,9 @@ def check_elf(stream, size):
     if not loads:
         raise ValueError('No loadable ELF segments')
 
-def verify(apk, require_mgba=False):
+def verify(apk, require_mgba=False, require_prboom=False):
     required = REQUIRED | ({'lib/arm64-v8a/libmgba_libretro.so'} if require_mgba else set())
+    if require_prboom: required.add('lib/arm64-v8a/libprboom_libretro.so')
     with zipfile.ZipFile(apk) as z:
         names = z.namelist()
         if len(names) != len(set(names)):
@@ -64,8 +65,9 @@ if __name__ == '__main__':
         parser = argparse.ArgumentParser()
         parser.add_argument("apk")
         parser.add_argument("--require-mgba", action="store_true")
+        parser.add_argument("--require-prboom", action="store_true")
         args = parser.parse_args()
-        verify(args.apk, args.require_mgba)
+        verify(args.apk, args.require_mgba, args.require_prboom)
     except (IndexError, OSError, ValueError, zipfile.BadZipFile, struct.error) as e:
         raise SystemExit(f'APK verification failed: {e}')
     print('APK structure OK; not a device/gameplay test')

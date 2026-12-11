@@ -33,7 +33,9 @@ jobs:
           sdkmanager --version
           bash scripts/check-toolchain.sh
       - name: Build and verify ARM64 APK with pinned mGBA
-        run: bash scripts/build-playable.sh
+        run: |
+          command -v gawk || { sudo apt-get update && sudo apt-get install -y gawk; }
+          WITH_DOOM=1 bash scripts/build-playable.sh
       - name: Build physical-device validation APK
         run: bash scripts/build-device-test.sh
       - uses: actions/upload-artifact@v4

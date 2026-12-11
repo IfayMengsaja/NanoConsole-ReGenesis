@@ -14,7 +14,9 @@ import java.security.MessageDigest;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
+    protected boolean isDoom(){return false;}
+    private boolean doomMapped, finishAfterStop;
     private final AtomicInteger touch=new AtomicInteger(), keys=new AtomicInteger();
     private volatile boolean stop, paused, saveRequested;
     private Thread worker; private TextView status; private SurfaceView screen; private Button choose,demo,gow;
@@ -28,22 +30,42 @@ public final class MainActivity extends Activity {
         boolean dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
         bg=Color.parseColor(dark?"#10151E":"#F0F4FA");fg=Color.parseColor(dark?"#F0F4FA":"#182B42");
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(12,12,12,12);root.setBackgroundColor(bg);
-        TextView title=new TextView(this);title.setText("NanoConsole ReGenesis • v0.8 Alpha");title.setTextColor(fg);title.setTextSize(20);root.addView(title);
-        status=new TextView(this);status.setTextColor(fg);status.setText("Offline • GBA • NFS / God of War • Doom / PS1 / MGS / TLOU / Bloodborne (port terpisah)");root.addView(status);
-        LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button("Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
-        demo=button("Tes kontrol",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
-        menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
+        TextView title=new TextView(this);title.setText(isDoom()?"DOOM • Native Alpha":"NanoConsole ReGenesis • v0.9 Alpha");title.setTextColor(fg);title.setTextSize(20);root.addView(title);
+        status=new TextView(this);status.setTextColor(fg);status.setText(isDoom()?"Offline • IWAD asli / Freedoom • Save melalui menu game":"Offline • GBA / DOOM Native • port tambahan terpisah");root.addView(status);
+        LinearLayout menu=new LinearLayout(this);root.addView(menu);choose=button(isDoom()?"Import IWAD":"Import GBA",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);});
+        demo=isDoom()?button("Mode",this::chooseDoomMode):button("Tes kontrol",()->start(null,true));menu.addView(choose,new LinearLayout.LayoutParams(0,-2,1));menu.addView(demo,new LinearLayout.LayoutParams(0,-2,1));
+        if(!isDoom())menu.addView(button("Save",()->saveRequested=true));menu.addView(button("Stop",()->stop=true));
+        if(!isDoom()){
+        root.addView(button("DOOM Native • Alpha",this::launchDoom));
         gow=button("God of War I & II",this::showGow);root.addView(gow);
         root.addView(button("Need for Speed • port eksternal",this::showNfs));
         root.addView(button("Game tambahan • Doom / PS1 / MGS / TLOU / Bloodborne",this::showMoreGames));
+        }
         screen=new SurfaceView(this);root.addView(screen,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→","B","A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
-        LinearLayout row2=new LinearLayout(this);root.addView(row2);addControl(row2,"L",10);addControl(row2,"Select",2);addControl(row2,"Start",3);addControl(row2,"R",11);
+        LinearLayout row=new LinearLayout(this);root.addView(row);for(int k:new int[]{6,4,5,7,0,8}){String[] names={"←","↑","↓","→",isDoom()?"Back":"B",isDoom()?"Use":"A"};int[] ids={6,4,5,7,0,8};for(int j=0;j<ids.length;j++)if(ids[j]==k)addControl(row,names[j],k);}
+        LinearLayout row2=new LinearLayout(this);root.addView(row2);if(isDoom()){addControl(row2,"Fire",9);addControl(row2,"Run",1);addControl(row2,"Map",2);addControl(row2,"Menu",3);addControl(row2,"Prev",12);addControl(row2,"Next",13);}
+        else{addControl(row2,"L",10);addControl(row2,"Select",2);addControl(row2,"Start",3);addControl(row2,"R",11);}
         root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(12+insets.getSystemWindowInsetLeft(),12+insets.getSystemWindowInsetTop(),12+insets.getSystemWindowInsetRight(),12+insets.getSystemWindowInsetBottom()); return insets; });
         row.setMotionEventSplittingEnabled(true);row2.setMotionEventSplittingEnabled(true);
         setContentView(root);root.requestApplyInsets();
         ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(info);
         try{status.append("\nAnggaran cache: "+NativeBridge.cacheBudget(info.availMem/1048576,info.lowMemory)+" MiB (indikatif)");}catch(UnsatisfiedLinkError e){status.append("\nRuntime native tidak tersedia");choose.setEnabled(false);demo.setEnabled(false);}
+    }
+    private void launchDoom(){
+        if(worker!=null&&worker.isAlive()||gowBusy){status.setText("Stop sesi aktif terlebih dahulu.");return;}
+        File core=new File(getApplicationInfo().nativeLibraryDir,"libprboom_libretro.so");
+        if(!core.isFile()){status.setText("Core DOOM tidak tersedia di build ini.");return;}
+        startActivity(new Intent(this,DoomActivity.class));
+    }
+    private void chooseDoomMode(){
+        if(worker!=null&&worker.isAlive())return;
+        new AlertDialog.Builder(this).setTitle("DOOM • profil aset")
+            .setSingleChoiceItems(new String[]{"Baseline (default)","Memory-mapped (eksperimental)"},doomMapped?1:0,(d,w)->{doomMapped=w==1;status.setText(doomMapped?"Memory-mapped • eksperimen":"Baseline • default");d.dismiss();})
+            .setNegativeButton("Batal",null).show();
+    }
+    @Override public void onBackPressed(){
+        if(isDoom()&&worker!=null&&worker.isAlive()){finishAfterStop=true;stop=true;status.setText("Menutup sesi DOOM…");return;}
+        super.onBackPressed();
     }
     // Package IDs confirmed in the upstream Android build files; no game binary is embedded.
     private void showNfs(){
@@ -180,14 +202,22 @@ public final class MainActivity extends Activity {
     private void message(String s){runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())status.setText(s);});}
     private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
         worker=new Thread(()->runGame(uri,diagnostic),"emulation");worker.start();}
-    private File importRom(Uri uri,MessageDigest digest)throws Exception{File dir=new File(getCacheDir(),"content");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cache unavailable");File tmp=File.createTempFile("rom-",".gba",dir);
-        try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("File not readable");byte[] buf=new byte[65536];long count=0;int n;while((n=in.read(buf))!=-1){if(stop)throw new IOException("Import cancelled");count+=n;if(count>MAX_ROM)throw new IOException("ROM exceeds 64 MiB");digest.update(buf,0,n);out.write(buf,0,n);}if(count==0)throw new IOException("Empty ROM");return tmp;}catch(Exception e){tmp.delete();throw e;}}
+    private File importRom(Uri uri,MessageDigest digest)throws Exception{File dir=new File(getCacheDir(),isDoom()?"doom-content":"content");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cache unavailable");File tmp=File.createTempFile("rom-",isDoom()?".wad":".gba",dir);
+        try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("File not readable");byte[] buf=new byte[65536];long count=0;int n;while((n=in.read(buf))!=-1){if(stop)throw new IOException("Import cancelled");count+=n;if(count>MAX_ROM)throw new IOException("ROM exceeds 64 MiB");digest.update(buf,0,n);out.write(buf,0,n);}if(count==0)throw new IOException("Empty ROM");if(isDoom())WadPreflight.inspect(tmp);return tmp;}catch(Exception e){tmp.delete();throw e;}}
     private String hex(byte[] a){StringBuilder b=new StringBuilder();for(byte x:a)b.append(String.format(java.util.Locale.ROOT,"%02x",x&255));return b.toString();}
-    private void runGame(Uri uri,boolean diagnostic){File rom=null;AudioTrack audio=null;Bitmap bitmap=null;boolean opened=false;String result="Stopped";
-        try{File lib=new File(getApplicationInfo().nativeLibraryDir,diagnostic?"libdiagnostic_core.so":"libmgba_libretro.so");if(!lib.isFile())throw new IOException("Core mGBA belum disertakan; lihat BUILD.md");MessageDigest hash=MessageDigest.getInstance("SHA-256");
+    private void runGame(Uri uri,boolean diagnostic){File rom=null;File doomTempDir=null;AudioTrack audio=null;Bitmap bitmap=null;boolean opened=false;String result="Stopped";
+        try{File lib=new File(getApplicationInfo().nativeLibraryDir,diagnostic?"libdiagnostic_core.so":isDoom()?"libprboom_libretro.so":"libmgba_libretro.so");if(!lib.isFile())throw new IOException("Core belum disertakan; lihat BUILD.md");MessageDigest hash=MessageDigest.getInstance("SHA-256");
             if(diagnostic){rom=File.createTempFile("test-",".demo",getCacheDir());try(FileOutputStream f=new FileOutputStream(rom)){f.write(1);}hash.update((byte)1);}else rom=importRom(uri,hash);
-            File saves=new File(getFilesDir(),"saves/"+(diagnostic?"diagnostic":hex(hash.digest())));if(!saves.isDirectory()&&!saves.mkdirs())throw new IOException("Save directory unavailable");
-            String err=NativeBridge.open(lib.getPath(),rom.getPath(),saves.getPath());if(err!=null)throw new IOException(err);opened=true;
+            String contentId=diagnostic?"diagnostic":hex(hash.digest());
+            if(isDoom()){
+                // Unique staging directory; fixed basename gives stable engine save slot.
+                doomTempDir=java.nio.file.Files.createTempDirectory(rom.getParentFile().toPath(),"session-").toFile();
+                File stable=new File(doomTempDir,"game.wad");
+                if(!rom.renameTo(stable))throw new IOException("Cannot stage IWAD");
+                rom=stable;
+            }
+            File saves=new File(getFilesDir(),(isDoom()?"doom-saves/":"saves/")+contentId);if(!saves.isDirectory()&&!saves.mkdirs())throw new IOException("Save directory unavailable");
+            String err=isDoom()?NativeBridge.openDoom(lib.getPath(),rom.getPath(),saves.getPath(),doomMapped):NativeBridge.open(lib.getPath(),rom.getPath(),saves.getPath());if(err!=null)throw new IOException(err);opened=true;
             int rate=NativeBridge.rate();int min=AudioTrack.getMinBufferSize(rate,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT);
             if(min>0){audio=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(Math.max(min,rate/5)).setTransferMode(AudioTrack.MODE_STREAM).build();if(audio.getState()==AudioTrack.STATE_INITIALIZED)audio.play();else{audio.release();audio=null;}}
             long next=System.nanoTime(),lastSave=next;PlaybackClock clock=new PlaybackClock(NativeBridge.fps(),next);NativeBridge.telemetryReset();long previousPresent=0,lastReport=next;final int monitorFps=NativeBridge.fps()<45?30:60;short[] samples=new short[16384];Rect rect=new Rect();Paint paint=new Paint();paint.setFilterBitmap(false);boolean wasPaused=false;
@@ -196,8 +226,8 @@ public final class MainActivity extends Activity {
             final java.util.function.BooleanSupplier audioCancelled=()->stop||paused;
             final java.util.function.LongSupplier audioClock=System::nanoTime;
             final Runnable audioWait=()->LockSupport.parkNanos(2_000_000L);
-            message(diagnostic?"Tes kontrol asli ReGenesis (bukan NFS/God Hand)":"Core mGBA berjalan");
-            while(!stop){if(paused){if(!wasPaused){NativeBridge.telemetryReset();previousPresent=0;NativeBridge.save();if(audio!=null){audio.pause();audio.flush();}wasPaused=true;}LockSupport.parkNanos(30000000);clock.reset(System.nanoTime());continue;}if(wasPaused){if(audio!=null)audio.play();clock.reset(System.nanoTime());wasPaused=false;}
+            message(diagnostic?"Tes kontrol asli ReGenesis (bukan NFS/God Hand)":isDoom()?"DOOM • save melalui menu game":"Core mGBA berjalan");
+            while(!stop){if(paused){if(!wasPaused){NativeBridge.telemetryReset();previousPresent=0;if(!isDoom())NativeBridge.save();if(audio!=null){audio.pause();audio.flush();}wasPaused=true;}LockSupport.parkNanos(30000000);clock.reset(System.nanoTime());continue;}if(wasPaused){if(audio!=null)audio.play();clock.reset(System.nanoTime());wasPaused=false;}
                 if(!NativeBridge.frame(touch.get()|keys.get()))throw new IOException("Frame failed");int w=NativeBridge.width(),h=NativeBridge.height();
                 if(w>0&&h>0){if(bitmap==null||bitmap.getWidth()!=w||bitmap.getHeight()!=h){if(bitmap!=null)bitmap.recycle();bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);}if(NativeBridge.videoBitmap(bitmap)){SurfaceHolder holder=screen.getHolder();if(holder.getSurface().isValid()){Canvas c=null;try{c=holder.lockCanvas();if(c!=null){c.drawColor(Color.BLACK);float scale=Math.min((float)c.getWidth()/w,(float)c.getHeight()/h);int dw=(int)(w*scale),dh=(int)(h*scale),left=(c.getWidth()-dw)/2,top=(c.getHeight()-dh)/2;rect.set(left,top,left+dw,top+dh);c.drawBitmap(bitmap,null,rect,paint);}}finally{if(c!=null){holder.unlockCanvasAndPost(c);long presented=System.nanoTime();if(previousPresent>0)NativeBridge.telemetryFrame((presented-previousPresent)/1000,monitorFps);previousPresent=presented;}else previousPresent=0;}}}}
                 if(audio!=null){int n=NativeBridge.audio(samples);AudioPump.drain(samples,n,audioWriter,audioCancelled,audioClock,audioWait);}
@@ -206,11 +236,11 @@ public final class MainActivity extends Activity {
                     int thermal=android.os.Build.VERSION.SDK_INT>=29?((PowerManager)getSystemService(POWER_SERVICE)).getCurrentThermalStatus():7;
                     int pss=(int)(android.os.Debug.getPss()/1024);
                     long[] m=NativeBridge.telemetryWindow((int)(mi.totalMem/1048576),(int)(mi.availMem/1048576),pss,thermal,monitorFps,mi.lowMemory);
-                    if(m!=null)message((diagnostic?"Tes diagnostik":"GBA")+" • PSS "+pss+" MiB • p95 submit "+(m[2]/1000.0)+" ms • sample "+m[0]+" • "+new String[]{"Data kurang","Stabil/hold","Periksa beban","Uji kualitas lebih tinggi"}[(int)m[5]]+" • audio underruns "+(audio==null?"N/A":audio.getUnderrunCount())+" • pacing stalls "+clock.stalls());lastReport=now;
-                }if(saveRequested||now-lastSave>30000000000L){if(!NativeBridge.save())message("Save failed");saveRequested=false;lastSave=now;}
+                    if(m!=null)message((diagnostic?"Tes diagnostik":isDoom()?"DOOM":"GBA")+" • PSS "+pss+" MiB • p95 submit "+(m[2]/1000.0)+" ms • sample "+m[0]+" • "+new String[]{"Data kurang","Stabil/hold","Periksa beban","Uji kualitas lebih tinggi"}[(int)m[5]]+" • audio underruns "+(audio==null?"N/A":audio.getUnderrunCount())+" • pacing stalls "+clock.stalls());lastReport=now;
+                }if(!isDoom()&&(saveRequested||now-lastSave>30000000000L)){if(!NativeBridge.save())message("Save failed");saveRequested=false;lastSave=now;}
                 clock.next(System.nanoTime());long wait;while(!stop&&!paused&&(wait=clock.remaining(System.nanoTime()))>0)LockSupport.parkNanos(Math.min(wait,5_000_000L));
             }
-        }catch(Exception|LinkageError e){result="Error: "+e.getMessage();}finally{if(opened){if(!NativeBridge.save())result+=" • Save failed";NativeBridge.close();}if(audio!=null){audio.release();}if(bitmap!=null)bitmap.recycle();if(rom!=null)rom.delete();final String finalResult=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){status.setText(finalResult);choose.setEnabled(true);demo.setEnabled(true);}});}}
+        }catch(Exception|LinkageError e){result="Error: "+e.getMessage();}finally{if(opened){if(!isDoom()&&!NativeBridge.save())result+=" • Save failed";NativeBridge.close();}if(audio!=null){audio.release();}if(bitmap!=null)bitmap.recycle();if(rom!=null)rom.delete();if(doomTempDir!=null)doomTempDir.delete();final String finalResult=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){status.setText(finalResult);choose.setEnabled(true);demo.setEnabled(true);if(finishAfterStop)finish();}});}}
     @Override protected void onPause(){paused=true;touch.set(0);keys.set(0);super.onPause();}
     @Override protected void onResume(){super.onResume();paused=false;}
     @Override protected void onDestroy(){stop=true;super.onDestroy();}

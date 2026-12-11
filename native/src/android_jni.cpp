@@ -20,6 +20,14 @@ JNIEXPORT jstring JNICALL JNI(open)(JNIEnv* e,jclass,jstring core,jstring rom,js
     try{ session=std::make_unique<Session>();if(session->open(from_java(e,core),from_java(e,rom),from_java(e,saves)))return nullptr;auto error=session->error;session.reset();return e->NewStringUTF(error.c_str()); }
     catch(...){session.reset();return e->NewStringUTF("Native initialization failed");}
 }
+JNIEXPORT jstring JNICALL JNI(openDoom)(JNIEnv* e,jclass,jstring core,jstring rom,jstring saves,jboolean mapped){
+    try{
+        session=std::make_unique<Session>();
+        auto profile=mapped?Session::Profile::DoomMapped:Session::Profile::DoomBaseline;
+        if(session->open(from_java(e,core),from_java(e,rom),from_java(e,saves),profile))return nullptr;
+        auto error=session->error;session.reset();return e->NewStringUTF(error.c_str());
+    }catch(...){session.reset();return e->NewStringUTF("DOOM native initialization failed");}
+}
 JNIEXPORT jboolean JNICALL JNI(frame)(JNIEnv*,jclass,jint buttons){try{return session&&session->frame(static_cast<uint32_t>(buttons));}catch(...){return false;}}
 JNIEXPORT jint JNICALL JNI(width)(JNIEnv*,jclass){return session?session->width:0;}
 JNIEXPORT jint JNICALL JNI(height)(JNIEnv*,jclass){return session?session->height:0;}

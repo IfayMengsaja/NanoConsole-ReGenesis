@@ -3,6 +3,7 @@ package org.regenesis.console;
 final class NativeBridge {
     static { System.loadLibrary("regenesis"); }
     static native String open(String core,String rom,String saves);
+    static native String openDoom(String core,String rom,String saves,boolean mapped);
     static native boolean frame(int buttons);
     static native int width(); static native int height();
     static native double fps(); static native int rate();

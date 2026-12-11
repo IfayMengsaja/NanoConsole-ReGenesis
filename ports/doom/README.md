@@ -63,3 +63,15 @@ GDB backtraces on failed smoke tests. Both modes now run even if one fails;
 the job remains failed if either fails. These are diagnostic improvements,
 not evidence the original crash is fixed. Do not expose the engine through
 the main APK until the real-core gate passes.
+
+## Android combined alpha v0.9 (2026-12-11)
+Host run 48692984291 passed both modes (600 frames each, 294 distinct
+frame hashes, nonzero PCM on all 600 frames). Peak RSS baseline 74920 KiB,
+mapped 74972 KiB; p95 retro_run 1.01162 vs 1.01591 ms. No demonstrated memory
+savings in this host fixture; baseline is default. WITH_DOOM=1 builds both
+cores in APK; CI verifies both ELF libraries. DoomActivity runs in a private
+:doom process, imports a bounded 64 MiB standalone IWAD with structural
+checks, stages a stable game.wad basename, uses content-hash save directories,
+and exposes classic controls. Save/load via the engine menu (not GBA battery
+save). No WAD bundled. Device execution, in-game save/load, crash recovery and
+sustained PSS/FPS still need physical validation; this is an alpha integration.

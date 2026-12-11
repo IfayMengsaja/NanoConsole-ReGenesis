@@ -29,6 +29,7 @@ cp "$APK" "$STAGE/$NAME"
 "$SDK/build-tools/35.0.0/apksigner" verify --verbose "$STAGE/$NAME"
 VERIFY_ARGS=()
 if [[ "${REQUIRE_MGBA:-0}" == 1 ]]; then VERIFY_ARGS+=(--require-mgba); fi
+if [[ "${REQUIRE_PRBOOM:-0}" == 1 ]]; then VERIFY_ARGS+=(--require-prboom); fi
 python3 "$ROOT/scripts/verify-apk.py" "$STAGE/$NAME" "${VERIFY_ARGS[@]}"
 (cd "$STAGE"; if command -v sha256sum >/dev/null; then sha256sum "$NAME" > SHA256SUMS; else shasum -a 256 "$NAME" > SHA256SUMS; fi)
 mv "$STAGE/$NAME" "$ROOT/dist/$NAME"
