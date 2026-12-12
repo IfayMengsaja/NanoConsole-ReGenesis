@@ -29,9 +29,9 @@ public class MainActivity extends Activity {
     // Motion tokens: Material 3 emphasized-decelerate for things entering, a fast "snap" ease for focus, accelerate for things leaving.
     private static final android.view.animation.PathInterpolator EMPH=new android.view.animation.PathInterpolator(.05f,.7f,.1f,1f),SNAP=new android.view.animation.PathInterpolator(.2f,0f,0f,1f),ACCEL=new android.view.animation.PathInterpolator(.3f,0f,.8f,.15f);
     private View[] tile=new View[0];
-    private int focusIndex;
+    private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
-        th=UiTheme.load(this);bg=th.bg;fg=th.fg;
+        th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(12),dp(24),dp(12));ambient=new Ambient(this,th.bg,th.panel);
         launcher=new LinearLayout(this);launcher.setOrientation(1);root.addView(launcher,new LinearLayout.LayoutParams(-1,-1));
         // top bar: logo, name, memory chip, clock chip
@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
                 }
                 HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(14),dp(14),dp(14));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
             }
-            focusCard(0,cards,focusTitle,focusSub,false);
+            focusCard(b==null?0:Math.max(0,Math.min(b.getInt("focus",0),cards.length-1)),cards,focusTitle,focusSub,false);
             for(int i=0;i<tile.length;i++){final int k=i;tile[i].setFocusable(true);tile[i].setOnFocusChangeListener((v,has)->{if(has&&focusIndex!=k)focusCard(k,cards,focusTitle,focusSub,true);});}
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
         }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
@@ -186,6 +186,7 @@ public class MainActivity extends Activity {
     }
     /** Press pulse on the focused card, then run the action; screen changes use the crossfade in showGame. */
     private void activate(int k,Runnable action){
+        long now=android.os.SystemClock.uptimeMillis();if(now<actLockUntil)return;actLockUntil=now+700; // a double tap must not start DOOM or a dialog twice
         if(tile.length==0){action.run();return;}
         View c=tile[k];
         c.animate().setStartDelay(0).scaleX(focusScale+.10f).scaleY(focusScale+.10f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().setStartDelay(0).scaleX(focusScale).scaleY(focusScale).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
@@ -252,6 +253,14 @@ public class MainActivity extends Activity {
         new Dlg().setTitle("Appearance • theme and layout").setView(box)
             .setNegativeButton("Cancel",null)
             .setPositiveButton("Apply",(d,w)->{if(worker!=null&&worker.isAlive()){status.setText("Stop the active session first.");return;}UiTheme.save(this,colors.getSelectedItemPosition(),layout.getSelectedItemPosition());recreate();}).show();
+    }
+    @Override protected void onSaveInstanceState(Bundle o){super.onSaveInstanceState(o);o.putInt("focus",focusIndex);}
+    /** Sizes are computed once in onCreate, so a new window size rebuilds the screen. shortcut: skipped while a session runs (it would kill the game); the layout then catches up on the next rotation. */
+    @Override public void onConfigurationChanged(android.content.res.Configuration c){
+        super.onConfigurationChanged(c);
+        if(c.screenWidthDp==lastW&&c.screenHeightDp==lastH)return;
+        if(worker!=null&&worker.isAlive()||gowBusy)return;
+        recreate();
     }
     private void launchDoom(){
         if(worker!=null&&worker.isAlive()||gowBusy){status.setText("Stop the active session first.");return;}
