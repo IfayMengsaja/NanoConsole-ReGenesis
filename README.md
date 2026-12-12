@@ -31,6 +31,7 @@ Designed in FigCraft first (`design/NanoConsole-ReGenesis-UI.figcraft`, page "v3
 
 Real captures of the alpha APK from CI, not mockups. MEmu is an emulator, so these say nothing about phone speed or memory. No game was run.
 
+![Splash on MEmu](docs/media/memu-splash.png)
 ![Retro Night launcher on MEmu](docs/media/memu-launcher.png)
 ![Amber CRT on MEmu](docs/media/memu-amber-crt.png)
 ![Classic Light, List layout on MEmu](docs/media/memu-classic-light-list.png)
