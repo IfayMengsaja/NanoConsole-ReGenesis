@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
         screen=new SurfaceView(this);
         final boolean land=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
         game=new LinearLayout(this);game.setOrientation(land?0:1);game.setVisibility(View.GONE);root.addView(game,new LinearLayout.LayoutParams(-1,-1));
-        String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"←","→"},{"↑","↓"}}:new String[][]{{"Stop","Save"},{"L","Select"},{"←","↑"},{"↓","→"}};
+        String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@stick"}}:new String[][]{{"Stop","Save"},{"L","Select"},{"←","↑"},{"↓","→"}};
         String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"Fire","Run"},{"Use","Back"},{"Prev","Next"}}:new String[][]{{"R","Start"},{"B","A"}};
         LinearLayout left=padColumn(leftRows),right=padColumn(rightRows);
         if(land){game.addView(left,new LinearLayout.LayoutParams(dp(132),-1));game.addView(screen,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(132),-1));}
@@ -146,6 +146,48 @@ public class MainActivity extends Activity {
         name.animate().alpha(1).setStartDelay(140).setDuration(380).setInterpolator(EMPH).start();sub.animate().alpha(1).setStartDelay(220).setDuration(380).setInterpolator(EMPH).start();
         fill.animate().scaleX(1f).setStartDelay(200).setDuration(800).setInterpolator(SNAP).start();
         splash.postDelayed(()->{splash.animate().alpha(0).setDuration(260).setInterpolator(ACCEL).withEndAction(()->{frame.removeView(splash);done.run();}).start();},1150);
+    }
+    /** On-screen analog stick. The core reads digital buttons, so the stick maps to the four direction bits (8-way) with a dead zone; pushing to the rim also holds Run (bit 1). */
+    private static final class AnalogStick extends View{
+        interface Out{void set(int mask);}
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path tri=new Path();private final int accent;private final float d;private final Out out;
+        private float kx,ky,cx,cy,travel,knobR;private int pointer=-1,lastMask;private Shader baseFill,knobFill;private android.animation.ValueAnimator back;
+        AnalogStick(Context c,int accent,Out out){super(c);this.accent=accent;this.out=out;d=c.getResources().getDisplayMetrics().density;setContentDescription("Move stick");}
+        @Override protected void onSizeChanged(int w,int h,int ow,int oh){
+            cx=w/2f;cy=h/2f;float r=Math.min(w,h)/2f-d;knobR=r*.38f;travel=r-knobR-d*3;
+            baseFill=new RadialGradient(cx,cy,r,new int[]{0x10FFFFFF,0x24FFFFFF},null,Shader.TileMode.CLAMP);
+            knobFill=new LinearGradient(0,-knobR,0,knobR,(accent&0xFFFFFF)|0x66000000,(accent&0xFFFFFF)|0x22000000,Shader.TileMode.CLAMP);
+        }
+        @Override protected void onDraw(Canvas c){
+            float r=Math.min(getWidth(),getHeight())/2f-d;
+            p.setStyle(Paint.Style.FILL);p.setShader(baseFill);c.drawCircle(cx,cy,r,p);p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d);p.setColor(0x2EFFFFFF);c.drawCircle(cx,cy,r,p);
+            p.setColor(0x1AFFFFFF);c.drawCircle(cx,cy,travel*.62f,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xB3E8EEFF);float t=d*4;
+            for(int i=0;i<4;i++){c.save();c.rotate(90f*i,cx,cy);tri.reset();tri.moveTo(cx,cy-r+d*7);tri.lineTo(cx-t,cy-r+d*7+t*1.4f);tri.lineTo(cx+t,cy-r+d*7+t*1.4f);tri.close();c.drawPath(tri,p);c.restore();}
+            c.save();c.translate(cx+kx,cy+ky);
+            p.setShader(knobFill);c.drawCircle(0,0,knobR,p);p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d*2);p.setColor(accent);c.drawCircle(0,0,knobR,p);c.restore();
+        }
+        @Override public boolean onTouchEvent(MotionEvent e){
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_DOWN:pointer=e.getPointerId(0);if(back!=null)back.cancel();move(e.getX(),e.getY());return true;
+                case MotionEvent.ACTION_MOVE:{int i=e.findPointerIndex(pointer);if(i>=0)move(e.getX(i),e.getY(i));return true;}
+                case MotionEvent.ACTION_UP:case MotionEvent.ACTION_CANCEL:release();return true;
+            }
+            return true;
+        }
+        private void move(float x,float y){
+            float dx=x-cx,dy=y-cy,len=(float)Math.hypot(dx,dy);if(len>travel&&len>0){dx*=travel/len;dy*=travel/len;len=travel;}
+            kx=dx;ky=dy;float nx=dx/travel,ny=dy/travel;int m=0;
+            if(nx<-.35f)m|=1<<6;if(nx>.35f)m|=1<<7;if(ny<-.35f)m|=1<<4;if(ny>.35f)m|=1<<5;if(len>=travel*.92f)m|=1<<1;
+            if(m!=lastMask){lastMask=m;out.set(m);}invalidate();
+        }
+        private void release(){
+            pointer=-1;if(lastMask!=0){lastMask=0;out.set(0);}
+            float sx=kx,sy=ky;back=android.animation.ValueAnimator.ofFloat(1f,0f);back.setDuration(140);back.addUpdateListener(v->{float f=(float)v.getAnimatedValue();kx=sx*f;ky=sy*f;invalidate();});back.start();
+        }
+        @Override protected void onDetachedFromWindow(){if(back!=null)back.cancel();super.onDetachedFromWindow();}
     }
     /** Soft backdrop: two colour orbs on the theme gradient. The upper orb takes the colour of the focused cover. */
     private static final class Ambient extends View{
@@ -213,7 +255,7 @@ public class MainActivity extends Activity {
     private LinearLayout padColumn(String[][] rows){
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_VERTICAL);col.setMotionEventSplittingEnabled(true);
         for(String[] names:rows){LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);
-            for(String n:names){if(n.equals("Stop"))r.addView(icon(button("Stop",()->stop=true),"ic_stop"),margins(dp(4),dp(4),dp(4),dp(4),1));else if(n.equals("Save"))r.addView(icon(button("Save",()->saveRequested=true),"ic_save"),margins(dp(4),dp(4),dp(4),dp(4),1));else addControl(r,n,padId(n));}
+            for(String n:names){if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}else if(n.equals("Stop"))r.addView(icon(button("Stop",()->stop=true),"ic_stop"),margins(dp(4),dp(4),dp(4),dp(4),1));else if(n.equals("Save"))r.addView(icon(button("Save",()->saveRequested=true),"ic_save"),margins(dp(4),dp(4),dp(4),dp(4),1));else addControl(r,n,padId(n));}
             col.addView(r);}
         return col;
     }

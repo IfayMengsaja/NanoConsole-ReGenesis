@@ -43,3 +43,14 @@ Limits:
 - Only Freedoom was run. No commercial WAD, GBA ROM or other game has been run.
 
 ![Freedoom in the DOOM screen on MEmu](media/memu-freedoom.png)
+
+## Update 2026-12-13 (later): analog stick on the DOOM screen
+
+The four arrow buttons were replaced by a glass analog stick (design: FigCraft v3 page, "In-game / DOOM analog"). CI APK from the `doom-analog` branch, same MEmu setup, Freedoom 0.13.0.
+
+- The knob followed a held adb drag (captured off-centre, up and right) and returned to the centre after release.
+- With the stick held up and right in a new Freedoom game the view moved forward and the player walked into a monster and died, so the direction bits reach the engine.
+- The core reads digital buttons, so the stick is 8-way with a dead zone, not true analog speed. Pushing to the rim also holds Run. Nothing here shows how it feels under a real thumb.
+- Not checked: stick plus Fire at the same time with two fingers (adb cannot do multi-touch here), portrait layout of the stick, the DOOM screen on a 320 dp phone.
+
+![Analog stick on MEmu](media/memu-doom-analog.png)
