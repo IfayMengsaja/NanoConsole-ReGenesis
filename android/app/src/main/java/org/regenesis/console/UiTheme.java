@@ -15,7 +15,7 @@ final class UiTheme {
     // bg, panel, text, accent
     private static final String[][] COLORS = {
         {"#0B0F1A", "#161D30", "#E8EEFF", "#39E58C"},
-        {"#F2F4F8", "#FFFFFF", "#18202E", "#2F6BFF"},
+        {"#F2F4F8", "#FFFFFF", "#18202E", "#1F4FD6"},
         {"#140E05", "#241909", "#FFD58A", "#FFA21F"}};
     final int bg, panel, fg, accent, preset, layout;
 
@@ -64,6 +64,8 @@ final class UiTheme {
         return d;
     }
 
+    /** Secondary text: stronger on light backgrounds so it stays above 4.5:1. */
+    int muted() { return (fg & 0x00FFFFFF) | ((light() ? 0xD0 : 0x99) << 24); }
     boolean light() { return Color.luminance(bg) > 0.5f; }
     /** Frosted-glass surface without a blur pass: a top-lit translucent fill, a hairline edge and a faint specular band. */
     Drawable glass(int radiusPx, int strokePx) {
