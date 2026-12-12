@@ -44,9 +44,9 @@ public class MainActivity extends Activity {
         // focused-game title and subtitle
         final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
         focusTitle.setTextColor(th.fg);
-        focusSub.setTextColor(th.fg&0x00FFFFFF|0xAA000000);focusSub.setTextSize(13);focusSub.setSingleLine(true);focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        focusSub.setTextColor(th.muted());focusSub.setTextSize(13);focusSub.setSingleLine(true);focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         focusTitle.setTypeface(display());focusTitle.setLetterSpacing(.02f);focusTitle.setTextSize(24);focusTitle.setSingleLine(true);
-        focusTag=new TextView(this);focusTag.setTextSize(10);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
+        focusTag=new TextView(this);focusTag.setTextSize(11);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
         LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(focusTitle,new LinearLayout.LayoutParams(-2,-2));titleRow.addView(focusTag,margins(dp(12),0,0,0,0,-2,-2));
         launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));
         final String[][] cards={
@@ -66,12 +66,12 @@ public class MainActivity extends Activity {
                 focusScale=1.03f;
                 LinearLayout list=new LinearLayout(this);list.setOrientation(1);tile=new View[cards.length];
                 for(int i=0;i<cards.length;i++){
-                    final int k=i;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setMinimumHeight(dp(56));row.setPadding(dp(8),dp(6),dp(12),dp(6));row.setBackground(th.glass(dp(14),1));row.setContentDescription(cards[i][0]+", "+cards[i][1]);
+                    final int k=i;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setMinimumHeight(dp(56));row.setPadding(dp(8),dp(6),dp(12),dp(6));row.setBackground(th.glass(dp(16),1));row.setContentDescription(cards[i][0]+", "+cards[i][1]);
                     View thumb=new View(this);thumb.setBackground(cover(cards[i]));thumb.setClipToOutline(true);thumb.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(8));}});
                     row.addView(thumb,new LinearLayout.LayoutParams(dp(36),dp(45)));
                     LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setPadding(dp(12),0,0,0);
                     TextView n=new TextView(this);n.setText(cards[i][0]);n.setTextColor(th.fg);n.setTextSize(15);n.setTypeface(display());n.setSingleLine(true);
-                    TextView t=new TextView(this);t.setText(cards[i][1]);t.setTextColor(th.fg&0x00FFFFFF|0x99000000);t.setTextSize(11);t.setSingleLine(true);
+                    TextView t=new TextView(this);t.setText(cards[i][1]);t.setTextColor(th.muted());t.setTextSize(11);t.setSingleLine(true);
                     col.addView(n);col.addView(t);row.addView(col,new LinearLayout.LayoutParams(0,-2,1));
                     tile[i]=row;row.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
                     list.addView(row,margins(0,0,0,dp(8)));
@@ -82,17 +82,18 @@ public class MainActivity extends Activity {
                 LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
                 tile=new View[cards.length];
                 for(int i=0;i<cards.length;i++){
-                    final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));c.setClipToOutline(true);c.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(14));}});tile[i]=c;
+                    final int k=i;View c=new View(this);c.setContentDescription(cards[i][0]+", "+cards[i][1]);c.setBackground(cover(cards[i]));c.setClipToOutline(true);c.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(16));}});tile[i]=c;
                     c.setOnClickListener(v->{if(focusIndex==k)activate(k,acts[k]);else focusCard(k,cards,focusTitle,focusSub,true);});
                     strip.addView(c,margins(0,0,dp(16),0,0,cardW,cardH));
                 }
                 HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setClipChildren(false);hs.setPadding(dp(14),dp(14),dp(14),dp(14));hs.setClipToPadding(false);hs.addView(strip);launcher.addView(hs);
             }
             focusCard(0,cards,focusTitle,focusSub,false);
+            for(int i=0;i<tile.length;i++){final int k=i;tile[i].setFocusable(true);tile[i].setOnFocusChangeListener((v,has)->{if(has&&focusIndex!=k)focusCard(k,cards,focusTitle,focusSub,true);});}
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
         }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
         // status line (messages from the session and ports)
-        status=new TextView(this);status.setTextColor(th.fg&0x00FFFFFF|0x99000000);status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
+        status=new TextView(this);status.setTextColor(th.muted());status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
         launcher.addView(status,margins(0,dp(4),0,dp(8)));
         // dock: pill with icon + label items
         LinearLayout dockRow=new LinearLayout(this);dockRow.setGravity(Gravity.CENTER_HORIZONTAL);launcher.addView(dockRow,margins(0,dp(4),0,0));
@@ -131,7 +132,7 @@ public class MainActivity extends Activity {
         int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
         ImageView logo=new ImageView(this);if(logoId!=0)logo.setImageResource(logoId);logo.setTag("logo");col.addView(logo,new LinearLayout.LayoutParams(dp(96),dp(96)));
         TextView name=new TextView(this);name.setText("NanoConsole");name.setTextColor(th.fg);name.setTextSize(22);name.setTypeface(display());name.setLetterSpacing(.12f);name.setTag("name");col.addView(name,margins(0,dp(4),0,0));
-        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.fg&0x00FFFFFF|0x99000000);sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
+        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.muted());sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
         FrameLayout track=new FrameLayout(this);track.setBackground(th.glass(dp(2),1));View fill=new View(this);fill.setBackgroundColor(th.accent);fill.setPivotX(0);fill.setScaleX(0);fill.setTag("fill");track.addView(fill,new FrameLayout.LayoutParams(-1,-1));col.addView(track,new LinearLayout.LayoutParams(dp(120),dp(3)));
         return f;
     }
@@ -175,26 +176,26 @@ public class MainActivity extends Activity {
         for(int j=0;j<tile.length;j++){
             boolean on=j==k;tile[j].setForeground(on?th.focusRing(dp(10),dp(2)):null);
             float sc=on?focusScale:1f,al=on?1f:.72f;
-            if(animate)tile[j].animate().scaleX(sc).scaleY(sc).alpha(al).setDuration(220).setInterpolator(SNAP).start();
+            if(animate)tile[j].animate().setStartDelay(0).scaleX(sc).scaleY(sc).alpha(al).setDuration(220).setInterpolator(SNAP).start();
             else{tile[j].setScaleX(sc);tile[j].setScaleY(sc);tile[j].setAlpha(al);}
         }
         if(!animate){title.setText(cards[k][0]);sub.setText(cards[k][2]);return;}
-        title.animate().alpha(0).setDuration(80).withEndAction(()->{title.setText(cards[k][0]);sub.setText(cards[k][2]);title.setTranslationY(dp(8));sub.setTranslationY(dp(8));
-            title.animate().alpha(1).translationY(0).setDuration(200).setInterpolator(EMPH).start();sub.animate().alpha(1).translationY(0).setDuration(240).setInterpolator(EMPH).start();}).start();
-        sub.animate().alpha(0).setDuration(80).start();
+        title.animate().setStartDelay(0).alpha(0).setDuration(80).withEndAction(()->{title.setText(cards[k][0]);sub.setText(cards[k][2]);title.setTranslationY(dp(8));sub.setTranslationY(dp(8));
+            title.animate().setStartDelay(0).alpha(1).translationY(0).setDuration(200).setInterpolator(EMPH).start();sub.animate().setStartDelay(0).alpha(1).translationY(0).setDuration(240).setInterpolator(EMPH).start();}).start();
+        sub.animate().setStartDelay(0).alpha(0).setDuration(80).start();
     }
     /** Press pulse on the focused card, then run the action; screen changes use the crossfade in showGame. */
     private void activate(int k,Runnable action){
         if(tile.length==0){action.run();return;}
         View c=tile[k];
-        c.animate().scaleX(focusScale+.10f).scaleY(focusScale+.10f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().scaleX(focusScale).scaleY(focusScale).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
+        c.animate().setStartDelay(0).scaleX(focusScale+.10f).scaleY(focusScale+.10f).setDuration(110).setInterpolator(SNAP).withEndAction(()->{c.animate().setStartDelay(0).scaleX(focusScale).scaleY(focusScale).setDuration(160).setInterpolator(SNAP).start();action.run();}).start();
     }
     /** Intro in the style of a console home screen: top bar fades in, cards fly in one by one, title and dock settle last. */
     private void playIntro(View top,View title,View sub,View dock){
         top.setAlpha(0);title.setAlpha(0);sub.setAlpha(0);dock.setAlpha(0);dock.setTranslationY(dp(16));
         top.animate().alpha(1).setDuration(300).setInterpolator(SNAP).start();
         title.animate().alpha(1).setStartDelay(120).setDuration(350).setInterpolator(EMPH).start();sub.animate().alpha(1).setStartDelay(160).setDuration(350).setInterpolator(EMPH).start();
-        for(int i=0;i<tile.length;i++){View c=tile[i];float finalAlpha=c.getAlpha();c.setAlpha(0);c.setTranslationX(dp(56));
+        for(int i=0;i<tile.length;i++){View c=tile[i];float finalAlpha=i==focusIndex?1f:.72f;c.setAlpha(0);c.setTranslationX(dp(56));
             c.animate().alpha(finalAlpha).translationX(0).setStartDelay(150+55L*i).setDuration(420).setInterpolator(EMPH).start();}
         dock.animate().alpha(1).translationY(0).setStartDelay(150+55L*tile.length).setDuration(380).setInterpolator(EMPH).start();
     }
@@ -211,7 +212,7 @@ public class MainActivity extends Activity {
     private void showGame(boolean on){
         final View out=on?launcher:game,in=on?game:launcher;
         in.setAlpha(0);in.setScaleX(.97f);in.setScaleY(.97f);in.setVisibility(View.VISIBLE);
-        out.animate().alpha(0).setDuration(160).setInterpolator(ACCEL).withEndAction(()->{out.setVisibility(View.GONE);out.setAlpha(1);}).start();
+        out.animate().setStartDelay(0).alpha(0).setDuration(160).setInterpolator(ACCEL).withEndAction(()->{out.setVisibility(View.GONE);out.setAlpha(1);}).start();
         in.animate().alpha(1).scaleX(1f).scaleY(1f).setStartDelay(120).setDuration(300).setInterpolator(EMPH).start();
     }
     /** Puts a small drawable-nodpi icon (96 px source, drawn at 20 dp) left of the label; a missing icon is skipped. */
@@ -393,7 +394,7 @@ public class MainActivity extends Activity {
         int ringColor=name.equals("A")?0xFF3AB86B:name.equals("B")?0xFFE5503A:name.equals("X")?0xFF3A8DE5:name.equals("Y")?0xFFE5B93A:0xFFC9D3DA;
         b.setBackground(th.ring(ringColor,name.length()==1&&!name.equals("L")&&!name.equals("R")));b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});boolean circle=name.length()==1&&!name.equals("L")&&!name.equals("R");LinearLayout.LayoutParams lp=circle?new LinearLayout.LayoutParams(dp(46),dp(46)):new LinearLayout.LayoutParams(0,dp(44),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
     private int keyId(int k){switch(k){case KeyEvent.KEYCODE_DPAD_UP:return 4;case KeyEvent.KEYCODE_DPAD_DOWN:return 5;case KeyEvent.KEYCODE_DPAD_LEFT:return 6;case KeyEvent.KEYCODE_DPAD_RIGHT:return 7;case KeyEvent.KEYCODE_BUTTON_A:return 8;case KeyEvent.KEYCODE_BUTTON_B:return 0;case KeyEvent.KEYCODE_BUTTON_X:return 9;case KeyEvent.KEYCODE_BUTTON_Y:return 1;case KeyEvent.KEYCODE_BUTTON_L1:return 10;case KeyEvent.KEYCODE_BUTTON_R1:return 11;case KeyEvent.KEYCODE_BUTTON_START:return 3;case KeyEvent.KEYCODE_BUTTON_SELECT:return 2;default:return -1;}}
-    @Override public boolean dispatchKeyEvent(KeyEvent e){int id=keyId(e.getKeyCode());if(id>=0){bit(keys,id,e.getAction()==KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(e);}
+    @Override public boolean dispatchKeyEvent(KeyEvent e){int id=keyId(e.getKeyCode());if(id>=0&&worker!=null&&worker.isAlive()){bit(keys,id,e.getAction()==KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(e);}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==GOW_READ&&result==RESULT_OK&&data!=null&&data.getData()!=null){readGow(data.getData());return;}
         if(request==GOW_WRITE){if(result==RESULT_OK&&data!=null&&data.getData()!=null)writeGow(data.getData());else{gowExport=null;gowSource=null;gowBusy=false;gow.setEnabled(true);}return;}
         if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null)start(data.getData(),false);}
