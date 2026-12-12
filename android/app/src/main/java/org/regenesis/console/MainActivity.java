@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.graphics.*;
 import android.media.*;
 import android.net.Uri;
+import android.util.TypedValue;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
@@ -42,13 +43,13 @@ public class MainActivity extends Activity {
         TextView title=new TextView(this);title.setText(getResources().getConfiguration().screenWidthDp<400?"":isDoom()?"DOOM":"NanoConsole"); // narrow phone: the two chips need the room, the logo stays
         title.setTextColor(th.fg);title.setTextSize(17);title.setTypeface(display());title.setLetterSpacing(.06f);title.setSingleLine(true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         final TextView memChip=chip("Cache —");LinearLayout.LayoutParams chipLp=new LinearLayout.LayoutParams(-2,-2);chipLp.setMargins(0,0,dp(8),0);top.addView(memChip,chipLp);
-        TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("h:mm a");clock.setTextColor(th.fg);clock.setTextSize(12);clock.setBackground(chipBg());clock.setPadding(dp(12),dp(4),dp(12),dp(4));top.addView(clock);
+        TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("h:mm a");clock.setTextColor(th.fg);clock.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(12));clock.setSingleLine(true);clock.setBackground(chipBg());clock.setPadding(dp(12),dp(4),dp(12),dp(4));top.addView(clock);
         // focused-game title and subtitle
         final TextView focusTitle=new TextView(this),focusSub=new TextView(this);
         focusTitle.setTextColor(th.fg);
         focusSub.setTextColor(th.muted());focusSub.setTextSize(13);focusSub.setSingleLine(true);focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         focusTitle.setTypeface(display());focusTitle.setLetterSpacing(.02f);focusTitle.setTextSize(24);focusTitle.setSingleLine(true);
-        focusTag=new TextView(this);focusTag.setTextSize(11);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
+        focusTag=new TextView(this);focusTag.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(11));focusTag.setSingleLine(true);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
         LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(focusTitle,new LinearLayout.LayoutParams(-2,-2));titleRow.addView(focusTag,margins(dp(12),0,0,0,0,-2,-2));
         launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));if(tight)focusSub.setVisibility(View.GONE);
         final String[][] cards={
@@ -162,10 +163,12 @@ public class MainActivity extends Activity {
         }
     }
     private android.graphics.drawable.Drawable chipBg(){return th.glass(dp(16),1);}
-    private TextView chip(String t){TextView v=new TextView(this);v.setText(t);v.setTextSize(12);v.setTextColor(th.accent);v.setBackground(chipBg());v.setPadding(dp(12),dp(4),dp(12),dp(4));return v;}
+    /** Text size in px for chrome (chips, tag, dock): follows the system font scale up to 1.3 so the dock and chips keep fitting; titles and body text scale fully. */
+    private float cs(float sp){return sp*getResources().getDisplayMetrics().density*Math.min(getResources().getConfiguration().fontScale,1.3f);}
+    private TextView chip(String t){TextView v=new TextView(this);v.setText(t);v.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(12));v.setSingleLine(true);v.setTextColor(th.accent);v.setBackground(chipBg());v.setPadding(dp(12),dp(4),dp(12),dp(4));return v;}
     /** Dock entry: icon + label, press-scale feedback. The primary entry uses the accent colour on a dark pill. */
     private TextView dockItem(String label,String iconName,boolean primary,Runnable action){
-        TextView t=new TextView(this);boolean wide=getResources().getConfiguration().screenWidthDp>=520;boolean text=wide||primary;t.setText(text?label:"");t.setContentDescription(label);t.setTextSize(14);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(44));t.setMinWidth(dp(44));t.setPadding(dp(text?16:12),dp(8),dp(text?16:12),dp(8));
+        TextView t=new TextView(this);boolean wide=getResources().getConfiguration().screenWidthDp>=520;boolean text=wide||primary;t.setText(text?label:"");t.setContentDescription(label);t.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(14));t.setSingleLine(true);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(44));t.setMinWidth(dp(44));t.setPadding(dp(text?16:12),dp(8),dp(text?16:12),dp(8));
         t.setTextColor(primary?th.accent:th.fg);if(primary)t.setTypeface(Typeface.DEFAULT_BOLD);
         android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();g.setCornerRadius(dp(22));g.setColor(primary?(th.accent&0xFFFFFF|0x2E000000):Color.TRANSPARENT);if(primary)g.setStroke(1,th.accent&0xFFFFFF|0x66000000);t.setBackground(g);
         int id=getResources().getIdentifier(iconName,"drawable",getPackageName());
