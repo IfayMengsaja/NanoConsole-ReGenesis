@@ -32,7 +32,8 @@ public class MainActivity extends Activity {
     private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(12),dp(24),dp(12));ambient=new Ambient(this,th.bg,th.panel);
+        final boolean tight=getResources().getConfiguration().screenHeightDp<400; // short window (small phone in landscape): drop the description line and shrink cards
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(tight?6:12),dp(24),dp(tight?6:12));ambient=new Ambient(this,th.bg,th.panel);
         launcher=new LinearLayout(this);launcher.setOrientation(1);root.addView(launcher,new LinearLayout.LayoutParams(-1,-1));
         // top bar: logo, name, memory chip, clock chip
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);launcher.addView(top);
@@ -48,7 +49,7 @@ public class MainActivity extends Activity {
         focusTitle.setTypeface(display());focusTitle.setLetterSpacing(.02f);focusTitle.setTextSize(24);focusTitle.setSingleLine(true);
         focusTag=new TextView(this);focusTag.setTextSize(11);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
         LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(focusTitle,new LinearLayout.LayoutParams(-2,-2));titleRow.addView(focusTag,margins(dp(12),0,0,0,0,-2,-2));
-        launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));
+        launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));if(tight)focusSub.setVisibility(View.GONE);
         final String[][] cards={
             {"DOOM","Built-in core","PrBoom core. Bring your own IWAD, or use Freedoom.","#7A2A1E","card_doom"},
             {"GBA","mGBA core","Import a Game Boy Advance ROM you own. Saves stay in private app storage.","#283784","card_handheld"},
@@ -78,7 +79,7 @@ public class MainActivity extends Activity {
                 }
                 ScrollView sv=new ScrollView(this);sv.setVerticalScrollBarEnabled(false);sv.setClipChildren(false);sv.setPadding(dp(4),dp(4),dp(4),dp(4));sv.setClipToPadding(false);sv.addView(list);launcher.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
             }else{
-                int cardH=Math.max(dp(96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(250))/1.25f))),cardW=cardH*4/5;
+                int cardH=Math.max(dp(tight?80:96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(tight?200:250))/1.25f))),cardW=cardH*4/5;
                 LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
                 tile=new View[cards.length];
                 for(int i=0;i<cards.length;i++){
