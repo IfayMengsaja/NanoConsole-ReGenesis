@@ -245,8 +245,9 @@ public class MainActivity extends Activity {
     private void showAppearance(){
         final int[] sel={th.preset,th.layout};
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,12,24,0);
-        Spinner colors=new Spinner(this);colors.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,UiTheme.NAMES));colors.setSelection(sel[0]);
-        Spinner layout=new Spinner(this);layout.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,UiTheme.LAYOUTS));layout.setSelection(sel[1]);
+        android.content.Context dc=new android.view.ContextThemeWrapper(this,th.light()?android.R.style.Theme_Material_Light_Dialog_Alert:android.R.style.Theme_Material_Dialog_Alert); // popup follows the dialog theme
+        Spinner colors=new Spinner(dc);colors.setAdapter(new ArrayAdapter<>(dc,android.R.layout.simple_spinner_dropdown_item,UiTheme.NAMES));colors.setSelection(sel[0]);
+        Spinner layout=new Spinner(dc);layout.setAdapter(new ArrayAdapter<>(dc,android.R.layout.simple_spinner_dropdown_item,UiTheme.LAYOUTS));layout.setSelection(sel[1]);
         box.addView(colors);box.addView(layout);
         new Dlg().setTitle("Appearance • theme and layout").setView(box)
             .setNegativeButton("Cancel",null)
