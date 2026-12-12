@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         focusTitle.setTextColor(th.fg);
         focusSub.setTextColor(th.muted());focusSub.setTextSize(13);focusSub.setSingleLine(true);focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         focusTitle.setTypeface(display());focusTitle.setLetterSpacing(.02f);focusTitle.setTextSize(24);focusTitle.setSingleLine(true);
-        focusTag=new TextView(this);focusTag.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(11));focusTag.setSingleLine(true);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
+        focusTag=new TextView(this);focusTag.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(11));focusTag.setSingleLine(true);focusTag.setEllipsize(android.text.TextUtils.TruncateAt.END);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
         LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(focusTitle,new LinearLayout.LayoutParams(-2,-2));titleRow.addView(focusTag,margins(dp(12),0,0,0,0,-2,-2));
         launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));if(tight)focusSub.setVisibility(View.GONE);
         final String[][] cards={
