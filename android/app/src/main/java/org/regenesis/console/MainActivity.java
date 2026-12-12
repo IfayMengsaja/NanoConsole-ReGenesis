@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
             focusCard(b==null?0:Math.max(0,Math.min(b.getInt("focus",0),cards.length-1)),cards,focusTitle,focusSub,false);
             for(int i=0;i<tile.length;i++){final int k=i;tile[i].setFocusable(true);tile[i].setOnFocusChangeListener((v,has)->{if(has&&focusIndex!=k)focusCard(k,cards,focusTitle,focusSub,true);});}
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
-        }else{focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
+        }else{focusTag.setVisibility(View.GONE);focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
         // status line (messages from the session and ports)
         status=new TextView(this);status.setTextColor(th.muted());status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
         launcher.addView(status,margins(0,dp(4),0,dp(8)));

@@ -15,7 +15,31 @@ What this does and does not show:
 
 - It shows the CI APK installs, the UI works, the native bridge loads (translated ARM64) and the Java/native split stays small.
 - It does not show phone performance. ARM translation on an x86 host, software GL and a desktop CPU make both PSS and frame timing unrepresentative.
-- No commercial game, GBA ROM or WAD was run. GBA and DOOM paths are still only covered by host tests.
+- No commercial game, GBA ROM or WAD was run in this first session (see the 2026-12-13 update for Freedoom).
 - Animation motion (intro, focus scale, screen crossfade) is in code and was seen only as end states in captures.
 
 Repeat on a real 2-4 GB ARM64 phone before quoting any memory or FPS number.
+
+## Update 2026-12-13: Freedoom through the DOOM screen
+
+Build: CI APK from `main` after PR #18. Same MEmu setup, ARM translation, 1600x900.
+
+Content: Freedoom 0.13.0 `freedoom1.wad` (28,795,076 bytes), taken from the project's GitHub release. The release zip matched the SHA-256 in the project's published CHECKSUM file (`3f9b264f...688f59`). Freedoom is free content under a BSD licence. It was imported through the in-app "Import IWAD" picker and is not stored in this repository.
+
+| Item | Result |
+|---|---|
+| Import through the system picker | worked, no preflight error |
+| Engine start | PrBoom core draws the Freedoom attract demo; scene and monsters change between captures |
+| Touch pad | a 300 ms press on Menu opened the Freedoom menu; three presses on Use started a new game (health 100%, ammo 50); holding the left pad button turned the view |
+| Crash in logcat | none seen (no FATAL EXCEPTION or SIGSEGV after the run) |
+| PSS of the `:doom` process, after about 3 min | about 120 MB total (Native Heap about 107 MB size, 98 MB allocated). Single sample, emulator |
+
+Limits:
+
+- A very short `adb input tap` on a pad button was not seen by the game; a 300 ms press was. The pad samples button state per frame, so this is a property of the test method, but real fingers hold longer than 300 ms only sometimes. Worth a check on a phone.
+- Audio was not checked. Saving and loading a game was not tried.
+- `dumpsys gfxinfo` reports 0 frames for this process because the game draws on a SurfaceView, so no jank figure exists for this run. No FPS number is claimed.
+- ARM translation on an x86 host. This says nothing about phone speed or memory.
+- Only Freedoom was run. No commercial WAD, GBA ROM or other game has been run.
+
+![Freedoom in the DOOM screen on MEmu](media/memu-freedoom.png)
