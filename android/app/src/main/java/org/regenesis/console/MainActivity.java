@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
         final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs3,this::showNfs,()->showMoreGames(3),()->showMoreGames(0),()->showMoreGames(4),()->showMoreGames(6),()->showMoreGames(7)};
         if(!isDoom()){
             if(th.layout==1){
-                focusScale=1.03f;
+                focusScale=1.03f;dimAlpha=th.light()?.92f:.8f;
                 LinearLayout list=new LinearLayout(this);list.setOrientation(1);tile=new View[cards.length];
                 for(int i=0;i<cards.length;i++){
                     final int k=i;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setMinimumHeight(dp(56));row.setPadding(dp(8),dp(6),dp(12),dp(6));row.setBackground(th.glass(dp(16),1));row.setContentDescription(cards[i][0]+", "+cards[i][1]);
@@ -128,11 +128,11 @@ public class MainActivity extends Activity {
     /** Short brand intro: mark and word-mark settle in, a thin line fills, then the screen dissolves into the launcher. */
     private View buildSplash(){
         FrameLayout f=new FrameLayout(this);f.setBackgroundColor(th.bg);f.setClickable(true);
-        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_HORIZONTAL);f.addView(col,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_HORIZONTAL);f.addView(col,new FrameLayout.LayoutParams(dp(260),-2,Gravity.CENTER)); // fixed width: wrap_content cut the word-mark to "Nano" on MEmu
         int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
         ImageView logo=new ImageView(this);if(logoId!=0)logo.setImageResource(logoId);logo.setTag("logo");col.addView(logo,new LinearLayout.LayoutParams(dp(96),dp(96)));
-        TextView name=new TextView(this);name.setText("NanoConsole");name.setTextColor(th.fg);name.setTextSize(22);name.setTypeface(display());name.setLetterSpacing(.12f);name.setTag("name");col.addView(name,margins(0,dp(4),0,0));
-        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.muted());sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
+        TextView name=new TextView(this);name.setText("NanoConsole");name.setTextColor(th.fg);name.setTextSize(22);name.setTypeface(display());name.setLetterSpacing(.12f);name.setSingleLine(true);name.setTag("name");col.addView(name,margins(0,dp(4),0,0));
+        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.muted());sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setSingleLine(true);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
         FrameLayout track=new FrameLayout(this);track.setBackground(th.glass(dp(2),1));View fill=new View(this);fill.setBackgroundColor(th.accent);fill.setPivotX(0);fill.setScaleX(0);fill.setTag("fill");track.addView(fill,new FrameLayout.LayoutParams(-1,-1));col.addView(track,new LinearLayout.LayoutParams(dp(120),dp(3)));
         return f;
     }
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         focusIndex=k;focusTag.setText(cards[k][1]);if(ambient!=null)ambient.glow(Color.parseColor(cards[k][3]),animate);
         for(int j=0;j<tile.length;j++){
             boolean on=j==k;tile[j].setForeground(on?th.focusRing(dp(10),dp(2)):null);
-            float sc=on?focusScale:1f,al=on?1f:.72f;
+            float sc=on?focusScale:1f,al=on?1f:dimAlpha;
             if(animate)tile[j].animate().setStartDelay(0).scaleX(sc).scaleY(sc).alpha(al).setDuration(220).setInterpolator(SNAP).start();
             else{tile[j].setScaleX(sc);tile[j].setScaleY(sc);tile[j].setAlpha(al);}
         }
@@ -195,11 +195,11 @@ public class MainActivity extends Activity {
         top.setAlpha(0);title.setAlpha(0);sub.setAlpha(0);dock.setAlpha(0);dock.setTranslationY(dp(16));
         top.animate().alpha(1).setDuration(300).setInterpolator(SNAP).start();
         title.animate().alpha(1).setStartDelay(120).setDuration(350).setInterpolator(EMPH).start();sub.animate().alpha(1).setStartDelay(160).setDuration(350).setInterpolator(EMPH).start();
-        for(int i=0;i<tile.length;i++){View c=tile[i];float finalAlpha=i==focusIndex?1f:.72f;c.setAlpha(0);c.setTranslationX(dp(56));
+        for(int i=0;i<tile.length;i++){View c=tile[i];float finalAlpha=i==focusIndex?1f:dimAlpha;c.setAlpha(0);c.setTranslationX(dp(56));
             c.animate().alpha(finalAlpha).translationX(0).setStartDelay(150+55L*i).setDuration(420).setInterpolator(EMPH).start();}
         dock.animate().alpha(1).translationY(0).setStartDelay(150+55L*tile.length).setDuration(380).setInterpolator(EMPH).start();
     }
-    private float focusScale=1.14f;private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
+    private float focusScale=1.14f,dimAlpha=.72f;private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
     private LinearLayout launcher,game;
     private int padId(String n){switch(n){case "←":return 6;case "↑":return 4;case "↓":return 5;case "→":return 7;case "B":case "Back":return 0;case "A":case "Use":return 8;case "L":return 10;case "R":return 11;case "Select":case "Map":return 2;case "Start":case "Menu":return 3;case "Fire":return 9;case "Run":return 1;case "Prev":return 12;case "Next":return 13;default:return -1;}}
     private LinearLayout padColumn(String[][] rows){

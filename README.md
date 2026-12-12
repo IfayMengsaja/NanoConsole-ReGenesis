@@ -27,6 +27,14 @@ Designed in FigCraft first (`design/NanoConsole-ReGenesis-UI.figcraft`, page "v3
 ![Launcher design](docs/media/design-launcher-liquid-glass.png)
 ![Splash design](docs/media/design-splash.png)
 
+### Captured on the MEmu emulator (1600x900, landscape)
+
+Real captures of the alpha APK from CI, not mockups. MEmu is an emulator, so these say nothing about phone speed or memory. No game was run.
+
+![Retro Night launcher on MEmu](docs/media/memu-launcher.png)
+![Amber CRT on MEmu](docs/media/memu-amber-crt.png)
+![Classic Light, List layout on MEmu](docs/media/memu-classic-light-list.png)
+
 - Glass surfaces: translucent fill, hairline edge and a faint specular band. The app draws them without a blur pass, so they cost no extra memory. FigCraft uses a real background blur.
 - The upper backdrop glow takes its colour from the focused cover.
 - Titles use Chakra Petch (SIL Open Font License, `docs/licenses/`), body text uses the system font.
