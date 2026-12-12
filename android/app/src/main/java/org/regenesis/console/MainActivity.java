@@ -131,8 +131,8 @@ public class MainActivity extends Activity {
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_HORIZONTAL);f.addView(col,new FrameLayout.LayoutParams(dp(260),-2,Gravity.CENTER)); // fixed width: wrap_content cut the word-mark to "Nano" on MEmu
         int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
         ImageView logo=new ImageView(this);if(logoId!=0)logo.setImageResource(logoId);logo.setTag("logo");col.addView(logo,new LinearLayout.LayoutParams(dp(96),dp(96)));
-        TextView name=new TextView(this);name.setText("NanoConsole");name.setTextColor(th.fg);name.setTextSize(22);name.setTypeface(display());name.setLetterSpacing(.12f);name.setSingleLine(true);name.setTag("name");col.addView(name,margins(0,dp(4),0,0));
-        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.muted());sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setSingleLine(true);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
+        TextView name=new TextView(this);name.setText("NanoConsole");name.setTextColor(th.fg);name.setTextSize(22);name.setTypeface(display());name.setLetterSpacing(.12f);name.setSingleLine(true);name.setGravity(Gravity.CENTER_HORIZONTAL);name.setTag("name");col.addView(name,margins(0,dp(4),0,0));
+        TextView sub=new TextView(this);sub.setText("ReGenesis • offline");sub.setTextColor(th.muted());sub.setTextSize(11);sub.setLetterSpacing(.16f);sub.setAllCaps(true);sub.setSingleLine(true);sub.setGravity(Gravity.CENTER_HORIZONTAL);sub.setTag("sub");col.addView(sub,margins(0,dp(2),0,dp(20)));
         FrameLayout track=new FrameLayout(this);track.setBackground(th.glass(dp(2),1));View fill=new View(this);fill.setBackgroundColor(th.accent);fill.setPivotX(0);fill.setScaleX(0);fill.setTag("fill");track.addView(fill,new FrameLayout.LayoutParams(-1,-1));col.addView(track,new LinearLayout.LayoutParams(dp(120),dp(3)));
         return f;
     }
