@@ -39,7 +39,8 @@ public class MainActivity extends Activity {
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);launcher.addView(top);
         int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
         if(logoId!=0){ImageView logo=new ImageView(this);logo.setImageResource(logoId);logo.setScaleX(1.6f);logo.setScaleY(1.6f);top.addView(logo,new LinearLayout.LayoutParams(dp(32),dp(32)));}
-        TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.fg);title.setTextSize(17);title.setTypeface(display());title.setLetterSpacing(.06f);title.setSingleLine(true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView title=new TextView(this);title.setText(getResources().getConfiguration().screenWidthDp<400?"":isDoom()?"DOOM":"NanoConsole"); // narrow phone: the two chips need the room, the logo stays
+        title.setTextColor(th.fg);title.setTextSize(17);title.setTypeface(display());title.setLetterSpacing(.06f);title.setSingleLine(true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         final TextView memChip=chip("Cache —");LinearLayout.LayoutParams chipLp=new LinearLayout.LayoutParams(-2,-2);chipLp.setMargins(0,0,dp(8),0);top.addView(memChip,chipLp);
         TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("h:mm a");clock.setTextColor(th.fg);clock.setTextSize(12);clock.setBackground(chipBg());clock.setPadding(dp(12),dp(4),dp(12),dp(4));top.addView(clock);
         // focused-game title and subtitle
