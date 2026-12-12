@@ -231,13 +231,24 @@ public class MainActivity extends Activity {
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b){return margins(l,t,r,b,0);}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w>0?0:-1,-2,w);p.setMargins(l,t,r,b);return p;}
     private LinearLayout.LayoutParams margins(int l,int t,int r,int b,float w,int width,int height){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,height,w);p.setMargins(l,t,r,b);return p;}
+    /** Dialog builder in the launcher's look: theme-matched panel, rounded, hairline edge, accent buttons. */
+    private final class Dlg extends AlertDialog.Builder{
+        Dlg(){super(MainActivity.this,th.light()?android.R.style.Theme_Material_Light_Dialog_Alert:android.R.style.Theme_Material_Dialog_Alert);}
+        @Override public AlertDialog show(){
+            AlertDialog d=create();
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(th.panel);bg.setCornerRadius(dp(20));bg.setStroke(1,th.light()?0x2A000000:0x1FFFFFFF);
+            d.getWindow().setBackgroundDrawable(bg);d.show();
+            for(int w:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}){Button b=d.getButton(w);if(b!=null)b.setTextColor(w==AlertDialog.BUTTON_POSITIVE?th.accent:th.muted());}
+            return d;
+        }
+    }
     private void showAppearance(){
         final int[] sel={th.preset,th.layout};
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,12,24,0);
         Spinner colors=new Spinner(this);colors.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,UiTheme.NAMES));colors.setSelection(sel[0]);
         Spinner layout=new Spinner(this);layout.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,UiTheme.LAYOUTS));layout.setSelection(sel[1]);
         box.addView(colors);box.addView(layout);
-        new AlertDialog.Builder(this).setTitle("Appearance • theme and layout").setView(box)
+        new Dlg().setTitle("Appearance • theme and layout").setView(box)
             .setNegativeButton("Cancel",null)
             .setPositiveButton("Apply",(d,w)->{if(worker!=null&&worker.isAlive()){status.setText("Stop the active session first.");return;}UiTheme.save(this,colors.getSelectedItemPosition(),layout.getSelectedItemPosition());recreate();}).show();
     }
@@ -249,7 +260,7 @@ public class MainActivity extends Activity {
     }
     private void chooseDoomMode(){
         if(worker!=null&&worker.isAlive())return;
-        new AlertDialog.Builder(this).setTitle("DOOM • asset profile")
+        new Dlg().setTitle("DOOM • asset profile")
             .setSingleChoiceItems(new String[]{"Baseline (default)","Memory-mapped (experimental)"},doomMapped?1:0,(d,w)->{doomMapped=w==1;status.setText(doomMapped?"Memory-mapped • experimental":"Baseline • default");d.dismiss();})
             .setNegativeButton("Cancel",null).show();
     }
@@ -260,14 +271,14 @@ public class MainActivity extends Activity {
     }
     // Package IDs confirmed in the upstream Android build files; no game binary is embedded.
     private void showNfs(){
-        if(worker!=null&&worker.isAlive()){new AlertDialog.Builder(this).setMessage("Stop the active session first.").setPositiveButton("OK",null).show();return;}
+        if(worker!=null&&worker.isAlive()){new Dlg().setMessage("Stop the active session first.").setPositiveButton("OK",null).show();return;}
         final String[] names={"Underground", "Underground 2", "Most Wanted (PC port, not Unlimited)", "Carbon (PC port)"};
         final String[] packages={"com.nfsu1.androidevolved","com.nfsu2.androidevolved","com.nfsmw.androidevolved","com.nfscarbon.androidevolved"};
         String[] entries=names.clone();
         for(int i=0;i<entries.length;i++) entries[i]+=(getPackageManager().getLaunchIntentForPackage(packages[i])!=null?" • detected":" • not detected");
-        new AlertDialog.Builder(this).setTitle("Separate NFS ports (Android 10+)").setItems(entries,(d,w)->{
+        new Dlg().setTitle("Separate NFS ports (Android 10+)").setItems(entries,(d,w)->{
             Intent launch=getPackageManager().getLaunchIntentForPackage(packages[w]);
-            if(launch==null){new AlertDialog.Builder(this).setMessage("Port not installed or cannot be opened. See docs/EXTERNAL_PORTS.md. You need the upstream APK and your own original game files.").setPositiveButton("OK",null).show();return;}
+            if(launch==null){new Dlg().setMessage("Port not installed or cannot be opened. See docs/EXTERNAL_PORTS.md. You need the upstream APK and your own original game files.").setPositiveButton("OK",null).show();return;}
             try{startActivity(launch);}catch(ActivityNotFoundException|SecurityException e){status.setText("Cannot open port: "+e.getMessage());}
         }).setNegativeButton("Cancel",null).show();
     }
@@ -278,10 +289,10 @@ public class MainActivity extends Activity {
         return result;
     }
     private void showMoreGames(){showMoreGames(-1);}
-    private void showNfs3(){new AlertDialog.Builder(this).setTitle("NFS III • probes only").setMessage("ReGenesis ships native file-access and packing probes for NFS III. The game itself is not playable here yet. See docs/NFS3.md if present.").setPositiveButton("OK",null).show();}
+    private void showNfs3(){new Dlg().setTitle("NFS III • probes only").setMessage("ReGenesis ships native file-access and packing probes for NFS III. The game itself is not playable here yet. See docs/NFS3.md if present.").setPositiveButton("OK",null).show();}
     private void showMoreGames(int pick){
         if(worker!=null&&worker.isAlive()){
-            new AlertDialog.Builder(this).setMessage("Stop the active session first.")
+            new Dlg().setMessage("Stop the active session first.")
                 .setPositiveButton("OK",null).show();
             return;
         }
@@ -328,7 +339,7 @@ public class MainActivity extends Activity {
                     }
                     return;
                 }
-                new AlertDialog.Builder(this).setTitle(game[0])
+                new Dlg().setTitle(game[0])
                     .setMessage(game[3]+"\n\nOfficial source: "+game[2])
                     .setNegativeButton("Close",null)
                     .setPositiveButton("Open source page",(d,w)->{
@@ -339,21 +350,21 @@ public class MainActivity extends Activity {
                     }).show();
             };
         if(pick>=0&&pick<games.length)open.onClick(null,pick);
-        else new AlertDialog.Builder(this).setTitle("More games • separate apps").setItems(labels,open).setNegativeButton("Close",null).show();
+        else new Dlg().setTitle("More games • separate apps").setItems(labels,open).setNegativeButton("Close",null).show();
     }
     private void showGow(){
         if(gowBusy)return;
-        if(worker!=null&&worker.isAlive()){new AlertDialog.Builder(this).setMessage("Stop the active session first.").setPositiveButton("OK",null).show();return;}
-        new AlertDialog.Builder(this).setTitle("God of War Collection • external port")
+        if(worker!=null&&worker.isAlive()){new Dlg().setMessage("Stop the active session first.").setPositiveButton("OK",null).show();return;}
+        new Dlg().setTitle("God of War Collection • external port")
             .setMessage("Requires the upstream APK to be installed and your own copy of the game. For a 4 GB phone: Resolution 1x, FPS 30, VSync On, HD Textures Off. Combat, audio, QTEs and saves are not changed. ReGenesis cannot configure another app's renderer or guarantee FPS.")
             .setNegativeButton("Cancel",null).setNeutralButton("Export preset",(d,w)->pickGowOptions()).setPositiveButton("Open port",(d,w)->{
                 Intent launch=getPackageManager().getLaunchIntentForPackage("com.luisxl.gowcollection");
-                if(launch==null){new AlertDialog.Builder(this).setMessage("The God of War port is not installed or cannot be opened. See docs/GOD_OF_WAR.md in the ReGenesis source.").setPositiveButton("OK",null).show();return;}
-                try{startActivity(launch);}catch(ActivityNotFoundException|SecurityException e){new AlertDialog.Builder(this).setMessage("Cannot open port: "+e.getMessage()).setPositiveButton("OK",null).show();}
+                if(launch==null){new Dlg().setMessage("The God of War port is not installed or cannot be opened. See docs/GOD_OF_WAR.md in the ReGenesis source.").setPositiveButton("OK",null).show();return;}
+                try{startActivity(launch);}catch(ActivityNotFoundException|SecurityException e){new Dlg().setMessage("Cannot open port: "+e.getMessage()).setPositiveButton("OK",null).show();}
             }).show();
     }
     private void pickGowOptions(){
-        new AlertDialog.Builder(this).setTitle("God of War preset (manual test)")
+        new Dlg().setTitle("God of War preset (manual test)")
             .setItems(new String[]{"1x • 30 FPS • original textures (start here)","2x • 30 FPS • original textures (try once stable)"},(d,w)->{
                 gowPreset=w;
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,GOW_READ);
