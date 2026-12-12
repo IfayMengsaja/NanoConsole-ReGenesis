@@ -32,13 +32,15 @@ public class MainActivity extends Activity {
     private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(12),dp(24),dp(12));ambient=new Ambient(this,th.bg,th.panel);
+        final boolean tight=getResources().getConfiguration().screenHeightDp<400; // short window (small phone in landscape): drop the description line and shrink cards
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(24),dp(tight?6:12),dp(24),dp(tight?6:12));ambient=new Ambient(this,th.bg,th.panel);
         launcher=new LinearLayout(this);launcher.setOrientation(1);root.addView(launcher,new LinearLayout.LayoutParams(-1,-1));
         // top bar: logo, name, memory chip, clock chip
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);launcher.addView(top);
         int logoId=getResources().getIdentifier("ic_launcher_fg","drawable",getPackageName());
         if(logoId!=0){ImageView logo=new ImageView(this);logo.setImageResource(logoId);logo.setScaleX(1.6f);logo.setScaleY(1.6f);top.addView(logo,new LinearLayout.LayoutParams(dp(32),dp(32)));}
-        TextView title=new TextView(this);title.setText(isDoom()?"DOOM":"NanoConsole");title.setTextColor(th.fg);title.setTextSize(17);title.setTypeface(display());title.setLetterSpacing(.06f);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView title=new TextView(this);title.setText(getResources().getConfiguration().screenWidthDp<400?"":isDoom()?"DOOM":"NanoConsole"); // narrow phone: the two chips need the room, the logo stays
+        title.setTextColor(th.fg);title.setTextSize(17);title.setTypeface(display());title.setLetterSpacing(.06f);title.setSingleLine(true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         final TextView memChip=chip("Cache —");LinearLayout.LayoutParams chipLp=new LinearLayout.LayoutParams(-2,-2);chipLp.setMargins(0,0,dp(8),0);top.addView(memChip,chipLp);
         TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("h:mm a");clock.setTextColor(th.fg);clock.setTextSize(12);clock.setBackground(chipBg());clock.setPadding(dp(12),dp(4),dp(12),dp(4));top.addView(clock);
         // focused-game title and subtitle
@@ -48,7 +50,7 @@ public class MainActivity extends Activity {
         focusTitle.setTypeface(display());focusTitle.setLetterSpacing(.02f);focusTitle.setTextSize(24);focusTitle.setSingleLine(true);
         focusTag=new TextView(this);focusTag.setTextSize(11);focusTag.setAllCaps(true);focusTag.setLetterSpacing(.14f);focusTag.setTextColor(th.accent);focusTag.setTypeface(display());focusTag.setBackground(th.glass(dp(10),1));focusTag.setPadding(dp(10),dp(3),dp(10),dp(3));
         LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(focusTitle,new LinearLayout.LayoutParams(-2,-2));titleRow.addView(focusTag,margins(dp(12),0,0,0,0,-2,-2));
-        launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));
+        launcher.addView(titleRow,margins(0,dp(6),0,0));launcher.addView(focusSub,margins(0,dp(2),0,dp(6)));if(tight)focusSub.setVisibility(View.GONE);
         final String[][] cards={
             {"DOOM","Built-in core","PrBoom core. Bring your own IWAD, or use Freedoom.","#7A2A1E","card_doom"},
             {"GBA","mGBA core","Import a Game Boy Advance ROM you own. Saves stay in private app storage.","#283784","card_handheld"},
@@ -78,7 +80,7 @@ public class MainActivity extends Activity {
                 }
                 ScrollView sv=new ScrollView(this);sv.setVerticalScrollBarEnabled(false);sv.setClipChildren(false);sv.setPadding(dp(4),dp(4),dp(4),dp(4));sv.setClipToPadding(false);sv.addView(list);launcher.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
             }else{
-                int cardH=Math.max(dp(96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(250))/1.25f))),cardW=cardH*4/5;
+                int cardH=Math.max(dp(tight?80:96),Math.min(dp(150),(int)((getResources().getDisplayMetrics().heightPixels-dp(tight?200:250))/1.25f))),cardW=cardH*4/5;
                 LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setClipChildren(false);
                 tile=new View[cards.length];
                 for(int i=0;i<cards.length;i++){
@@ -146,12 +148,14 @@ public class MainActivity extends Activity {
     }
     /** Soft backdrop: two colour orbs on the theme gradient. The upper orb takes the colour of the focused cover. */
     private static final class Ambient extends View{
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final int bg,panel;private int glow=0,from=0;private float t=1f;
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final int bg,panel;private int glow=0,from=0;private float t=1f;private android.animation.ValueAnimator anim;private Shader base;private static final android.animation.ArgbEvaluator EV=new android.animation.ArgbEvaluator();
         Ambient(Context c,int bg,int panel){super(c);this.bg=bg;this.panel=panel;}
-        void glow(int color,boolean animate){from=blend(from,glow,t);glow=color;if(!animate||getWidth()==0){from=glow;t=1f;invalidate();return;}t=0f;android.animation.ValueAnimator a=android.animation.ValueAnimator.ofFloat(0f,1f);a.setDuration(450);a.addUpdateListener(v->{t=(float)v.getAnimatedValue();invalidate();});a.start();}
-        private static int blend(int a,int b,float f){return (Integer)new android.animation.ArgbEvaluator().evaluate(f,a,b);}
+        void glow(int color,boolean animate){from=blend(from,glow,t);if(anim!=null)anim.cancel();glow=color;if(!animate||getWidth()==0){from=glow;t=1f;invalidate();return;}t=0f;anim=android.animation.ValueAnimator.ofFloat(0f,1f);anim.setDuration(450);anim.addUpdateListener(v->{t=(float)v.getAnimatedValue();invalidate();});anim.start();}
+        @Override protected void onDetachedFromWindow(){if(anim!=null)anim.cancel();super.onDetachedFromWindow();}
+        @Override protected void onSizeChanged(int w,int h,int ow,int oh){base=new LinearGradient(0,0,w,h,bg,panel,Shader.TileMode.CLAMP);}
+        private static int blend(int a,int b,float f){return (Integer)EV.evaluate(f,a,b);}
         @Override protected void onDraw(Canvas c){
-            int w=getWidth(),h=getHeight();p.setShader(new LinearGradient(0,0,w,h,bg,panel,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);
+            int w=getWidth(),h=getHeight();p.setShader(base);c.drawRect(0,0,w,h,p);
             int g=blend(from,glow,t)&0xFFFFFF;float r=Math.max(w,h)*.62f;
             p.setShader(new RadialGradient(w*.80f,h*.12f,r,0x59000000|g,g,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);
             p.setShader(new RadialGradient(w*.05f,h*1.0f,r*.7f,0x2E000000|g,g,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
