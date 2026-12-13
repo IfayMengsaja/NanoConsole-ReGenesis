@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 final class AudioPump {
     interface Sink { int write(short[] data, int offset, int count); }
     static final long TIMEOUT_NS = 250_000_000L;
+    static final String STALL = "Audio sink stalled";
     static boolean drain(short[] data, int count, Sink sink, BooleanSupplier cancelled,
                          LongSupplier clock, Runnable wait) throws IOException {
         if (count < 0 || count > data.length || (count & 1) != 0) throw new IOException("Invalid stereo PCM count");
@@ -20,7 +21,7 @@ final class AudioPump {
             if (n < 0 || n > count - offset || (n & 1) != 0) throw new IOException("Invalid audio write: " + n);
             if (n > 0) { offset += n; progress = clock.getAsLong(); }
             else {
-                if (clock.getAsLong() - progress >= TIMEOUT_NS) throw new IOException("Audio sink stalled");
+                if (clock.getAsLong() - progress >= TIMEOUT_NS) throw new IOException(STALL);
                 wait.run();
             }
         }
