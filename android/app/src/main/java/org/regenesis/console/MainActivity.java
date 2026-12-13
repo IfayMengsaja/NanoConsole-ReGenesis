@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
     private static final android.view.animation.PathInterpolator EMPH=new android.view.animation.PathInterpolator(.05f,.7f,.1f,1f),SNAP=new android.view.animation.PathInterpolator(.2f,0f,0f,1f),ACCEL=new android.view.animation.PathInterpolator(.3f,0f,.8f,.15f);
     private View[] tile=new View[0];
     private Stage stage;private TextView gameChip,bootTitle;private View boot;private TextView liveChip;private int gameTint;private android.animation.ObjectAnimator bootPulse;
-    private int focusIndex,lastW,lastH;private long actLockUntil;
+    private String[][] cardsRef;private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
         final boolean tight=getResources().getConfiguration().screenHeightDp<400; // short window (small phone in landscape): drop the description line and shrink cards
@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
             {"Metal Gear Solid 2","External port","Separate app with your own OBB data. Large storage needed.","#1D4C58","card_mgs2"},
             {"Metal Gear Solid 3","Reference only","Upstream is a PS3 data tool, not an Android game.","#665C2E","card_mgs3"},
             {"God Hand","Reference only","PC project. Its README lists Android as planned.","#CB602B","card_god_hand"}};
+        cardsRef=cards;
         final Runnable[] acts={this::launchDoom,()->choose.performClick(),this::showGow,this::showNfs3,this::showNfs,()->showMoreGames(3),()->showMoreGames(0),()->showMoreGames(4),()->showMoreGames(6),()->showMoreGames(7)};
         if(!isDoom()){
             if(th.layout==1){
@@ -282,6 +283,9 @@ public class MainActivity extends Activity {
             p.setShader(new RadialGradient(w*.05f,h*1.0f,r*.7f,0x2E000000|g,g,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
         }
     }
+    /** Packages behind each launcher card (same order as the cards); an empty list means the card is not an external port. */
+    private static final String[][] CARD_PKGS={{},{},{"com.luisxl.gowcollection"},{},{"com.nfsu1.androidevolved","com.nfsu2.androidevolved","com.nfsmw.androidevolved","com.nfscarbon.androidevolved"},{"com.armsx3","com.armsx3.play","com.daedalus.tlou.remastered"},{"com.ducvd89.bloodborne"},{"jp.konami.mgs2hd.shield"},{},{}};
+    private String portBadge(int k){String[] p=k<CARD_PKGS.length?CARD_PKGS[k]:new String[0];if(p.length==0)return "";for(String s:p)if(getPackageManager().getLaunchIntentForPackage(s)!=null)return " \u00B7 installed";return " \u00B7 not installed";}
     private android.graphics.drawable.Drawable chipBg(){return th.glass(dp(16),1);}
     /** Text size in px for chrome (chips, tag, dock): follows the system font scale up to 1.3 so the dock and chips keep fitting; titles and body text scale fully. */
     private float cs(float sp){return sp*getResources().getDisplayMetrics().density*Math.min(getResources().getConfiguration().fontScale,1.3f);}
@@ -299,7 +303,7 @@ public class MainActivity extends Activity {
     }
     /** Moves focus: the chosen card grows and gets the ring, the rest dim; the title crossfades with a short upward slide. */
     private void focusCard(int k,String[][] cards,TextView title,TextView sub,boolean animate){
-        focusIndex=k;focusTag.setText(cards[k][1]);if(ambient!=null)ambient.glow(Color.parseColor(cards[k][3]),animate);
+        focusIndex=k;focusTag.setText(cards[k][1]+portBadge(k));if(ambient!=null)ambient.glow(Color.parseColor(cards[k][3]),animate);
         for(int j=0;j<tile.length;j++){
             boolean on=j==k;tile[j].setForeground(on?th.focusRing(dp(10),dp(2)):null);
             float sc=on?focusScale:1f,al=on?1f:dimAlpha;
@@ -611,6 +615,6 @@ public class MainActivity extends Activity {
             }
         }catch(Exception|LinkageError e){result="Error: "+e.getMessage();}finally{if(opened){if(!isDoom()&&!NativeBridge.save())result+=" • Save failed";NativeBridge.close();}if(audio!=null){audio.release();}if(bitmap!=null)bitmap.recycle();if(rom!=null)rom.delete();if(doomTempDir!=null)doomTempDir.delete();final String finalResult=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){status.setText(finalResult);showGame(false);choose.setEnabled(true);demo.setEnabled(true);if(finishAfterStop)finish();}});}}
     @Override protected void onPause(){paused=true;touch.set(0);keys.set(0);super.onPause();}
-    @Override protected void onResume(){super.onResume();paused=false;}
+    @Override protected void onResume(){super.onResume();paused=false;if(cardsRef!=null&&focusTag!=null)focusTag.setText(cardsRef[focusIndex][1]+portBadge(focusIndex));} // a port installed or removed meanwhile
     @Override protected void onDestroy(){stop=true;super.onDestroy();}
 }

@@ -81,3 +81,24 @@ CI APK from the `audio-stall` branch, Freedoom 0.13.0, MEmu.
 - **Audio stall no longer ends the session.** A stalled `AudioTrack` write (250 ms without progress) used to throw and stop the game; it now pauses, flushes and restarts the track and counts the reset (shown as `audio resets` in the telemetry line). Cancellation and invalid writes still end the session; the unit tests for that are unchanged and pass. I could not provoke a stall again on MEmu, so the recovery path itself has not run.
 
 ![Load Game menu listing the saved slot](media/memu-doom-load.png)
+
+## Update 2026-12-13 (later): GBA input proof with a free game
+
+`Pong-Homebrew-GBA.gba` (8,884 bytes, SHA-256 `3c850319ddef6d237756dd64b85ddf3b75bf7c096feb2408ed1b2dd0a05a0158`) from the MIT-licensed `ZeroDayArcade/Pong-Homebrew-GBA` repository, imported through the picker on MEmu with the APK from PR 22. It is not in this repository.
+
+- It drew its menu and then a pong match (a point was scored on both sides; the CPU side won the first game while the paddle was not steered).
+- A held Down on the cross D-pad moved the menu cursor from PLAY GAME to SETTINGS, and a held Up moved it back. Start started a match. So D-pad and Start bits reach mGBA through the new controls.
+- Not checked: A, B, L, R, Select in a game; moving the paddle on purpose (the held-touch timing with adb was too coarse to steer it); audio; saves.
+
+![Pong on the GBA stage on MEmu](media/memu-gba-pong.png)
+
+### External port cards and launch (stand-in test)
+
+The tag pill on each external-port card now says `installed` or `not installed` (package check, refreshed when the launcher resumes). No upstream port APK was downloaded or run. Instead a tiny stand-in APK that I wrote (package `com.nfsu1.androidevolved`, one screen of text, not committed) was installed on MEmu:
+
+- Before: the NFS Most Wanted card read `EXTERNAL PORT · NOT INSTALLED`. After launching the stand-in once and pressing Back, it read `EXTERNAL PORT · INSTALLED`.
+- Play on that card opened the NFS list with `Underground · detected` and the other three `not detected`; choosing Underground brought the stand-in to the front.
+- This only proves the launcher side (detection, list, launch). MEmu is Android 9, which does not enforce package visibility, so the `<queries>` entries are not exercised; check on Android 11+. Whether any real port runs, and how, depends on the upstream APK and your own game files; none was available here.
+- Cards with no package (NFS III probe, Metal Gear Solid 3, God Hand) show no badge. Metal Gear Solid 2 uses `jp.konami.mgs2hd.shield`; Metal Gear Solid 1 goes through DuckStation from the Ports list.
+
+![NFS card after the stand-in was installed](media/memu-port-installed.png)
