@@ -71,3 +71,13 @@ CI APK from the `game-stage` branch (PR 21), MEmu as before. Designs: FigCraft v
 ![DOOM screen on MEmu](media/memu-doom-launcher.png)
 - **Test button (control test core).** The strip and boot overlay now say "Control test", not GBA. Two runs on MEmu: the first ended with "Error: Audio sink stalled" (AudioFlinger logged a buffer timeout at the same moment), the second ran steadily (`PSS 48 MiB`). Cause not investigated: it may be emulator audio timing right after install, or the 250 ms stall limit in `AudioPump` being strict. A stall ends the session, so this needs a look on a phone.
 - **Classic Light on the stage.** Chips, tag, dock and pills read well on white. The first light capture showed the D-pad, Stop and Save icons nearly invisible (white on white); fixed (ink colour follows the theme), re-checked in the next capture.
+
+## Update 2026-12-13 (night): DOOM save/load and audio, audio-stall recovery
+
+CI APK from the `audio-stall` branch, Freedoom 0.13.0, MEmu.
+
+- **Save and load worked.** From the game menu (Menu, stick down to Save Game, Use), slot 1 was saved: `files/doom-saves/<id>/game/prbmsav0.dsg` appeared in the app's private storage. After walking away from that spot, Menu then Load Game listed the slot as `SAVE0`; loading it put the view back exactly where it was saved (same frame as at save time). One slot, one level, one run.
+- **Audio reaches the mixer.** While DOOM ran, `dumpsys audio` listed an `AudioTrack` with `USAGE_GAME` in state `started`, and `dumpsys media.audio_flinger` showed that track active at 44.1 kHz with frames being consumed. It also showed 45,818 underrun frames after about 8 s on this emulator. Nobody listened to the output, so whether it sounds right is unchecked.
+- **Audio stall no longer ends the session.** A stalled `AudioTrack` write (250 ms without progress) used to throw and stop the game; it now pauses, flushes and restarts the track and counts the reset (shown as `audio resets` in the telemetry line). Cancellation and invalid writes still end the session; the unit tests for that are unchanged and pass. I could not provoke a stall again on MEmu, so the recovery path itself has not run.
+
+![Load Game menu listing the saved slot](media/memu-doom-load.png)
