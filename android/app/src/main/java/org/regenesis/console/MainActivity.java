@@ -167,20 +167,20 @@ public class MainActivity extends Activity {
     /** On-screen analog stick. The core reads digital buttons, so the stick maps to the four direction bits (8-way) with a dead zone; pushing to the rim also holds Run (bit 1). */
     private static final class AnalogStick extends View{
         interface Out{void set(int mask);}
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path tri=new Path();private final int accent;private final float d;private final Out out;
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path tri=new Path();private final int accent,ink;private final float d;private final Out out;
         private float kx,ky,cx,cy,travel,knobR;private int pointer=-1,lastMask;private Shader baseFill,knobFill;private android.animation.ValueAnimator back;
-        AnalogStick(Context c,int accent,Out out){super(c);this.accent=accent;this.out=out;d=c.getResources().getDisplayMetrics().density;setContentDescription("Move stick");}
+        AnalogStick(Context c,int accent,int ink,Out out){super(c);this.accent=accent;this.ink=ink&0xFFFFFF;this.out=out;d=c.getResources().getDisplayMetrics().density;setContentDescription("Move stick");}
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){
             cx=w/2f;cy=h/2f;float r=Math.min(w,h)/2f-d;knobR=r*.38f;travel=r-knobR-d*3;
-            baseFill=new RadialGradient(cx,cy,r,new int[]{0x10FFFFFF,0x24FFFFFF},null,Shader.TileMode.CLAMP);
+            baseFill=new RadialGradient(cx,cy,r,new int[]{0x10000000|ink,0x24000000|ink},null,Shader.TileMode.CLAMP);
             knobFill=new LinearGradient(0,-knobR,0,knobR,(accent&0xFFFFFF)|0xE6000000,((accent&0xFEFEFE)>>1)|0xE6000000,Shader.TileMode.CLAMP);
         }
         @Override protected void onDraw(Canvas c){
             float r=Math.min(getWidth(),getHeight())/2f-d;
             p.setStyle(Paint.Style.FILL);p.setShader(baseFill);c.drawCircle(cx,cy,r,p);p.setShader(null);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d);p.setColor(0x2EFFFFFF);c.drawCircle(cx,cy,r,p);
-            p.setColor(0x1AFFFFFF);c.drawCircle(cx,cy,travel*.62f,p);
-            p.setStyle(Paint.Style.FILL);p.setColor(0xB3E8EEFF);float t=d*4;
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d);p.setColor(0x4A000000|ink);c.drawCircle(cx,cy,r,p);
+            p.setColor(0x2A000000|ink);c.drawCircle(cx,cy,travel*.62f,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xB3000000|ink);float t=d*4;
             for(int i=0;i<4;i++){c.save();c.rotate(90f*i,cx,cy);tri.reset();tri.moveTo(cx,cy-r+d*7);tri.lineTo(cx-t,cy-r+d*7+t*1.4f);tri.lineTo(cx+t,cy-r+d*7+t*1.4f);tri.close();c.drawPath(tri,p);c.restore();}
             c.save();c.translate(cx+kx,cy+ky);
             p.setShader(knobFill);c.drawCircle(0,0,knobR,p);p.setShader(null);
@@ -229,14 +229,14 @@ public class MainActivity extends Activity {
     /** Cross-shaped D-pad drawn as one glass shape; the arm under the thumb lights up in the accent colour. Slides between arms, diagonals allowed. */
     private static final class DPad extends View{
         interface Out{void set(int mask);}
-        private final Paint fill=new Paint(Paint.ANTI_ALIAS_FLAG),rim=new Paint(Paint.ANTI_ALIAS_FLAG),hot=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path cross=new Path();private final RectF[] arms={new RectF(),new RectF(),new RectF(),new RectF()};private final float d;private final Out out;private int mask=-1,pointer=-1;private float cx,cy,half;
-        DPad(Context c,int accent,Out out){super(c);d=c.getResources().getDisplayMetrics().density;this.out=out;setContentDescription("D-pad");
+        private final Paint fill=new Paint(Paint.ANTI_ALIAS_FLAG),rim=new Paint(Paint.ANTI_ALIAS_FLAG),hot=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path cross=new Path();private final RectF[] arms={new RectF(),new RectF(),new RectF(),new RectF()};private final float d;private final Out out;private final int ink;private int mask=-1,pointer=-1;private float cx,cy,half;
+        DPad(Context c,int accent,int ink,Out out){super(c);this.ink=ink&0xFFFFFF;d=c.getResources().getDisplayMetrics().density;this.out=out;setContentDescription("D-pad");
             CornerPathEffect e=new CornerPathEffect(d*6);fill.setPathEffect(e);rim.setPathEffect(e);rim.setStyle(Paint.Style.STROKE);rim.setStrokeWidth(d*1.5f);rim.setStrokeJoin(Paint.Join.ROUND);hot.setPathEffect(e);hot.setColor((accent&0xFFFFFF)|0x80000000);}
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){float s=Math.min(w,h)-d*3,a=s/3f,x=(w-s)/2f,y=(h-s)/2f;cx=w/2f;cy=h/2f;half=s/2f;
             cross.reset();cross.moveTo(x+a,y);cross.lineTo(x+2*a,y);cross.lineTo(x+2*a,y+a);cross.lineTo(x+3*a,y+a);cross.lineTo(x+3*a,y+2*a);cross.lineTo(x+2*a,y+2*a);cross.lineTo(x+2*a,y+3*a);cross.lineTo(x+a,y+3*a);cross.lineTo(x+a,y+2*a);cross.lineTo(x,y+2*a);cross.lineTo(x,y+a);cross.lineTo(x+a,y+a);cross.close();
             arms[0].set(x+a,y,x+2*a,y+a);arms[1].set(x+a,y+2*a,x+2*a,y+3*a);arms[2].set(x,y+a,x+a,y+2*a);arms[3].set(x+2*a,y+a,x+3*a,y+2*a);
-            fill.setShader(new LinearGradient(0,y,0,y+s,new int[]{0x38FFFFFF,0x14FFFFFF,0x0AFFFFFF},new float[]{0,.5f,1},Shader.TileMode.CLAMP));
-            rim.setShader(new LinearGradient(x,y,x+s,y+s,new int[]{0x99FFFFFF,0x1AFFFFFF,0x59FFFFFF},new float[]{0,.5f,1},Shader.TileMode.CLAMP));}
+            fill.setShader(new LinearGradient(0,y,0,y+s,new int[]{0x38000000|ink,0x14000000|ink,0x0A000000|ink},new float[]{0,.5f,1},Shader.TileMode.CLAMP));
+            rim.setShader(new LinearGradient(x,y,x+s,y+s,new int[]{0x99000000|ink,0x2A000000|ink,0x59000000|ink},new float[]{0,.5f,1},Shader.TileMode.CLAMP));}
         @Override protected void onDraw(Canvas c){c.drawPath(cross,fill);c.save();c.clipPath(cross);int m=Math.max(mask,0);if((m&(1<<4))!=0)c.drawRect(arms[0],hot);if((m&(1<<5))!=0)c.drawRect(arms[1],hot);if((m&(1<<6))!=0)c.drawRect(arms[2],hot);if((m&(1<<7))!=0)c.drawRect(arms[3],hot);c.restore();c.drawPath(cross,rim);}
         @Override public boolean onTouchEvent(MotionEvent e){
             switch(e.getActionMasked()){
@@ -337,8 +337,8 @@ public class MainActivity extends Activity {
             if(names[0].equals("@top")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(46)));continue;} // lines R up with L
             LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);r.setGravity(Gravity.CENTER_HORIZONTAL);
             for(String n:names){
-                if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}
-                else if(n.equals("@dpad")){final int dm=(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new DPad(this,th.accent,m->touch.updateAndGet(x->(x&~dm)|m)),margins(dp(4),dp(8),dp(4),dp(4),0,dp(124),dp(124)));}
+                if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,th.light()?0x18202E:0xE8EEFF,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}
+                else if(n.equals("@dpad")){final int dm=(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new DPad(this,th.accent,th.light()?0x18202E:0xFFFFFF,m->touch.updateAndGet(x->(x&~dm)|m)),margins(dp(4),dp(8),dp(4),dp(4),0,dp(124),dp(124)));}
                 else if(n.equals("@fire")){FrameLayout f=new FrameLayout(this);f.setMotionEventSplittingEnabled(true);
                     f.addView(padRound("Run",1,0xFFC9D3DA,40,12),fl(40,2,0,Gravity.START|Gravity.BOTTOM,52));f.addView(padRound("Use",8,0xFF3AB86B,44,13),fl(44,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("Fire",9,0xFFE5503A,76,18),fl(76,0,0,Gravity.END|Gravity.BOTTOM,0));
                     r.addView(f,margins(dp(4),dp(4),dp(4),dp(4),0,dp(124),dp(152)));}
@@ -366,7 +366,7 @@ public class MainActivity extends Activity {
     /** Puts a small drawable-nodpi icon (96 px source, drawn at 20 dp) left of the label; a missing icon is skipped. */
     private Button icon(Button b,String name){
         int id=getResources().getIdentifier(name,"drawable",getPackageName());
-        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));b.setCompoundDrawables(d,null,null,null);b.setCompoundDrawablePadding(dp(6));}
+        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));d.setTint(th.fg);b.setCompoundDrawables(d,null,null,null);b.setCompoundDrawablePadding(dp(6));}
         return b;
     }
     /** Card art from res/drawable-nodpi (320x400, no rescale at decode); falls back to a drawn gradient if the file is missing. */

@@ -69,3 +69,5 @@ CI APK from the `game-stage` branch (PR 21), MEmu as before. Designs: FigCraft v
 ![DOOM stage on MEmu](media/memu-doom-stage.png)
 ![GBA stage on MEmu, up arm held](media/memu-gba-stage.png)
 ![DOOM screen on MEmu](media/memu-doom-launcher.png)
+- **Test button (control test core).** The strip and boot overlay now say "Control test", not GBA. Two runs on MEmu: the first ended with "Error: Audio sink stalled" (AudioFlinger logged a buffer timeout at the same moment), the second ran steadily (`PSS 48 MiB`). Cause not investigated: it may be emulator audio timing right after install, or the 250 ms stall limit in `AudioPump` being strict. A stall ends the session, so this needs a look on a phone.
+- **Classic Light on the stage.** Chips, tag, dock and pills read well on white. The first light capture showed the D-pad, Stop and Save icons nearly invisible (white on white); fixed (ink colour follows the theme), re-checked in the next capture.
