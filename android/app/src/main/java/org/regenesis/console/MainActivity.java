@@ -95,7 +95,15 @@ public class MainActivity extends Activity {
             focusCard(b==null?0:Math.max(0,Math.min(b.getInt("focus",0),cards.length-1)),cards,focusTitle,focusSub,false);
             for(int i=0;i<tile.length;i++){final int k=i;tile[i].setFocusable(true);tile[i].setOnFocusChangeListener((v,has)->{if(has&&focusIndex!=k)focusCard(k,cards,focusTitle,focusSub,true);});}
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
-        }else{focusTag.setVisibility(View.GONE);focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
+        }else{focusTag.setVisibility(View.GONE);focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");
+            // hero: the cover with the focus ring, next to what the screen offers; the backdrop glows in the DOOM colour
+            ambient.glow(0xFFC2452E,false);
+            LinearLayout hero=new LinearLayout(this);hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(14),dp(tight?2:8),0,dp(4));
+            int cid=getResources().getIdentifier("card_doom","drawable",getPackageName());
+            if(cid!=0){ImageView cv=new ImageView(this);cv.setImageResource(cid);cv.setScaleType(ImageView.ScaleType.CENTER_CROP);roundClip(cv,dp(16));cv.setForeground(th.focusRing(dp(16),dp(2)));hero.addView(cv,new LinearLayout.LayoutParams(dp(tight?64:132),dp(tight?80:165)));}
+            LinearLayout facts=new LinearLayout(this);facts.setOrientation(1);facts.setPadding(dp(16),0,0,0);
+            for(String f:new String[]{"Touch pad with analog stick","Freedoom or your own IWAD","Saves from the game menu"}){TextView c=chip(f);c.setTextColor(th.fg);facts.addView(c,margins(0,dp(3),0,dp(3),0,-2,-2));}
+            hero.addView(facts);launcher.addView(hero);}
         // status line (messages from the session and ports)
         status=new TextView(this);status.setTextColor(th.muted());status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
         launcher.addView(status,margins(0,dp(4),0,dp(8)));
@@ -122,7 +130,7 @@ public class MainActivity extends Activity {
         LinearLayout mid=new LinearLayout(this);mid.setOrientation(1);mid.addView(strip,margins(0,dp(2),0,dp(6)));mid.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
         if(!isDoom()){LinearLayout ss=new LinearLayout(this);ss.setGravity(Gravity.CENTER_HORIZONTAL);addControl(ss,"Select",2);addControl(ss,"Start",3);mid.addView(ss);}
         String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@gap"},{"@stick"},{"Back"}}:new String[][]{{"Stop","Save"},{"L"},{"@gap"},{"@dpad"}};
-        String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"@gap"},{"@fire"},{"Prev","Next"}}:new String[][]{{"R"},{"@gap"},{"@ab"}};
+        String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"@gap"},{"@fire"},{"Prev","Next"}}:new String[][]{{"@top"},{"R"},{"@gap"},{"@ab"}};
         LinearLayout left=padColumn(leftRows),right=padColumn(rightRows);
         if(land){game.addView(left,new LinearLayout.LayoutParams(dp(132),-1));game.addView(mid,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(132),-1));}
         else{game.addView(mid,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bottom=new LinearLayout(this);bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));bottom.addView(right,new LinearLayout.LayoutParams(0,-2,1));game.addView(bottom);}
@@ -213,8 +221,8 @@ public class MainActivity extends Activity {
             for(int i=0;i<getChildCount();i++){View c=getChildAt(i);c.layout(x,y,x+f[0],y+f[1]);roundClip(c,d*10);}
             rim=new LinearGradient(r.left,r.top,r.right,r.bottom,new int[]{0x99FFFFFF,0x1AFFFFFF,0x59FFFFFF},new float[]{0,.5f,1},Shader.TileMode.CLAMP);}
         @Override protected void onDraw(Canvas c){
-            p.setShader(null);p.setStyle(Paint.Style.STROKE);float step=d*4;p.setStrokeWidth(step+1);
-            for(int i=1;i<=8;i++){float f=1f-(i-1)/8f;p.setColor(((int)(0x5A*f*f)<<24)|tint);float o=i*step-step/2;c.drawRoundRect(r.left-o,r.top-o,r.right+o,r.bottom+o,d*10+o,d*10+o,p);}
+            p.setShader(null);p.setStyle(Paint.Style.STROKE);float step=d*2;p.setStrokeWidth(step+1);
+            for(int i=1;i<=18;i++){float f=1f-(i-1)/18f;p.setColor(((int)(0x48*f*f*f)<<24)|tint);float o=i*step-step/2;c.drawRoundRect(r.left-o,r.top-o,r.right+o,r.bottom+o,d*10+o,d*10+o,p);}
         }
         @Override protected void dispatchDraw(Canvas c){super.dispatchDraw(c);p.setShader(rim);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d*1.5f);float h=d*.75f;c.drawRoundRect(r.left+h,r.top+h,r.right-h,r.bottom-h,d*10,d*10,p);p.setShader(null);}
     }
@@ -321,18 +329,19 @@ public class MainActivity extends Activity {
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setMotionEventSplittingEnabled(true);
         for(String[] names:rows){
             if(names[0].equals("@gap")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1));continue;}
+            if(names[0].equals("@top")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(46)));continue;} // lines R up with L
             LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);r.setGravity(Gravity.CENTER_HORIZONTAL);
             for(String n:names){
                 if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}
                 else if(n.equals("@dpad")){final int dm=(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new DPad(this,th.accent,m->touch.updateAndGet(x->(x&~dm)|m)),margins(dp(4),dp(8),dp(4),dp(4),0,dp(124),dp(124)));}
                 else if(n.equals("@fire")){FrameLayout f=new FrameLayout(this);f.setMotionEventSplittingEnabled(true);
-                    f.addView(padRound("Run",1,0xFFC9D3DA,42,12),fl(42,2,0,Gravity.START|Gravity.BOTTOM,56));f.addView(padRound("Use",8,0xFF3AB86B,48,13),fl(48,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("Fire",9,0xFFE5503A,84,18),fl(84,0,0,Gravity.END|Gravity.BOTTOM,0));
+                    f.addView(padRound("Run",1,0xFFC9D3DA,40,12),fl(40,2,0,Gravity.START|Gravity.BOTTOM,52));f.addView(padRound("Use",8,0xFF3AB86B,44,13),fl(44,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("Fire",9,0xFFE5503A,76,18),fl(76,0,0,Gravity.END|Gravity.BOTTOM,0));
                     r.addView(f,margins(dp(4),dp(4),dp(4),dp(4),0,dp(124),dp(152)));}
                 else if(n.equals("@ab")){FrameLayout f=new FrameLayout(this);f.setMotionEventSplittingEnabled(true);
                     f.addView(padRound("B",0,0xFFE5503A,56,18),fl(56,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("A",8,0xFF3AB86B,64,18),fl(64,0,0,Gravity.END|Gravity.TOP,0));
                     r.addView(f,margins(dp(4),dp(4),dp(4),dp(4),0,dp(124),dp(120)));}
-                else if(n.equals("Stop"))r.addView(icon(button("Stop",()->stop=true),"ic_stop"),margins(dp(4),dp(4),dp(4),dp(4),1));
-                else if(n.equals("Save"))r.addView(icon(button("Save",()->saveRequested=true),"ic_save"),margins(dp(4),dp(4),dp(4),dp(4),1));
+                else if(n.equals("Stop"))r.addView(cd(icon(button(names.length>1?"":"Stop",()->stop=true),"ic_stop"),"Stop"),margins(dp(4),dp(4),dp(4),dp(4),1));
+                else if(n.equals("Save"))r.addView(cd(icon(button(names.length>1?"":"Save",()->saveRequested=true),"ic_save"),"Save"),margins(dp(4),dp(4),dp(4),dp(4),1));
                 else addControl(r,n,padId(n));}
             col.addView(r);}
         return col;
@@ -542,6 +551,7 @@ public class MainActivity extends Activity {
             final String msg=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){gowBusy=false;gow.setEnabled(true);status.setText(msg);}});
         },"gow-profile-write").start();
     }
+    private Button cd(Button b,String d){b.setContentDescription(d);return b;}
     private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setTextColor(th.fg);b.setMinHeight(dp(38));b.setMinimumHeight(dp(38));b.setStateListAnimator(null);b.setBackground(th.glass(dp(19),1));b.setOnClickListener(v->r.run());return b;}
     private void bit(AtomicInteger mask,int id,boolean down){int b=1<<id;mask.updateAndGet(x->down?x|b:x&~b);}
     /** Pill-shaped glass pad button (Menu, Map, L, R, Select ...). */
