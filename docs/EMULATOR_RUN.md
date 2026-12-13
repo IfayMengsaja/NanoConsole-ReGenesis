@@ -63,7 +63,8 @@ CI APK from the `game-stage` branch (PR 21), MEmu as before. Designs: FigCraft v
 - **Stage.** The picture keeps its aspect ratio in a rounded glass bezel with a halo in the game colour (red for DOOM, blue for GBA), plus a title chip, a live memory chip, and a boot overlay (cover, name, pulse) until the first frame. The overlay faded too fast to capture on this emulator, so its look is unchecked.
 - **Controls.** Glass pill and round buttons, pressed state darkens, short haptic tick on touch-down (haptics not testable on the emulator). DOOM: Fire is now a large round button. GBA: a cross D-pad drawn as one shape; a held touch on its up arm lit that arm.
 - **Rounded corners on the surface.** The game surface was clipped to rounded corners on Android 9 (emulator). Older Android versions may stay square.
-- Not checked: DOOM audio and save/load, multi-touch (stick plus Fire, D-pad plus A), portrait and 320 dp layouts of the new stage, other themes on the stage, a physical phone.
+- **Portrait, 320 dp wide (emulator `wm size 540x960`, density 270, restored afterwards).** A first build lost the picture there because a weighted spacer in the pad columns took all the height; fixed (spacer only in landscape) and re-checked with the GBA ROM: strip, stage, Select/Start and both pad columns fit.
+- Not checked: DOOM audio and save/load, multi-touch (stick plus Fire, D-pad plus A), DOOM stage in portrait, other themes on the stage, a physical phone.
 
 ![DOOM stage on MEmu](media/memu-doom-stage.png)
 ![GBA stage on MEmu, up arm held](media/memu-gba-stage.png)
