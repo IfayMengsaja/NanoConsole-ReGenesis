@@ -26,3 +26,7 @@ Redistributing changes to code without a licence is not permitted, so these are 
 ## How to check on a device
 
 Use the port's own driver probe, then `scripts/profile-memory.py` for PSS (see `docs/EXTERNAL_PORTS.md`). Frame timing needs a separate Perfetto run.
+
+## God Hand: Rearmed (GHR)
+
+The upstream tester build (`9eff5da`, GPL licence) is a **Windows** program (`GHR.exe`, about 190 MB, plus SDL3 and a PCSX2 GS renderer DLL). On first start it asks for the user's own USA disc image (SLUS-21503); it ships no game data. The upstream README lists Android under "Coming Soon" and its build guide covers Windows and Linux only. So there is nothing to install on a phone today, and ReGenesis keeps God Hand as a reference card. An Android build would mean porting a PS2 recompilation and its GS renderer to ARM with Vulkan 1.1 and about 4 GB of memory, which should be agreed with the upstream maintainers rather than forked here.

@@ -102,3 +102,13 @@ The tag pill on each external-port card now says `installed` or `not installed` 
 - Cards with no package (NFS III probe, Metal Gear Solid 3, God Hand) show no badge. Metal Gear Solid 2 uses `jp.konami.mgs2hd.shield`; Metal Gear Solid 1 goes through DuckStation from the Ports list.
 
 ![NFS card after the stand-in was installed](media/memu-port-installed.png)
+
+### God of War Collection port opened from ReGenesis (real upstream APK)
+
+The upstream APK `GodOfWarCollection-Android-v0.1.5.apk` (package `com.luisxl.gowcollection`, SHA-256 `f95c4ece…ad87`, debug-signed, arm64-v8a, minSdk 28, requires Vulkan 1.1) was supplied by the project owner. It asks for storage, internet and install-packages permissions; it was installed on the MEmu emulator only, after reading its manifest.
+
+- The card tag changed to `EXTERNAL PORT · INSTALLED`, Play showed the 4 GB preset note, Open Port started the port's own launcher (splash, then the main screen).
+- The port's screen reads "Copy the God of War Collection folder from the PC to the phone · missing: the folder God of War Collection". Install the game / Play stays disabled until the owner's own copy of the game is in that folder.
+- Not tested: the game itself (no game files here, and none were taken from third-party download sites), Vulkan rendering on this emulator, performance, memory.
+
+![The port's own launcher, waiting for the user's game folder](media/memu-gow-port-launcher.png)
