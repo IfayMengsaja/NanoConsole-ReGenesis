@@ -35,6 +35,8 @@ Real captures of the alpha APK from CI, not mockups. MEmu is an emulator, so the
 ![Retro Night launcher on MEmu](docs/media/memu-launcher.png)
 ![Amber CRT on MEmu](docs/media/memu-amber-crt.png)
 ![Classic Light, List layout on MEmu](docs/media/memu-classic-light-list.png)
+![DOOM stage on MEmu](docs/media/memu-doom-stage.png)
+![GBA stage on MEmu](docs/media/memu-gba-stage.png)
 
 - Glass surfaces: translucent fill, hairline edge and a faint specular band. The app draws them without a blur pass, so they cost no extra memory. FigCraft uses a real background blur.
 - The upper backdrop glow takes its colour from the focused cover.
