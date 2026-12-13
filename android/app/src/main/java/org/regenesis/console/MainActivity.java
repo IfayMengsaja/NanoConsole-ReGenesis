@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         if(!isDoom()){LinearLayout ss=new LinearLayout(this);ss.setGravity(Gravity.CENTER_HORIZONTAL);addControl(ss,"Select",2);addControl(ss,"Start",3);mid.addView(ss);}
         String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@gap"},{"@stick"},{"Back"}}:new String[][]{{"Stop","Save"},{"L"},{"@gap"},{"@dpad"}};
         String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"@gap"},{"@fire"},{"Prev","Next"}}:new String[][]{{"@top"},{"R"},{"@gap"},{"@ab"}};
-        LinearLayout left=padColumn(leftRows),right=padColumn(rightRows);
+        LinearLayout left=padColumn(leftRows,land),right=padColumn(rightRows,land);
         if(land){game.addView(left,new LinearLayout.LayoutParams(dp(132),-1));game.addView(mid,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(132),-1));}
         else{game.addView(mid,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bottom=new LinearLayout(this);bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));bottom.addView(right,new LinearLayout.LayoutParams(0,-2,1));game.addView(bottom);}
         root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(dp(24)+insets.getSystemWindowInsetLeft(),dp(12)+insets.getSystemWindowInsetTop(),dp(24)+insets.getSystemWindowInsetRight(),dp(12)+insets.getSystemWindowInsetBottom()); return insets; });
@@ -325,10 +325,10 @@ public class MainActivity extends Activity {
     private float focusScale=1.14f,dimAlpha=.72f;private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
     private LinearLayout launcher,game;
     private int padId(String n){switch(n){case "←":return 6;case "↑":return 4;case "↓":return 5;case "→":return 7;case "B":case "Back":return 0;case "A":case "Use":return 8;case "L":return 10;case "R":return 11;case "Select":case "Map":return 2;case "Start":case "Menu":return 3;case "Fire":return 9;case "Run":return 1;case "Prev":return 12;case "Next":return 13;default:return -1;}}
-    private LinearLayout padColumn(String[][] rows){
+    private LinearLayout padColumn(String[][] rows,boolean land){
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setMotionEventSplittingEnabled(true);
         for(String[] names:rows){
-            if(names[0].equals("@gap")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1));continue;}
+            if(names[0].equals("@gap")){if(land)col.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1));continue;} // portrait columns wrap their height: a weighted gap would swallow the screen
             if(names[0].equals("@top")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(46)));continue;} // lines R up with L
             LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);r.setGravity(Gravity.CENTER_HORIZONTAL);
             for(String n:names){
