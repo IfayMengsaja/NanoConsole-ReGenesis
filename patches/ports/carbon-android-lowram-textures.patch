@@ -1,0 +1,24 @@
+diff --git a/native/vulkan.cpp b/native/vulkan.cpp
+index 713bd99..ecfeb77 100644
+--- a/native/vulkan.cpp
++++ b/native/vulkan.cpp
+@@ -1,5 +1,6 @@
+ // The title's Direct3D 8 calls drawn with Vulkan 1.1, dynamic rendering and a timeline semaphore. The SDK's
+ // translated shaders are HLSL, which glslang turns into SPIR-V (vk_shader.cpp).
++#include <unistd.h>
+ #include <volk.h>
+ #include <android/native_window.h>
+ #include <dlfcn.h>
+@@ -4043,9 +4044,10 @@ void VulkanBackend::UploadGammaRamp() {
+ // thousand of those ran a phone out of memory within minutes (#17)
+ void VulkanBackend::ReleaseOldTextures() {
+     constexpr uint64_t kSweepEvery = 60;
+-    constexpr size_t kTexturesKept = 1024;  // a phone has less memory than a PC: fewer kept
++    static const bool lowRam = sysconf(_SC_PHYS_PAGES) * (uint64_t)sysconf(_SC_PAGESIZE) <= (4608ull << 20);
++    const size_t kTexturesKept = lowRam ? 512 : 1024;
+     constexpr uint64_t kIdleFrames = 600;
+-    constexpr VkDeviceSize kTextureBytes = 384ull << 20;
++    const VkDeviceSize kTextureBytes = (lowRam ? 192ull : 384ull) << 20;
+     if (presents_ % kSweepEvery != 0) return;
+     VkDeviceSize bytes = 0;
+     for (const auto& [key, t] : textures_) bytes += t.img.mem.size;
