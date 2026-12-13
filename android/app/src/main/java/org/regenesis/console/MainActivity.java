@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     // Motion tokens: Material 3 emphasized-decelerate for things entering, a fast "snap" ease for focus, accelerate for things leaving.
     private static final android.view.animation.PathInterpolator EMPH=new android.view.animation.PathInterpolator(.05f,.7f,.1f,1f),SNAP=new android.view.animation.PathInterpolator(.2f,0f,0f,1f),ACCEL=new android.view.animation.PathInterpolator(.3f,0f,.8f,.15f);
     private View[] tile=new View[0];
-    private Stage stage;private View boot;private TextView liveChip;private int gameTint;private android.animation.ObjectAnimator bootPulse;
+    private Stage stage;private TextView gameChip,bootTitle;private View boot;private TextView liveChip;private int gameTint;private android.animation.ObjectAnimator bootPulse;
     private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
@@ -124,9 +124,9 @@ public class MainActivity extends Activity {
         // stage: the picture in a glass bezel with a halo in the game's colour; a boot overlay covers it until the first frame
         gameTint=isDoom()?0xC2452E:0x4A5FD4;stage=new Stage(this,gameTint);stage.addView(screen);boot=buildBoot();stage.addView(boot);
         LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);
-        android.text.SpannableString nm=new android.text.SpannableString("\u25CF  "+(isDoom()?"DOOM \u00B7 PrBoom core":"GBA \u00B7 mGBA core"));nm.setSpan(new android.text.style.ForegroundColorSpan(th.accent),0,1,0);
-        TextView gameName=chip("");gameName.setText(nm);gameName.setTextColor(th.fg);strip.addView(gameName);strip.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        gameChip=chip("");gameChip.setTextColor(th.fg);strip.addView(gameChip);strip.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
         liveChip=chip("Starting\u2026");strip.addView(liveChip);
+        labelGame(false);
         LinearLayout mid=new LinearLayout(this);mid.setOrientation(1);mid.addView(strip,margins(0,dp(2),0,dp(6)));mid.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
         if(!isDoom()){LinearLayout ss=new LinearLayout(this);ss.setGravity(Gravity.CENTER_HORIZONTAL);addControl(ss,"Select",2);addControl(ss,"Start",3);mid.addView(ss);}
         String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@gap"},{"@stick"},{"Back"}}:new String[][]{{"Stop","Save"},{"L"},{"@gap"},{"@dpad"}};
@@ -255,11 +255,16 @@ public class MainActivity extends Activity {
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_HORIZONTAL);
         int id=getResources().getIdentifier(isDoom()?"card_doom":"card_handheld","drawable",getPackageName());
         if(id!=0){ImageView iv=new ImageView(this);iv.setImageResource(id);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);roundClip(iv,dp(12));col.addView(iv,new LinearLayout.LayoutParams(dp(64),dp(80)));}
-        TextView t=new TextView(this);t.setText(isDoom()?"DOOM":"GBA");t.setTypeface(display());t.setTextColor(th.fg);t.setTextSize(18);t.setLetterSpacing(.06f);t.setPadding(0,dp(10),0,dp(8));col.addView(t);
+        TextView t=bootTitle=new TextView(this);t.setTypeface(display());t.setTextColor(th.fg);t.setTextSize(18);t.setLetterSpacing(.06f);t.setPadding(0,dp(10),0,dp(8));col.addView(t);
         FrameLayout track=new FrameLayout(this);track.setBackground(th.glass(dp(2),1));track.setClipChildren(true);View pulse=new View(this);pulse.setBackgroundColor(th.accent);track.addView(pulse,new FrameLayout.LayoutParams(dp(40),-1));
         bootPulse=android.animation.ObjectAnimator.ofFloat(pulse,"translationX",0,dp(80));bootPulse.setDuration(700);bootPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);bootPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         col.addView(track,new LinearLayout.LayoutParams(dp(120),dp(3)));
         f.addView(col,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));return f;
+    }
+    /** Names what is starting in the strip chip and the boot overlay: the real core, or the control test. */
+    private void labelGame(boolean diagnostic){
+        android.text.SpannableString nm=new android.text.SpannableString("\u25CF  "+(diagnostic?"Control test \u00B7 built-in":isDoom()?"DOOM \u00B7 PrBoom core":"GBA \u00B7 mGBA core"));nm.setSpan(new android.text.style.ForegroundColorSpan(th.accent),0,1,0);
+        gameChip.setText(nm);if(bootTitle!=null)bootTitle.setText(diagnostic?"CONTROL TEST":isDoom()?"DOOM":"GBA");
     }
     private void showBoot(){liveChip.setText("Starting\u2026");stage.setTint(gameTint);if(ambient!=null)ambient.glow(0xFF000000|gameTint,true);boot.animate().cancel();boot.setAlpha(1f);boot.setVisibility(View.VISIBLE);if(animationsOn())bootPulse.start();}
     private void hideBoot(){if(bootPulse!=null)bootPulse.cancel();boot.animate().setStartDelay(0).alpha(0).setDuration(animationsOn()?320:0).withEndAction(()->boot.setVisibility(View.GONE)).start();}
@@ -552,7 +557,7 @@ public class MainActivity extends Activity {
         },"gow-profile-write").start();
     }
     private Button cd(Button b,String d){b.setContentDescription(d);return b;}
-    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setTextColor(th.fg);b.setMinHeight(dp(38));b.setMinimumHeight(dp(38));b.setStateListAnimator(null);b.setBackground(th.glass(dp(19),1));b.setOnClickListener(v->r.run());return b;}
+    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(th.fg);b.setMinHeight(dp(38));b.setMinimumHeight(dp(38));b.setStateListAnimator(null);b.setBackground(th.glass(dp(19),1));b.setOnClickListener(v->r.run());return b;}
     private void bit(AtomicInteger mask,int id,boolean down){int b=1<<id;mask.updateAndGet(x->down?x|b:x&~b);}
     /** Pill-shaped glass pad button (Menu, Map, L, R, Select ...). */
     private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(12);b.setTextColor(th.fg);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setStateListAnimator(null);
@@ -564,7 +569,7 @@ public class MainActivity extends Activity {
         if(request==GOW_WRITE){if(result==RESULT_OK&&data!=null&&data.getData()!=null)writeGow(data.getData());else{gowExport=null;gowSource=null;gowBusy=false;gow.setEnabled(true);}return;}
         if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null)start(data.getData(),false);}
     private void message(String s){runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())status.setText(s);});}
-    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;showBoot();showGame(true);stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
+    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;labelGame(diagnostic);showBoot();showGame(true);stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
         worker=new Thread(()->runGame(uri,diagnostic),"emulation");worker.start();}
     private File importRom(Uri uri,MessageDigest digest)throws Exception{File dir=new File(getCacheDir(),isDoom()?"doom-content":"content");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cache unavailable");File tmp=File.createTempFile("rom-",isDoom()?".wad":".gba",dir);
         try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("File not readable");byte[] buf=new byte[65536];long count=0;int n;while((n=in.read(buf))!=-1){if(stop)throw new IOException("Import cancelled");count+=n;if(count>MAX_ROM)throw new IOException("ROM exceeds 64 MiB");digest.update(buf,0,n);out.write(buf,0,n);}if(count==0)throw new IOException("Empty ROM");if(isDoom())WadPreflight.inspect(tmp);return tmp;}catch(Exception e){tmp.delete();throw e;}}
