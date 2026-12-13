@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     // Motion tokens: Material 3 emphasized-decelerate for things entering, a fast "snap" ease for focus, accelerate for things leaving.
     private static final android.view.animation.PathInterpolator EMPH=new android.view.animation.PathInterpolator(.05f,.7f,.1f,1f),SNAP=new android.view.animation.PathInterpolator(.2f,0f,0f,1f),ACCEL=new android.view.animation.PathInterpolator(.3f,0f,.8f,.15f);
     private View[] tile=new View[0];
+    private Stage stage;private TextView gameChip,bootTitle;private View boot;private TextView liveChip;private int gameTint;private android.animation.ObjectAnimator bootPulse;
     private int focusIndex,lastW,lastH;private long actLockUntil;
     @Override public void onCreate(Bundle b){super.onCreate(b);
         th=UiTheme.load(this);bg=th.bg;fg=th.fg;lastW=getResources().getConfiguration().screenWidthDp;lastH=getResources().getConfiguration().screenHeightDp;
@@ -94,7 +95,15 @@ public class MainActivity extends Activity {
             focusCard(b==null?0:Math.max(0,Math.min(b.getInt("focus",0),cards.length-1)),cards,focusTitle,focusSub,false);
             for(int i=0;i<tile.length;i++){final int k=i;tile[i].setFocusable(true);tile[i].setOnFocusChangeListener((v,has)->{if(has&&focusIndex!=k)focusCard(k,cards,focusTitle,focusSub,true);});}
             gow=new Button(this); // keeps the GoW export busy-flag handling null-safe
-        }else{focusTag.setVisibility(View.GONE);focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");}
+        }else{focusTag.setVisibility(View.GONE);focusTitle.setText("DOOM");focusSub.setText("PrBoom core • original IWAD or Freedoom • save from the game menu");
+            // hero: the cover with the focus ring, next to what the screen offers; the backdrop glows in the DOOM colour
+            ambient.glow(0xFFC2452E,false);
+            LinearLayout hero=new LinearLayout(this);hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(14),dp(tight?2:8),0,dp(4));
+            int cid=getResources().getIdentifier("card_doom","drawable",getPackageName());
+            if(cid!=0){ImageView cv=new ImageView(this);cv.setImageResource(cid);cv.setScaleType(ImageView.ScaleType.CENTER_CROP);roundClip(cv,dp(16));cv.setForeground(th.focusRing(dp(16),dp(2)));hero.addView(cv,new LinearLayout.LayoutParams(dp(tight?64:132),dp(tight?80:165)));}
+            LinearLayout facts=new LinearLayout(this);facts.setOrientation(1);facts.setPadding(dp(16),0,0,0);
+            for(String f:new String[]{"Touch pad with analog stick","Freedoom or your own IWAD","Saves from the game menu"}){TextView c=chip(f);c.setTextColor(th.fg);facts.addView(c,margins(0,dp(3),0,dp(3),0,-2,-2));}
+            hero.addView(facts);launcher.addView(hero);}
         // status line (messages from the session and ports)
         status=new TextView(this);status.setTextColor(th.muted());status.setTextSize(12);status.setMaxLines(2);status.setText("Offline • other ports run as separate apps");
         launcher.addView(status,margins(0,dp(4),0,dp(8)));
@@ -112,11 +121,19 @@ public class MainActivity extends Activity {
         screen=new SurfaceView(this);
         final boolean land=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
         game=new LinearLayout(this);game.setOrientation(land?0:1);game.setVisibility(View.GONE);root.addView(game,new LinearLayout.LayoutParams(-1,-1));
-        String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@stick"}}:new String[][]{{"Stop","Save"},{"L","Select"},{"←","↑"},{"↓","→"}};
-        String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"Fire","Run"},{"Use","Back"},{"Prev","Next"}}:new String[][]{{"R","Start"},{"B","A"}};
-        LinearLayout left=padColumn(leftRows),right=padColumn(rightRows);
-        if(land){game.addView(left,new LinearLayout.LayoutParams(dp(132),-1));game.addView(screen,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(132),-1));}
-        else{game.addView(screen,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bottom=new LinearLayout(this);bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));bottom.addView(right,new LinearLayout.LayoutParams(0,-2,1));game.addView(bottom);}
+        // stage: the picture in a glass bezel with a halo in the game's colour; a boot overlay covers it until the first frame
+        gameTint=isDoom()?0xC2452E:0x4A5FD4;stage=new Stage(this,gameTint);stage.addView(screen);boot=buildBoot();stage.addView(boot);
+        LinearLayout strip=new LinearLayout(this);strip.setGravity(Gravity.CENTER_VERTICAL);
+        gameChip=chip("");gameChip.setTextColor(th.fg);strip.addView(gameChip);strip.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        liveChip=chip("Starting\u2026");strip.addView(liveChip);
+        labelGame(false);
+        LinearLayout mid=new LinearLayout(this);mid.setOrientation(1);mid.addView(strip,margins(0,dp(2),0,dp(6)));mid.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        if(!isDoom()){LinearLayout ss=new LinearLayout(this);ss.setGravity(Gravity.CENTER_HORIZONTAL);addControl(ss,"Select",2);addControl(ss,"Start",3);mid.addView(ss);}
+        String[][] leftRows=isDoom()?new String[][]{{"Stop"},{"@gap"},{"@stick"},{"Back"}}:new String[][]{{"Stop","Save"},{"L"},{"@gap"},{"@dpad"}};
+        String[][] rightRows=isDoom()?new String[][]{{"Menu","Map"},{"@gap"},{"@fire"},{"Prev","Next"}}:new String[][]{{"@top"},{"R"},{"@gap"},{"@ab"}};
+        LinearLayout left=padColumn(leftRows,land),right=padColumn(rightRows,land);
+        if(land){game.addView(left,new LinearLayout.LayoutParams(dp(132),-1));game.addView(mid,new LinearLayout.LayoutParams(0,-1,1));game.addView(right,new LinearLayout.LayoutParams(dp(132),-1));}
+        else{game.addView(mid,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bottom=new LinearLayout(this);bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));bottom.addView(right,new LinearLayout.LayoutParams(0,-2,1));game.addView(bottom);}
         root.setOnApplyWindowInsetsListener((v,insets)->{ v.setPadding(dp(24)+insets.getSystemWindowInsetLeft(),dp(12)+insets.getSystemWindowInsetTop(),dp(24)+insets.getSystemWindowInsetRight(),dp(12)+insets.getSystemWindowInsetBottom()); return insets; });
         FrameLayout frame=new FrameLayout(this);frame.addView(ambient,new FrameLayout.LayoutParams(-1,-1));frame.addView(root,new FrameLayout.LayoutParams(-1,-1));
         final View splash=b==null&&animationsOn()?buildSplash():null;if(splash!=null)frame.addView(splash,new FrameLayout.LayoutParams(-1,-1));
@@ -150,24 +167,24 @@ public class MainActivity extends Activity {
     /** On-screen analog stick. The core reads digital buttons, so the stick maps to the four direction bits (8-way) with a dead zone; pushing to the rim also holds Run (bit 1). */
     private static final class AnalogStick extends View{
         interface Out{void set(int mask);}
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path tri=new Path();private final int accent;private final float d;private final Out out;
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path tri=new Path();private final int accent,ink;private final float d;private final Out out;
         private float kx,ky,cx,cy,travel,knobR;private int pointer=-1,lastMask;private Shader baseFill,knobFill;private android.animation.ValueAnimator back;
-        AnalogStick(Context c,int accent,Out out){super(c);this.accent=accent;this.out=out;d=c.getResources().getDisplayMetrics().density;setContentDescription("Move stick");}
+        AnalogStick(Context c,int accent,int ink,Out out){super(c);this.accent=accent;this.ink=ink&0xFFFFFF;this.out=out;d=c.getResources().getDisplayMetrics().density;setContentDescription("Move stick");}
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){
             cx=w/2f;cy=h/2f;float r=Math.min(w,h)/2f-d;knobR=r*.38f;travel=r-knobR-d*3;
-            baseFill=new RadialGradient(cx,cy,r,new int[]{0x10FFFFFF,0x24FFFFFF},null,Shader.TileMode.CLAMP);
-            knobFill=new LinearGradient(0,-knobR,0,knobR,(accent&0xFFFFFF)|0x66000000,(accent&0xFFFFFF)|0x22000000,Shader.TileMode.CLAMP);
+            baseFill=new RadialGradient(cx,cy,r,new int[]{0x10000000|ink,0x24000000|ink},null,Shader.TileMode.CLAMP);
+            knobFill=new LinearGradient(0,-knobR,0,knobR,(accent&0xFFFFFF)|0xE6000000,((accent&0xFEFEFE)>>1)|0xE6000000,Shader.TileMode.CLAMP);
         }
         @Override protected void onDraw(Canvas c){
             float r=Math.min(getWidth(),getHeight())/2f-d;
             p.setStyle(Paint.Style.FILL);p.setShader(baseFill);c.drawCircle(cx,cy,r,p);p.setShader(null);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d);p.setColor(0x2EFFFFFF);c.drawCircle(cx,cy,r,p);
-            p.setColor(0x1AFFFFFF);c.drawCircle(cx,cy,travel*.62f,p);
-            p.setStyle(Paint.Style.FILL);p.setColor(0xB3E8EEFF);float t=d*4;
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d);p.setColor(0x4A000000|ink);c.drawCircle(cx,cy,r,p);
+            p.setColor(0x2A000000|ink);c.drawCircle(cx,cy,travel*.62f,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xB3000000|ink);float t=d*4;
             for(int i=0;i<4;i++){c.save();c.rotate(90f*i,cx,cy);tri.reset();tri.moveTo(cx,cy-r+d*7);tri.lineTo(cx-t,cy-r+d*7+t*1.4f);tri.lineTo(cx+t,cy-r+d*7+t*1.4f);tri.close();c.drawPath(tri,p);c.restore();}
             c.save();c.translate(cx+kx,cy+ky);
             p.setShader(knobFill);c.drawCircle(0,0,knobR,p);p.setShader(null);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d*2);p.setColor(accent);c.drawCircle(0,0,knobR,p);c.restore();
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d*1.5f);p.setColor(0x80FFFFFF);c.drawCircle(0,0,knobR,p);c.restore();
         }
         @Override public boolean onTouchEvent(MotionEvent e){
             switch(e.getActionMasked()){
@@ -190,6 +207,67 @@ public class MainActivity extends Activity {
         @Override protected void onDetachedFromWindow(){if(back!=null)back.cancel();super.onDetachedFromWindow();}
     }
     /** Soft backdrop: two colour orbs on the theme gradient. The upper orb takes the colour of the focused cover. */
+    /** Rounds the corners of any view's drawing, including a SurfaceView on Android 7+; older versions simply stay square. */
+    private static void roundClip(View v,final float radius){v.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View x,Outline o){o.setRoundRect(0,0,x.getWidth(),x.getHeight(),radius);}});v.setClipToOutline(true);}
+    /** Picture frame: keeps the game's aspect ratio, draws a soft halo in the game colour outside it and a one-piece glass rim over its edge. */
+    private static final class Stage extends FrameLayout{
+        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF r=new RectF();private final float d;private float ratio=1.5f;private int tint;private Shader rim;
+        Stage(Context c,int tint){super(c);d=c.getResources().getDisplayMetrics().density;this.tint=tint&0xFFFFFF;setWillNotDraw(false);}
+        void setRatio(float v){if(v>0&&Math.abs(v-ratio)>.001f){ratio=v;requestLayout();}}
+        void setTint(int t){tint=t&0xFFFFFF;invalidate();}
+        private int[] fit(int w,int h){int pad=Math.round(d*10),aw=Math.max(1,w-2*pad),ah=Math.max(1,h-2*pad),sw=aw,sh=Math.round(aw/ratio);if(sh>ah){sh=ah;sw=Math.round(ah*ratio);}return new int[]{sw,sh};}
+        @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs);setMeasuredDimension(w,h);int[] f=fit(w,h);int a=MeasureSpec.makeMeasureSpec(f[0],MeasureSpec.EXACTLY),b=MeasureSpec.makeMeasureSpec(f[1],MeasureSpec.EXACTLY);for(int i=0;i<getChildCount();i++)getChildAt(i).measure(a,b);}
+        @Override protected void onLayout(boolean ch,int l,int t,int rr,int bb){int w=rr-l,h=bb-t;int[] f=fit(w,h);int x=(w-f[0])/2,y=(h-f[1])/2;r.set(x,y,x+f[0],y+f[1]);
+            for(int i=0;i<getChildCount();i++){View c=getChildAt(i);c.layout(x,y,x+f[0],y+f[1]);roundClip(c,d*10);}
+            rim=new LinearGradient(r.left,r.top,r.right,r.bottom,new int[]{0x99FFFFFF,0x1AFFFFFF,0x59FFFFFF},new float[]{0,.5f,1},Shader.TileMode.CLAMP);}
+        @Override protected void onDraw(Canvas c){
+            p.setShader(null);p.setStyle(Paint.Style.STROKE);float step=d*2;p.setStrokeWidth(step+1);
+            for(int i=1;i<=18;i++){float f=1f-(i-1)/18f;p.setColor(((int)(0x48*f*f*f)<<24)|tint);float o=i*step-step/2;c.drawRoundRect(r.left-o,r.top-o,r.right+o,r.bottom+o,d*10+o,d*10+o,p);}
+        }
+        @Override protected void dispatchDraw(Canvas c){super.dispatchDraw(c);p.setShader(rim);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d*1.5f);float h=d*.75f;c.drawRoundRect(r.left+h,r.top+h,r.right-h,r.bottom-h,d*10,d*10,p);p.setShader(null);}
+    }
+    /** Cross-shaped D-pad drawn as one glass shape; the arm under the thumb lights up in the accent colour. Slides between arms, diagonals allowed. */
+    private static final class DPad extends View{
+        interface Out{void set(int mask);}
+        private final Paint fill=new Paint(Paint.ANTI_ALIAS_FLAG),rim=new Paint(Paint.ANTI_ALIAS_FLAG),hot=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path cross=new Path();private final RectF[] arms={new RectF(),new RectF(),new RectF(),new RectF()};private final float d;private final Out out;private final int ink;private int mask=-1,pointer=-1;private float cx,cy,half;
+        DPad(Context c,int accent,int ink,Out out){super(c);this.ink=ink&0xFFFFFF;d=c.getResources().getDisplayMetrics().density;this.out=out;setContentDescription("D-pad");
+            CornerPathEffect e=new CornerPathEffect(d*6);fill.setPathEffect(e);rim.setPathEffect(e);rim.setStyle(Paint.Style.STROKE);rim.setStrokeWidth(d*1.5f);rim.setStrokeJoin(Paint.Join.ROUND);hot.setPathEffect(e);hot.setColor((accent&0xFFFFFF)|0x80000000);}
+        @Override protected void onSizeChanged(int w,int h,int ow,int oh){float s=Math.min(w,h)-d*3,a=s/3f,x=(w-s)/2f,y=(h-s)/2f;cx=w/2f;cy=h/2f;half=s/2f;
+            cross.reset();cross.moveTo(x+a,y);cross.lineTo(x+2*a,y);cross.lineTo(x+2*a,y+a);cross.lineTo(x+3*a,y+a);cross.lineTo(x+3*a,y+2*a);cross.lineTo(x+2*a,y+2*a);cross.lineTo(x+2*a,y+3*a);cross.lineTo(x+a,y+3*a);cross.lineTo(x+a,y+2*a);cross.lineTo(x,y+2*a);cross.lineTo(x,y+a);cross.lineTo(x+a,y+a);cross.close();
+            arms[0].set(x+a,y,x+2*a,y+a);arms[1].set(x+a,y+2*a,x+2*a,y+3*a);arms[2].set(x,y+a,x+a,y+2*a);arms[3].set(x+2*a,y+a,x+3*a,y+2*a);
+            fill.setShader(new LinearGradient(0,y,0,y+s,new int[]{0x38000000|ink,0x14000000|ink,0x0A000000|ink},new float[]{0,.5f,1},Shader.TileMode.CLAMP));
+            rim.setShader(new LinearGradient(x,y,x+s,y+s,new int[]{0x99000000|ink,0x2A000000|ink,0x59000000|ink},new float[]{0,.5f,1},Shader.TileMode.CLAMP));}
+        @Override protected void onDraw(Canvas c){c.drawPath(cross,fill);c.save();c.clipPath(cross);int m=Math.max(mask,0);if((m&(1<<4))!=0)c.drawRect(arms[0],hot);if((m&(1<<5))!=0)c.drawRect(arms[1],hot);if((m&(1<<6))!=0)c.drawRect(arms[2],hot);if((m&(1<<7))!=0)c.drawRect(arms[3],hot);c.restore();c.drawPath(cross,rim);}
+        @Override public boolean onTouchEvent(MotionEvent e){
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_DOWN:pointer=e.getPointerId(0);performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);set(e.getX(),e.getY());return true;
+                case MotionEvent.ACTION_MOVE:{int i=e.findPointerIndex(pointer);if(i>=0)set(e.getX(i),e.getY(i));return true;}
+                case MotionEvent.ACTION_UP:case MotionEvent.ACTION_CANCEL:pointer=-1;apply(0);return true;
+            }
+            return true;
+        }
+        private void set(float x,float y){float nx=(x-cx)/half,ny=(y-cy)/half;int m=0;if(nx<-.3f)m|=1<<6;else if(nx>.3f)m|=1<<7;if(ny<-.3f)m|=1<<4;else if(ny>.3f)m|=1<<5;apply(m);}
+        private void apply(int m){if(m==mask)return;mask=m;out.set(m);invalidate();}
+    }
+    /** Cover, name and a small pulse shown over the stage until the first frame arrives. */
+    private View buildBoot(){
+        FrameLayout f=new FrameLayout(this);f.setBackgroundColor((th.bg&0xFFFFFF)|0xF2000000);
+        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_HORIZONTAL);
+        int id=getResources().getIdentifier(isDoom()?"card_doom":"card_handheld","drawable",getPackageName());
+        if(id!=0){ImageView iv=new ImageView(this);iv.setImageResource(id);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);roundClip(iv,dp(12));col.addView(iv,new LinearLayout.LayoutParams(dp(64),dp(80)));}
+        TextView t=bootTitle=new TextView(this);t.setTypeface(display());t.setTextColor(th.fg);t.setTextSize(18);t.setLetterSpacing(.06f);t.setPadding(0,dp(10),0,dp(8));col.addView(t);
+        FrameLayout track=new FrameLayout(this);track.setBackground(th.glass(dp(2),1));track.setClipChildren(true);View pulse=new View(this);pulse.setBackgroundColor(th.accent);track.addView(pulse,new FrameLayout.LayoutParams(dp(40),-1));
+        bootPulse=android.animation.ObjectAnimator.ofFloat(pulse,"translationX",0,dp(80));bootPulse.setDuration(700);bootPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);bootPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        col.addView(track,new LinearLayout.LayoutParams(dp(120),dp(3)));
+        f.addView(col,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));return f;
+    }
+    /** Names what is starting in the strip chip and the boot overlay: the real core, or the control test. */
+    private void labelGame(boolean diagnostic){
+        android.text.SpannableString nm=new android.text.SpannableString("\u25CF  "+(diagnostic?"Control test \u00B7 built-in":isDoom()?"DOOM \u00B7 PrBoom core":"GBA \u00B7 mGBA core"));nm.setSpan(new android.text.style.ForegroundColorSpan(th.accent),0,1,0);
+        gameChip.setText(nm);if(bootTitle!=null)bootTitle.setText(diagnostic?"CONTROL TEST":isDoom()?"DOOM":"GBA");
+    }
+    private void showBoot(){liveChip.setText("Starting\u2026");stage.setTint(gameTint);if(ambient!=null)ambient.glow(0xFF000000|gameTint,true);boot.animate().cancel();boot.setAlpha(1f);boot.setVisibility(View.VISIBLE);if(animationsOn())bootPulse.start();}
+    private void hideBoot(){if(bootPulse!=null)bootPulse.cancel();boot.animate().setStartDelay(0).alpha(0).setDuration(animationsOn()?320:0).withEndAction(()->boot.setVisibility(View.GONE)).start();}
     private static final class Ambient extends View{
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final int bg,panel;private int glow=0,from=0;private float t=1f;private android.animation.ValueAnimator anim;private Shader base;private static final android.animation.ArgbEvaluator EV=new android.animation.ArgbEvaluator();
         Ambient(Context c,int bg,int panel){super(c);this.bg=bg;this.panel=panel;}
@@ -212,7 +290,7 @@ public class MainActivity extends Activity {
     private TextView dockItem(String label,String iconName,boolean primary,Runnable action){
         TextView t=new TextView(this);boolean wide=getResources().getConfiguration().screenWidthDp>=520;boolean text=wide||primary;t.setText(text?label:"");t.setContentDescription(label);t.setTextSize(TypedValue.COMPLEX_UNIT_PX,cs(14));t.setSingleLine(true);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(44));t.setMinWidth(dp(44));t.setPadding(dp(text?16:12),dp(8),dp(text?16:12),dp(8));
         t.setTextColor(primary?th.accent:th.fg);if(primary)t.setTypeface(Typeface.DEFAULT_BOLD);
-        android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();g.setCornerRadius(dp(22));g.setColor(primary?(th.accent&0xFFFFFF|0x2E000000):Color.TRANSPARENT);if(primary)g.setStroke(1,th.accent&0xFFFFFF|0x66000000);t.setBackground(g);
+        t.setBackground(primary?th.tintedSoft(th.accent,dp(22),1):null);
         int id=getResources().getIdentifier(iconName,"drawable",getPackageName());
         if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));d.setTint(primary?th.accent:th.fg);t.setCompoundDrawables(d,null,null,null);t.setCompoundDrawablePadding(text?dp(8):0);}
         t.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN)v.animate().scaleX(.94f).scaleY(.94f).setDuration(90).setInterpolator(SNAP).start();else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL)v.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(SNAP).start();return false;});
@@ -252,13 +330,33 @@ public class MainActivity extends Activity {
     private float focusScale=1.14f,dimAlpha=.72f;private UiTheme th;private TextView focusTag;private Ambient ambient;private Typeface displayFace;
     private LinearLayout launcher,game;
     private int padId(String n){switch(n){case "←":return 6;case "↑":return 4;case "↓":return 5;case "→":return 7;case "B":case "Back":return 0;case "A":case "Use":return 8;case "L":return 10;case "R":return 11;case "Select":case "Map":return 2;case "Start":case "Menu":return 3;case "Fire":return 9;case "Run":return 1;case "Prev":return 12;case "Next":return 13;default:return -1;}}
-    private LinearLayout padColumn(String[][] rows){
-        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setGravity(Gravity.CENTER_VERTICAL);col.setMotionEventSplittingEnabled(true);
-        for(String[] names:rows){LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);
-            for(String n:names){if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}else if(n.equals("Stop"))r.addView(icon(button("Stop",()->stop=true),"ic_stop"),margins(dp(4),dp(4),dp(4),dp(4),1));else if(n.equals("Save"))r.addView(icon(button("Save",()->saveRequested=true),"ic_save"),margins(dp(4),dp(4),dp(4),dp(4),1));else addControl(r,n,padId(n));}
+    private LinearLayout padColumn(String[][] rows,boolean land){
+        LinearLayout col=new LinearLayout(this);col.setOrientation(1);col.setMotionEventSplittingEnabled(true);
+        for(String[] names:rows){
+            if(names[0].equals("@gap")){if(land)col.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1));continue;} // portrait columns wrap their height: a weighted gap would swallow the screen
+            if(names[0].equals("@top")){col.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(46)));continue;} // lines R up with L
+            LinearLayout r=new LinearLayout(this);r.setMotionEventSplittingEnabled(true);r.setGravity(Gravity.CENTER_HORIZONTAL);
+            for(String n:names){
+                if(n.equals("@stick")){final int sm=(1<<1)|(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new AnalogStick(this,th.accent,th.light()?0x18202E:0xE8EEFF,m->touch.updateAndGet(x->(x&~sm)|m)),margins(dp(4),dp(10),dp(4),dp(4),0,dp(124),dp(124)));}
+                else if(n.equals("@dpad")){final int dm=(1<<4)|(1<<5)|(1<<6)|(1<<7);r.addView(new DPad(this,th.accent,th.light()?0x18202E:0xFFFFFF,m->touch.updateAndGet(x->(x&~dm)|m)),margins(dp(4),dp(8),dp(4),dp(4),0,dp(124),dp(124)));}
+                else if(n.equals("@fire")){FrameLayout f=new FrameLayout(this);f.setMotionEventSplittingEnabled(true);
+                    f.addView(padRound("Run",1,0xFFC9D3DA,40,12),fl(40,2,0,Gravity.START|Gravity.BOTTOM,52));f.addView(padRound("Use",8,0xFF3AB86B,44,13),fl(44,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("Fire",9,0xFFE5503A,76,18),fl(76,0,0,Gravity.END|Gravity.BOTTOM,0));
+                    r.addView(f,margins(dp(4),dp(4),dp(4),dp(4),0,dp(124),dp(152)));}
+                else if(n.equals("@ab")){FrameLayout f=new FrameLayout(this);f.setMotionEventSplittingEnabled(true);
+                    f.addView(padRound("B",0,0xFFE5503A,56,18),fl(56,0,0,Gravity.START|Gravity.BOTTOM,0));f.addView(padRound("A",8,0xFF3AB86B,64,18),fl(64,0,0,Gravity.END|Gravity.TOP,0));
+                    r.addView(f,margins(dp(4),dp(4),dp(4),dp(4),0,dp(124),dp(120)));}
+                else if(n.equals("Stop"))r.addView(cd(icon(button(names.length>1?"":"Stop",()->stop=true),"ic_stop"),"Stop"),margins(dp(4),dp(4),dp(4),dp(4),1));
+                else if(n.equals("Save"))r.addView(cd(icon(button(names.length>1?"":"Save",()->saveRequested=true),"ic_save"),"Save"),margins(dp(4),dp(4),dp(4),dp(4),1));
+                else addControl(r,n,padId(n));}
             col.addView(r);}
         return col;
     }
+    /** Frame params for a circle of sizeDp pinned by gravity, lifted bottomDp from the bottom. */
+    private FrameLayout.LayoutParams fl(int sizeDp,int l,int t,int gravity,int bottomDp){FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(dp(sizeDp),dp(sizeDp),gravity);p.setMargins(dp(l),dp(t),0,dp(bottomDp));return p;}
+    /** Wires a pad button: sets/clears its bit, shows the pressed state and gives a short haptic tick on touch-down. */
+    private void bindPad(Button b,int id){b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){v.setPressed(true);v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){v.setPressed(false);bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});}
+    /** Round tinted-glass button (face buttons). */
+    private Button padRound(String name,int id,int rgb,int sizeDp,int sp){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(sp);b.setTextColor(Color.WHITE);b.setTypeface(display());b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setStateListAnimator(null);b.setBackground(th.tinted(rgb,-1,1));bindPad(b,id);return b;}
     private void showGame(boolean on){
         final View out=on?launcher:game,in=on?game:launcher;
         in.setAlpha(0);in.setScaleX(.97f);in.setScaleY(.97f);in.setVisibility(View.VISIBLE);
@@ -268,7 +366,7 @@ public class MainActivity extends Activity {
     /** Puts a small drawable-nodpi icon (96 px source, drawn at 20 dp) left of the label; a missing icon is skipped. */
     private Button icon(Button b,String name){
         int id=getResources().getIdentifier(name,"drawable",getPackageName());
-        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));b.setCompoundDrawables(d,null,null,null);b.setCompoundDrawablePadding(dp(6));}
+        if(id!=0){android.graphics.drawable.Drawable d=getResources().getDrawable(id,getTheme()).mutate();d.setBounds(0,0,dp(20),dp(20));d.setTint(th.fg);b.setCompoundDrawables(d,null,null,null);b.setCompoundDrawablePadding(dp(6));}
         return b;
     }
     /** Card art from res/drawable-nodpi (320x400, no rescale at decode); falls back to a drawn gradient if the file is missing. */
@@ -458,18 +556,20 @@ public class MainActivity extends Activity {
             final String msg=result;runOnUiThread(()->{if(!isDestroyed()&&!isFinishing()){gowBusy=false;gow.setEnabled(true);status.setText(msg);}});
         },"gow-profile-write").start();
     }
-    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setTextColor(th.fg);b.setBackground(th.card(false));b.setOnClickListener(v->r.run());return b;}
+    private Button cd(Button b,String d){b.setContentDescription(d);return b;}
+    private Button button(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(th.fg);b.setMinHeight(dp(38));b.setMinimumHeight(dp(38));b.setStateListAnimator(null);b.setBackground(th.glass(dp(19),1));b.setOnClickListener(v->r.run());return b;}
     private void bit(AtomicInteger mask,int id,boolean down){int b=1<<id;mask.updateAndGet(x->down?x|b:x&~b);}
-    private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setTextColor(Color.WHITE);
-        int ringColor=name.equals("A")?0xFF3AB86B:name.equals("B")?0xFFE5503A:name.equals("X")?0xFF3A8DE5:name.equals("Y")?0xFFE5B93A:0xFFC9D3DA;
-        b.setBackground(th.ring(ringColor,name.length()==1&&!name.equals("L")&&!name.equals("R")));b.setOnTouchListener((v,e)->{int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){bit(touch,id,true);return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){bit(touch,id,false);if(a==MotionEvent.ACTION_UP)v.performClick();return true;}return true;});boolean circle=name.length()==1&&!name.equals("L")&&!name.equals("R");LinearLayout.LayoutParams lp=circle?new LinearLayout.LayoutParams(dp(46),dp(46)):new LinearLayout.LayoutParams(0,dp(44),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
+    /** Pill-shaped glass pad button (Menu, Map, L, R, Select ...). */
+    private void addControl(LinearLayout row,String name,int id){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(12);b.setTextColor(th.fg);b.setPadding(0,0,0,0);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);b.setStateListAnimator(null);
+        boolean shoulder=name.equals("L")||name.equals("R");b.setBackground(th.glass(shoulder?dp(10):dp(19),1));bindPad(b,id);
+        LinearLayout.LayoutParams lp=name.equals("Select")||name.equals("Start")?new LinearLayout.LayoutParams(dp(96),dp(34)):new LinearLayout.LayoutParams(0,dp(shoulder?32:38),1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(b,lp);}
     private int keyId(int k){switch(k){case KeyEvent.KEYCODE_DPAD_UP:return 4;case KeyEvent.KEYCODE_DPAD_DOWN:return 5;case KeyEvent.KEYCODE_DPAD_LEFT:return 6;case KeyEvent.KEYCODE_DPAD_RIGHT:return 7;case KeyEvent.KEYCODE_BUTTON_A:return 8;case KeyEvent.KEYCODE_BUTTON_B:return 0;case KeyEvent.KEYCODE_BUTTON_X:return 9;case KeyEvent.KEYCODE_BUTTON_Y:return 1;case KeyEvent.KEYCODE_BUTTON_L1:return 10;case KeyEvent.KEYCODE_BUTTON_R1:return 11;case KeyEvent.KEYCODE_BUTTON_START:return 3;case KeyEvent.KEYCODE_BUTTON_SELECT:return 2;default:return -1;}}
     @Override public boolean dispatchKeyEvent(KeyEvent e){int id=keyId(e.getKeyCode());if(id>=0&&worker!=null&&worker.isAlive()){bit(keys,id,e.getAction()==KeyEvent.ACTION_DOWN);return true;}return super.dispatchKeyEvent(e);}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==GOW_READ&&result==RESULT_OK&&data!=null&&data.getData()!=null){readGow(data.getData());return;}
         if(request==GOW_WRITE){if(result==RESULT_OK&&data!=null&&data.getData()!=null)writeGow(data.getData());else{gowExport=null;gowSource=null;gowBusy=false;gow.setEnabled(true);}return;}
         if(request==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null)start(data.getData(),false);}
     private void message(String s){runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())status.setText(s);});}
-    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;showGame(true);stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
+    private void start(Uri uri,boolean diagnostic){if(worker!=null&&worker.isAlive())return;labelGame(diagnostic);showBoot();showGame(true);stop=false;saveRequested=false;touch.set(0);keys.set(0);choose.setEnabled(false);demo.setEnabled(false);
         worker=new Thread(()->runGame(uri,diagnostic),"emulation");worker.start();}
     private File importRom(Uri uri,MessageDigest digest)throws Exception{File dir=new File(getCacheDir(),isDoom()?"doom-content":"content");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cache unavailable");File tmp=File.createTempFile("rom-",isDoom()?".wad":".gba",dir);
         try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("File not readable");byte[] buf=new byte[65536];long count=0;int n;while((n=in.read(buf))!=-1){if(stop)throw new IOException("Import cancelled");count+=n;if(count>MAX_ROM)throw new IOException("ROM exceeds 64 MiB");digest.update(buf,0,n);out.write(buf,0,n);}if(count==0)throw new IOException("Empty ROM");if(isDoom())WadPreflight.inspect(tmp);return tmp;}catch(Exception e){tmp.delete();throw e;}}
@@ -489,7 +589,7 @@ public class MainActivity extends Activity {
             String err=isDoom()?NativeBridge.openDoom(lib.getPath(),rom.getPath(),saves.getPath(),doomMapped):NativeBridge.open(lib.getPath(),rom.getPath(),saves.getPath());if(err!=null)throw new IOException(err);opened=true;
             int rate=NativeBridge.rate();int min=AudioTrack.getMinBufferSize(rate,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT);
             if(min>0){audio=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(Math.max(min,rate/5)).setTransferMode(AudioTrack.MODE_STREAM).build();if(audio.getState()==AudioTrack.STATE_INITIALIZED)audio.play();else{audio.release();audio=null;}}
-            long next=System.nanoTime(),lastSave=next;PlaybackClock clock=new PlaybackClock(NativeBridge.fps(),next);NativeBridge.telemetryReset();long previousPresent=0,lastReport=next;final int monitorFps=NativeBridge.fps()<45?30:60;short[] samples=new short[16384];Rect rect=new Rect();Paint paint=new Paint();paint.setFilterBitmap(false);boolean wasPaused=false;
+            long next=System.nanoTime(),lastSave=next;PlaybackClock clock=new PlaybackClock(NativeBridge.fps(),next);NativeBridge.telemetryReset();long previousPresent=0,lastReport=next;final int monitorFps=NativeBridge.fps()<45?30:60;short[] samples=new short[16384];Rect rect=new Rect();Paint paint=new Paint();paint.setFilterBitmap(false);boolean wasPaused=false,shown=false;
             final AudioTrack sink=audio;
             final AudioPump.Sink audioWriter=(data,offset,count)->sink.write(data,offset,count,AudioTrack.WRITE_NON_BLOCKING);
             final java.util.function.BooleanSupplier audioCancelled=()->stop||paused;
@@ -498,12 +598,12 @@ public class MainActivity extends Activity {
             message(diagnostic?"ReGenesis control test (not NFS/God Hand)":isDoom()?"DOOM • save from the game menu":"mGBA core running");
             while(!stop){if(paused){if(!wasPaused){NativeBridge.telemetryReset();previousPresent=0;if(!isDoom())NativeBridge.save();if(audio!=null){audio.pause();audio.flush();}wasPaused=true;}LockSupport.parkNanos(30000000);clock.reset(System.nanoTime());continue;}if(wasPaused){if(audio!=null)audio.play();clock.reset(System.nanoTime());wasPaused=false;}
                 if(!NativeBridge.frame(touch.get()|keys.get()))throw new IOException("Frame failed");int w=NativeBridge.width(),h=NativeBridge.height();
-                if(w>0&&h>0){if(bitmap==null||bitmap.getWidth()!=w||bitmap.getHeight()!=h){if(bitmap!=null)bitmap.recycle();bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);}if(NativeBridge.videoBitmap(bitmap)){SurfaceHolder holder=screen.getHolder();if(holder.getSurface().isValid()){Canvas c=null;try{c=holder.lockCanvas();if(c!=null){c.drawColor(Color.BLACK);float scale=Math.min((float)c.getWidth()/w,(float)c.getHeight()/h);int dw=(int)(w*scale),dh=(int)(h*scale),left=(c.getWidth()-dw)/2,top=(c.getHeight()-dh)/2;rect.set(left,top,left+dw,top+dh);c.drawBitmap(bitmap,null,rect,paint);}}finally{if(c!=null){holder.unlockCanvasAndPost(c);long presented=System.nanoTime();if(previousPresent>0)NativeBridge.telemetryFrame((presented-previousPresent)/1000,monitorFps);previousPresent=presented;}else previousPresent=0;}}}}
+                if(w>0&&h>0){if(bitmap==null||bitmap.getWidth()!=w||bitmap.getHeight()!=h){if(bitmap!=null)bitmap.recycle();bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);final float ar=(float)w/h;runOnUiThread(()->stage.setRatio(ar));}if(NativeBridge.videoBitmap(bitmap)){SurfaceHolder holder=screen.getHolder();if(holder.getSurface().isValid()){Canvas c=null;try{c=holder.lockCanvas();if(c!=null){c.drawColor(Color.BLACK);float scale=Math.min((float)c.getWidth()/w,(float)c.getHeight()/h);int dw=(int)(w*scale),dh=(int)(h*scale),left=(c.getWidth()-dw)/2,top=(c.getHeight()-dh)/2;rect.set(left,top,left+dw,top+dh);c.drawBitmap(bitmap,null,rect,paint);if(!shown){shown=true;runOnUiThread(this::hideBoot);}}}finally{if(c!=null){holder.unlockCanvasAndPost(c);long presented=System.nanoTime();if(previousPresent>0)NativeBridge.telemetryFrame((presented-previousPresent)/1000,monitorFps);previousPresent=presented;}else previousPresent=0;}}}}
                 if(audio!=null){int n=NativeBridge.audio(samples);AudioPump.drain(samples,n,audioWriter,audioCancelled,audioClock,audioWait);}
                 long now=System.nanoTime();if(now-lastReport>=10000000000L){
                     ActivityManager.MemoryInfo mi=new ActivityManager.MemoryInfo();((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);
                     int thermal=android.os.Build.VERSION.SDK_INT>=29?((PowerManager)getSystemService(POWER_SERVICE)).getCurrentThermalStatus():7;
-                    int pss=(int)(android.os.Debug.getPss()/1024);
+                    int pss=(int)(android.os.Debug.getPss()/1024);{final int pn=pss;runOnUiThread(()->liveChip.setText("PSS "+pn+" MiB"));}
                     long[] m=NativeBridge.telemetryWindow((int)(mi.totalMem/1048576),(int)(mi.availMem/1048576),pss,thermal,monitorFps,mi.lowMemory);
                     if(m!=null)message((diagnostic?"Diagnostic test":isDoom()?"DOOM":"GBA")+" • PSS "+pss+" MiB • p95 submit "+(m[2]/1000.0)+" ms • sample "+m[0]+" • "+new String[]{"Not enough data","Stable/hold","Check load","Try higher quality"}[(int)m[5]]+" • audio underruns "+(audio==null?"N/A":audio.getUnderrunCount())+" • pacing stalls "+clock.stalls());lastReport=now;
                 }if(!isDoom()&&(saveRequested||now-lastSave>30000000000L)){if(!NativeBridge.save())message("Save failed");saveRequested=false;lastSave=now;}

@@ -54,3 +54,20 @@ The four arrow buttons were replaced by a glass analog stick (design: FigCraft v
 - Not checked: stick plus Fire at the same time with two fingers (adb cannot do multi-touch here), portrait layout of the stick, the DOOM screen on a 320 dp phone.
 
 ![Analog stick on MEmu](media/memu-doom-analog.png)
+
+## Update 2026-12-13 (later still): game stage, GBA path
+
+CI APK from the `game-stage` branch (PR 21), MEmu as before. Designs: FigCraft v3 page, frames "In-game / DOOM stage (v4 glass)", "In-game / GBA stage (v4 glass)" and "Launcher / DOOM screen (v4 hero)".
+
+- **GBA path run with a free ROM.** `hello.gba` (1,300 bytes, SHA-256 `38aed48b67bc0f701e8aa222b0c3334bd306bd29888707bb7224d81f5576c264`) from the MIT-licensed `jsmolka/gba-tests` repository, imported through the picker. mGBA drew "Hello world!" and the stage showed `PSS 52 MiB` (single sample). The ROM is a graphics test; it ignores input, so no button was checked against a game. Audio and saves were not checked. The ROM is not in this repository.
+- **Stage.** The picture keeps its aspect ratio in a rounded glass bezel with a halo in the game colour (red for DOOM, blue for GBA), plus a title chip, a live memory chip, and a boot overlay (cover, name, pulse) until the first frame. The overlay faded too fast to capture on this emulator, so its look is unchecked.
+- **Controls.** Glass pill and round buttons, pressed state darkens, short haptic tick on touch-down (haptics not testable on the emulator). DOOM: Fire is now a large round button. GBA: a cross D-pad drawn as one shape; a held touch on its up arm lit that arm.
+- **Rounded corners on the surface.** The game surface was clipped to rounded corners on Android 9 (emulator). Older Android versions may stay square.
+- **Portrait, 320 dp wide (emulator `wm size 540x960`, density 270, restored afterwards).** A first build lost the picture there because a weighted spacer in the pad columns took all the height; fixed (spacer only in landscape) and re-checked with the GBA ROM: strip, stage, Select/Start and both pad columns fit.
+- Not checked: DOOM audio and save/load, multi-touch (stick plus Fire, D-pad plus A), DOOM stage in portrait, other themes on the stage, a physical phone.
+
+![DOOM stage on MEmu](media/memu-doom-stage.png)
+![GBA stage on MEmu, up arm held](media/memu-gba-stage.png)
+![DOOM screen on MEmu](media/memu-doom-launcher.png)
+- **Test button (control test core).** The strip and boot overlay now say "Control test", not GBA. Two runs on MEmu: the first ended with "Error: Audio sink stalled" (AudioFlinger logged a buffer timeout at the same moment), the second ran steadily (`PSS 48 MiB`). Cause not investigated: it may be emulator audio timing right after install, or the 250 ms stall limit in `AudioPump` being strict. A stall ends the session, so this needs a look on a phone.
+- **Classic Light on the stage.** Chips, tag, dock and pills read well on white. The first light capture showed the D-pad, Stop and Save icons nearly invisible (white on white); fixed (ink colour follows the theme), re-checked in the next capture.
